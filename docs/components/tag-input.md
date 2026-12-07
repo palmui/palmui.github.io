@@ -3,7 +3,11 @@
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { TagInput } from './components/ui'
+import { TagInput } from '@palmui/vue-forms'
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/forms/styles.css'
+import '@palmui/popover/dropdown-menu.css'
 
 const tags = shallowRef<readonly string[]>(['Vue'])
 const suggestions = ['Vue', 'TypeScript', { value: 'pinia', label: 'Pinia', description: 'Хранилище состояния' }]
@@ -30,6 +34,6 @@ const suggestions = ['Vue', 'TypeScript', { value: 'pinia', label: 'Pinia', desc
 | `appearance`, `size`, `chipVariant` | Общие варианты полей Palm UI и теги с заливкой или контуром |
 | `name`, `form`, `required`, `readonly`, `disabled` | Нативная форма и состояния. `FormData.getAll(name)` возвращает теги, сброс формы восстанавливает начальный список |
 
-Слоты `tag` и `option` меняют содержимое тега и подсказки. Событие `reject` передаёт отклонённый тег и причину. Компонент использует токены и стили `components.css` и `dropdown-menu.css`.
+Слоты `tag` и `option` меняют содержимое тега и подсказки. Событие `reject` передаёт отклонённый тег и причину. Компонент использует общие токены, стили формы и выпадающего списка из публичных пакетов. Нормализация, поиск и валидация реализованы в `@palmui/forms`. Отключённые подсказки нельзя добавить вручную.
 
 Новые теги плавно входят в ряд, а соседние теги смещаются при удалении. При дубле пульсирует существующий тег, при ошибке слегка встряхивается поле ввода. Подсказки плавно открываются и закрываются. Настройка `prefers-reduced-motion` отключает эти эффекты.

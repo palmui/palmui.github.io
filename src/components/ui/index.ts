@@ -18,7 +18,7 @@ export type { TimelineEvent, TimelineLabels, TimelineProps, TimelineStatus, Time
 export { TreeView } from '@palmui/vue-navigation'
 export type { TreeNode, TreeSelectionMode, TreeViewLabels, TreeViewProps } from './tree-view.types'
 export { ChoiceChips } from '@palmui/vue-choice'
-export { default as TagInput } from './TagInput.vue'
+export { TagInput } from '@palmui/vue-forms'
 export type { TagInputBackspace, TagInputLabels, TagInputProps, TagInputRejectReason, TagInputSuggestion } from './tag-input/types'
 export { CategoryScroller } from '@palmui/vue-choice'
 export type { CategoryScrollerProps } from './category-scroller.types'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import TagInput from '../ui/TagInput.vue'
+import { TagInput } from '@palmui/vue-forms'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
 import { localizedTagInputLabels, tagInputItems } from './tagInputExample'
 import { usePreviewValues } from './usePreviewValues'

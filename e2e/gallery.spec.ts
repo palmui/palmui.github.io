@@ -359,3 +359,46 @@ test('native alternative select renders custom option content and aligns the sel
   await expect.poll(async()=>{const a=await combo.boundingBox(),b=await selected.boundingBox();return a&&b?Math.abs(a.y+a.height/2-b.y-b.height/2):Infinity;}).toBeLessThan(3)
   await page.keyboard.press('Escape')
 })
+
+test('Vue selection playgrounds import the independent package and keep accessible inputs', async ({ page }) => {
+  for (const [id, selector] of [
+    ['checkbox', '.palm-ui-checkbox__input'],
+    ['radio', '.palm-ui-radio__input'],
+    ['switcher', '.palm-ui-switch__input'],
+  ]) {
+    await page.goto('/#' + id)
+    await expect(page.locator('.sidebar-link[aria-current="location"]')).toHaveAttribute('href', '#' + id)
+    const control = page.locator('.preview-example ' + selector).first()
+    await expect(control).toBeAttached()
+    expect(await control.evaluate(el => (el as HTMLInputElement).type)).toBe(id === 'radio' ? 'radio' : 'checkbox')
+    await page.getByRole('tab', { name: 'Код', exact: true }).click()
+    await expect(page.locator('.playground-code')).toContainText('@palmui/vue-primitives')
+    await expect(page.locator('.playground-code')).not.toContainText('@/components/ui')
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/?variant=bounce#checkbox')
+  const box = page.locator('.preview-example .palm-ui-checkbox')
+  await expect(box).toHaveAttribute('data-variant', 'bounce')
+  await expect(box.locator('.palm-ui-checkbox__cover')).toHaveCSS('transition-property', 'scale')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(box.locator('.palm-ui-checkbox__cover')).toHaveCSS('transition-duration', '0s')
+})
+
+
+test('TagInput uses the extracted Vue adapter and the shared suggestions model', async ({page}) => {
+  await page.goto('/#tag-input')
+  const preview=page.locator('.preview-example .palm-ui-tag-input')
+  const input=preview.locator('input.palm-ui-tag-input__draft')
+  await expect(input).toBeVisible()
+  await input.fill('vue')
+  await input.press('Enter')
+  await expect(preview.locator('.palm-ui-tag-input__chip')).toHaveCount(2)
+  await input.fill('Pin')
+  await preview.getByRole('option',{name:'Pinia'}).click()
+  await expect(preview.locator('.palm-ui-tag-input__chip')).toHaveCount(3)
+  await expect(preview.locator('.palm-ui-tag-input__label').last()).toHaveText('Pinia')
+  await page.getByRole('tab',{name:'Код',exact:true}).click()
+  await expect(page.locator('.playground-code')).toContainText('@palmui/vue-forms')
+  await expect(page.locator('.playground-code')).toContainText('@palmui/forms/styles.css')
+  await expect(page.locator('.playground-code')).not.toContainText('@/components/ui')
+})
