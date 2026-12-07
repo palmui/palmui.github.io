@@ -5,7 +5,8 @@
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { CurrencyInput, SwapPanel } from '@/components/ui'
+import { CurrencyInput } from '@palmui/vue-forms'
+import { SwapPanel } from '@palmui/vue-disclosure'
 
 const swapped = shallowRef(false)
 const euros = shallowRef<number | null>(100)
@@ -22,4 +23,4 @@ const dollars = shallowRef<number | null>(125)
 
 `label` задаёт доступное имя кнопки. `disabled` отключает кнопку. При `:animate="false"` или системной настройке уменьшенного движения порядок меняется мгновенно.
 
-Подключите `dist/palm.css`, `styles/components.css` и `styles/swap-panel.css` из репозитория токенов. Демо доступно в разделе `#swap-panel`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/disclosure/swap-panel.css`. Для Vanilla используйте `mountSwapPanel` из `@palmui/disclosure` и передайте существующие DOM-элементы `root`, `first`, `action`, `second`, `trigger`. Демо доступно в разделе `#swap-panel`.

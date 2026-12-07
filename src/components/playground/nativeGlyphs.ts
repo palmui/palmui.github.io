@@ -1,6 +1,7 @@
 // SVG path geometry from Tabler Icons v3.51.0 (MIT).
 // See THIRD_PARTY_NOTICES.md. Only constant, trusted outline paths are used.
 const paths = {
+  'arrows-up-down': ['M7 3l0 18','M10 6l-3 -3l-3 3','M20 18l-3 3l-3 -3','M17 21l0 -18'],
   "check": [
     "M5 12l5 5l10 -10"
   ],

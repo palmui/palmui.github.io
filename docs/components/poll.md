@@ -5,7 +5,7 @@
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { Poll, type PollOption } from '@/components/ui'
+import { Poll, type PollOption } from '@palmui/vue-feedback'
 
 const options = shallowRef<readonly PollOption[]>([
   { id: 'export', label: 'Экспорт таблицы', votes: 8 },
@@ -29,4 +29,4 @@ function recordVote(id: string) {
 - `showResults` включает режим просмотра результатов. `disabled` отключает выбор. `size`, `tone`, `animate`, `locale` и `labels` настраивают отображение и форматирование.
 - Слот `option` меняет подпись варианта. Слот `footer` получает `total` и `formattedTotal`.
 
-Подключите `dist/palm.css` и `styles/poll.css` из токенов. Пример доступен в песочнице `#poll`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/feedback/poll.css`. Для Vanilla используйте `mountPoll` из `@palmui/feedback`; он возвращает `update`, `voted` и `destroy`. Пример доступен в песочнице `#poll`.

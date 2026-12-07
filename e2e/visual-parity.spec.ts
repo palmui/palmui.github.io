@@ -4,6 +4,10 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number }
 const cases: Scenario[] = [
+  { id:'poll',name:'voting',selector:'.palm-ui-poll__row',params:{animate:'false'} },
+  { id:'poll',name:'results',selector:'.palm-ui-poll__row',params:{showResults:'true',animate:'false'} },
+  { id:'swap-panel',name:'initial',selector:'.palm-ui-swap-panel__action button, .palm-ui-currency-input__control',params:{animate:'false'},position:true },
+  { id:'swap-panel',name:'swapped',selector:'.palm-ui-swap-panel__action button, .palm-ui-currency-input__control',params:{swapped:'true',animate:'false'},position:true },
   { id:'timeline',name:'tracking',selector:'.palm-ui-timeline__event, .palm-ui-timeline__marker' },
   { id:'timeline',name:'feed',selector:'.palm-ui-timeline__event, .palm-ui-timeline__marker',params:{variant:'feed'} },
   { id:'setup-checklist',name:'card',selector:'.palm-ui-setup-checklist__panel, .palm-ui-setup-checklist__trigger' },
