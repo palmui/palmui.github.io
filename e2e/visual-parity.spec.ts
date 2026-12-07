@@ -2,8 +2,11 @@ import { test, expect, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { comparePixels, type PixelParity } from './pixel-parity'
 
-type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number }
+type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'cookie-consent',name:'settings-draft',selector:'.palm-ui-cookie-consent__settings[open] .palm-ui-dialog__panel, .palm-ui-cookie-consent__settings[open] .palm-ui-switch, .palm-ui-cookie-consent__settings[open] .palm-ui-dialog__footer .palm-ui-button',opened:'consent',capture:'.palm-ui-cookie-consent__settings[open] .palm-ui-dialog__panel',position:true },
+  { id:'tour',name:'intro-bar',selector:'.palm-ui-tour[open] .palm-ui-tour__card, .palm-ui-tour[open] .palm-ui-tour__card .palm-ui-button, .palm-ui-tour[open] .palm-ui-progress',opened:'tour-intro',capture:'.palm-ui-tour[open] .palm-ui-tour__card',params:{progress:'bar'},position:true },
+  { id:'tour',name:'anchored-dots',selector:'.palm-ui-tour[open] .palm-ui-tour__card, .palm-ui-tour[open] .palm-ui-tour__card .palm-ui-button, .palm-ui-tour[open] .palm-ui-tour__spotlight, .palm-ui-tour[open] .palm-ui-tour__dots',opened:'tour-anchor',capture:'.palm-ui-tour[open] .palm-ui-tour__card',params:{progress:'dots'},position:true },
   { id:'cookie-consent',name:'bar',selector:'.palm-ui-cookie-consent, .palm-ui-cookie-consent .palm-ui-button',position:true },
   { id:'cookie-consent',name:'card',selector:'.palm-ui-cookie-consent, .palm-ui-cookie-consent .palm-ui-button',params:{variant:'card'},position:true },
   { id:'tour',name:'launcher',selector:'.feedback-demo__route, .feedback-demo__route .palm-ui-button',position:true },
@@ -100,6 +103,24 @@ async function measure(page:Page,selector:string){
     }
   },{selector,properties:cssProperties})
 }
+async function openScenario(page:Page,scenario:Scenario){
+  if(scenario.opened==='consent'){
+    await page.locator(preview).getByRole('button',{name:'Настроить',exact:true}).click()
+    const dialog=page.getByRole('dialog',{name:'Использование cookie'})
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('switch',{name:'Обязательные'})).toBeDisabled()
+    await dialog.getByRole('switch',{name:'Аналитика'}).check()
+    await expect(dialog.getByRole('switch',{name:'Аналитика'})).toBeChecked()
+  }else if(scenario.opened){
+    await page.locator(preview).getByRole('button',{name:'Начать тур',exact:true}).click()
+    await expect(page.getByRole('dialog',{name:'Добро пожаловать'})).toBeVisible()
+    if(scenario.opened==='tour-anchor'){
+      await page.getByRole('dialog',{name:'Добро пожаловать'}).getByRole('button',{name:'Далее',exact:true}).click()
+      await expect(page.getByRole('dialog',{name:'Поиск по проектам'}).locator('.palm-ui-tour__spotlight')).toBeVisible()
+    }
+  }
+  await settle(page)
+}
 function params(s:Scenario,renderer:string){return new URLSearchParams({renderer,...s.params}).toString()}
 for(const scenario of cases){
   test(`visual parity ${scenario.id} / ${scenario.name}`,async({page,context},testInfo)=>{
@@ -108,10 +129,12 @@ for(const scenario of cases){
     const rows:unknown[]=[]
     try{
       await Promise.all([page.goto('/?'+params(scenario,'vue')+'#'+scenario.id),vanilla.goto('/?'+params(scenario,'vanilla')+'#'+scenario.id)])
-      await expect(page.locator(preview+' '+scenario.selector).first()).toBeVisible()
       await expect(vanilla.locator(preview+' [data-renderer="vanilla"]')).toBeAttached()
-      await expect(vanilla.locator(preview+' '+scenario.selector).first()).toBeVisible()
       await Promise.all([page.emulateMedia({reducedMotion:'reduce'}),vanilla.emulateMedia({reducedMotion:'reduce'})])
+      if(scenario.opened)await Promise.all([openScenario(page,scenario),openScenario(vanilla,scenario)])
+      // All selectors are evaluated inside the preview; open dialogs are real top-layer surfaces.
+      await expect(page.locator(preview).locator(scenario.selector).first()).toBeVisible()
+      await expect(vanilla.locator(preview).locator(scenario.selector).first()).toBeVisible()
       for(const [index,profile] of profiles.entries()){
         await Promise.all([setProfile(page,profile),setProfile(vanilla,profile)])
         const [vue,native]=await Promise.all([measure(page,scenario.selector),measure(vanilla,scenario.selector)])
@@ -124,8 +147,8 @@ for(const scenario of cases){
           if(Math.abs(a.rect.height-b.rect.height)>(scenario.tolerance??2))differences.push(`control ${i} height: ${a.rect.height} vs ${b.rect.height}`)
           if(scenario.width!==false&&Math.abs(a.rect.width-b.rect.width)>(scenario.tolerance??2))differences.push(`control ${i} width: ${a.rect.width} vs ${b.rect.width}`)
           if(scenario.position){
-            const ax=a.rect.x-vue.preview.x, bx=b.rect.x-native.preview.x
-            const ay=a.rect.y-vue.preview.y, by=b.rect.y-native.preview.y
+            const ax=a.rect.x-(scenario.opened?0:vue.preview.x), bx=b.rect.x-(scenario.opened?0:native.preview.x)
+            const ay=a.rect.y-(scenario.opened?0:vue.preview.y), by=b.rect.y-(scenario.opened?0:native.preview.y)
             if(Math.abs(ax-bx)>(scenario.tolerance??2))differences.push(`control ${i} relative x: ${ax} vs ${bx}`)
             if(Math.abs(ay-by)>(scenario.tolerance??2))differences.push(`control ${i} relative y: ${ay} vs ${by}`)
           }
@@ -145,8 +168,8 @@ for(const scenario of cases){
         if(index===0||index===profiles.length-1||differences.length&&index===1){
           const name=profile.theme+'-'+profile.viewport
           const [vuePng,nativePng] = await Promise.all([
-            page.locator(preview).screenshot({path:testInfo.outputPath(name+'-vue.png'),animations:'disabled',caret:'hide'}),
-            vanilla.locator(preview).screenshot({path:testInfo.outputPath(name+'-vanilla.png'),animations:'disabled',caret:'hide'}),
+            page.locator(scenario.capture??preview).screenshot({path:testInfo.outputPath(name+'-vue.png'),animations:'disabled',caret:'hide'}),
+            vanilla.locator(scenario.capture??preview).screenshot({path:testInfo.outputPath(name+'-vanilla.png'),animations:'disabled',caret:'hide'}),
           ])
           result.pixels=await comparePixels(page,vuePng,nativePng)
           console.log('PARITY_PIXELS '+JSON.stringify({id:scenario.id,variant:scenario.name,project:testInfo.project.name,profile,...result.pixels}))
