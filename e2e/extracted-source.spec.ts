@@ -1,6 +1,9 @@
 import {test,expect} from '@playwright/test'
 test('extracted families produce public Vue and Vanilla examples',async({page})=>{
   for(const [id,family,api,query] of [
+    ['video-embed','media','mountVideoEmbed',''],
+    ['video-card','media','mountVideoCard',''],
+    ['video-playlist','media','mountVideoPlaylist',''],
     ['profile-card','cards','mountProfileCard',''],
     ['color-picker','color-picker','mountColorPicker',''],
     ['date-picker','date-picker','mountDatePickerField','&view=calendar&mode=range&value=2026-11-12%2C2026-11-16'],
