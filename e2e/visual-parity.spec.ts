@@ -4,6 +4,11 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number }
 const cases: Scenario[] = [
+  { id:'route-progress',name:'idle',selector:'.feedback-demo__route, .palm-ui-feedback-actions button',position:true },
+  { id:'notification-bell',name:'unread',selector:'.palm-ui-notification-bell',params:{count:'3',animate:'false'},position:true },
+  { id:'notification-bell',name:'overflow-sm',selector:'.palm-ui-notification-bell',params:{count:'120',size:'sm',animate:'false'},position:true },
+  { id:'comment-subscription-button',name:'unsubscribed',selector:'.palm-ui-comment-subscription',params:{animate:'false'},position:true },
+  { id:'comment-subscription-button',name:'subscribed',selector:'.palm-ui-comment-subscription',params:{value:'true',animate:'false'},position:true },
   { id:'data-filters',name:'conditions',selector:'.palm-ui-data-filters__chip-edit, .palm-ui-data-filters__remove, .palm-ui-data-filters__add',position:true,tolerance:1 },
   { id:'data-filters',name:'facets',selector:'.palm-ui-data-filters__chip-edit, .palm-ui-data-filters__remove, .palm-ui-data-filters__trigger',params:{variant:'fields'},position:true,tolerance:1 },
   { id:'table',name:'staff-table',selector:'.palm-ui-table',width:false },

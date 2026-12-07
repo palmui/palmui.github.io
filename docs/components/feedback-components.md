@@ -1,6 +1,6 @@
 # Загрузка, онбординг и уведомления
 
-`Progress` и `Spinner` экспортируются из независимого `@palmui/vue-primitives`; подключите `@palmui/tokens/palm.css` и `@palmui/styles/progress.css`. Остальные компоненты этого раздела пока доступны в переходном слое галереи `@/components/ui` и требуют его `@palmui/feedback/feedback-components.css`.
+`Progress` и `Spinner` экспортируются из независимого `@palmui/vue-primitives`; подключите `@palmui/tokens/palm.css` и `@palmui/styles/progress.css`. Остальные Vue-компоненты этого раздела экспортируются из `@palmui/vue-feedback` и используют `@palmui/feedback/feedback-components.css`.
 
 | Компонент | Основной API |
 | --- | --- |
@@ -22,3 +22,7 @@
 
 
 Общие стили и независимые модели поставляются через `@palmui/feedback`; Vue-компоненты — через `@palmui/vue-feedback`.
+
+### Vanilla JavaScript
+
+`mountRouteProgress`, `mountNotificationBell` и `mountCommentSubscriptionButton` экспортируются из `@palmui/feedback`. Они используют те же модели и CSS, что и Vue-компоненты. Передайте DOM-контейнер и параметры; обновляйте их через `update(partialOptions)` и освобождайте ресурсы через `destroy()`. Для прогресса доступны `start()` и `finish()`, для уведомлений — `onClick`, для подписки — `onChange`. Эти три компонента можно переключать между Vue и Vanilla в песочнице.
