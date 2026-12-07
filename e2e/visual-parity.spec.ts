@@ -4,6 +4,9 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'numbers',name:'end',selector:'.palm-ui-number-field, .palm-ui-stepper-button',params:{steppers:'end',value:'2'},position:true },
+  { id:'numbers',name:'split',selector:'.palm-ui-number-field, .palm-ui-stepper-button',params:{steppers:'split',value:'2'},position:true },
+  { id:'numbers',name:'stacked',selector:'.palm-ui-number-field, .palm-ui-stepper-button',params:{steppers:'stacked',value:'2'},position:true },
   { id:'checkbox',name:'outline-checked',selector:'.palm-ui-checkbox, .palm-ui-checkbox__input',params:{variant:'outline'},position:true },
   { id:'checkbox',name:'bounce-unchecked',selector:'.palm-ui-checkbox, .palm-ui-checkbox__input',params:{variant:'bounce',value:'false'},position:true },
   { id:'switcher',name:'checked',selector:'.palm-ui-switch, .palm-ui-switch__input',position:true },

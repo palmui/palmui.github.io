@@ -87,3 +87,19 @@ End размещает обе кнопки в конце поля. Split раз�
 Кнопки обновляют модель без синтетических DOM-событий; обработчики `input/change` сохраняют прежнюю нативную семантику. Целочисленная десятичная арифметика используется и для обычных, и для крупных шагов. Если родитель отклоняет обновление контролируемой модели, редактор возвращает исходное значение после Vue tick.
 
 Референс расположений и взаимодействия: [Wingo Number Input](https://wingo-ui.com/components/number-input). Реализация собственная, на Vue и токенах Palm UI; React/motion или исходники Wingo не используются.
+
+## Vanilla JavaScript
+
+```js
+import { mountNumberField } from '@palmui/forms'
+const field = mountNumberField(document.querySelector('#number'), {
+  label: 'Количество', name: 'quantity', value: 2,
+  min: 0, max: 10, step: 0.5, largeStep: 2, wheel: 'focus',
+  steppers: 'end', holdToRepeat: true,
+  onChange: value => console.log(value),
+})
+// field.update({ steppers: 'split' })
+// field.destroy()
+```
+
+Подключите токены, общие стили и `@palmui/forms/styles.css`. Vanilla-поле использует независимый числовой контроллер и общую точную арифметику. `update` принимает частичные настройки; внешний `value` обновляется без пользовательского события. `stepUp` и `stepDown` возвращают признак изменения значения. Фокус и текстовое поле сохраняются при смене расположения степперов.
