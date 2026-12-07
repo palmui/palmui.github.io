@@ -66,6 +66,7 @@ let sequence=0
  */
 export function mountSearchDemo(host, initial, onChange = () => {}, navigate) {
   const document=host.ownerDocument
+  const container=document.createElement('div');container.className='search-preview';host.append(container)
   let config=initial,disposed=false
   /** @type {readonly (string|number)[]} */
   let scopes=[]
@@ -178,7 +179,7 @@ export function mountSearchDemo(host, initial, onChange = () => {}, navigate) {
     return {update,destroy(){chips?.destroy();releaseResults();filters.remove();results.remove();footer.remove()}}
   }
   /** @param {Document} document */
-  const clearText=document=>document.createTextNode(config.labels.clear)
+  let clearText=document=>document.createTextNode(config.labels.clear)
   function present(){
     binding?.update({value:config.value,label:config.label,placeholder:config.placeholder,appearance:config.appearance,size:config.size,
       clearable:config.clearable,disabled:config.disabled,readonly:config.readonly,loading,loadingLabel:config.labels.loading,
@@ -194,13 +195,13 @@ export function mountSearchDemo(host, initial, onChange = () => {}, navigate) {
     }
     present()
   }
-  binding=mountSearchInput(host,{value:config.value,label:config.label,placeholder:config.placeholder,appearance:config.appearance,size:config.size,
+  try{binding=mountSearchInput(container,{value:config.value,label:config.label,placeholder:config.placeholder,appearance:config.appearance,size:config.size,
     clearable:config.clearable,disabled:config.disabled,readonly:config.readonly,clearLabel:config.labels.clearLabel,dropdownLabel:config.labels.panel,
     loadingLabel:config.labels.loading,renderClear:config.clearText?clearText:undefined,renderPanel,onChange(value){config={...config,value};applyRequest();onChange(value)}})
-  binding.element.classList.add('search-preview')
+  }catch(cause){container.remove();throw cause}
   return {
     /** @param {SearchDemoOptions} next */
-    update(next){if(disposed)return;if(next.mode!==config.mode)scopes=[];config=next;applyRequest();binding?.element.classList.add('search-preview')},
-    destroy(){if(disposed)return;disposed=true;cancel();binding?.destroy();binding=undefined}
+    update(next){if(disposed)return;if(next.mode!==config.mode)scopes=[];if(next.labels.clear!==config.labels.clear)clearText=document=>document.createTextNode(next.labels.clear);config=next;applyRequest()},
+    destroy(){if(disposed)return;disposed=true;cancel();try{binding?.destroy()}finally{binding=undefined;container.remove()}}
   }
 }
