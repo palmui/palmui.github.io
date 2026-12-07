@@ -1,4 +1,4 @@
-import { mountInputField, mountField, mountInputGroup, limitText, type InputFieldOptions, type InputGroupOptions, } from '@palmui/forms'
+import { mountInputField, mountTextInput, mountField, mountInputGroup, limitText, type InputFieldOptions, type InputGroupOptions } from '@palmui/forms'
 import { mountSelect } from '@palmui/select'
 import { example, json, type NativeExample } from './nativeExampleFactory'
 import { inputCounterMode, inputLengthLimit } from './controls'
@@ -83,7 +83,16 @@ export function nativeBasicFormsExample(id:string,values:PlaygroundValues,t:Tran
  if(id==='input-group'){
    const settings=(v:PlaygroundValues):InputGroupOptions=>({...metadata(v),showDividers:flag(v,'showDividers'),onChange:value=>onUpdate('value',value)})
    const initial=settings(values),start=text(values,'start'),end=text(values,'end')
-   const setup='const group = mountInputGroup(el("field"), '+json(initial)+')\nconst start = document.createElement("span"); start.className = "palm-ui-input-group__addon"; start.textContent = "https://"\nconst end = document.createElement("button"); end.type = "button"; end.textContent = "Clear"; end.addEventListener("click",()=>{group.update({value:""});group.focus()})\ngroup.setSegments(start,end)\n// group.destroy()'
+   const setup=[
+     'const group = mountInputGroup(el("field"), {...'+json(initial)+',onChange:value=>console.log(value)})',
+     'const node = (tag, cls, html) => {const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e}',
+     'const start = '+(start==='none'?'null':start==='select'?'document.createElement("div")':'node("span","palm-ui-input-group__addon",'+json(start==='icon'?icons.link:'https://')+')'),
+     'const end = '+(end==='none'?'null':end==='clear'?'node("button","palm-ui-input-group__action",'+json(icons.clear)+')':'node("span","palm-ui-input-group__addon",":443")'),
+     'group.setSegments(start,end)',
+     ...(end==='clear'?['end.type="button";end.setAttribute("aria-label",'+json(t('Очистить'))+');end.disabled='+json(Boolean(initial.disabled||initial.readonly))+';end.addEventListener("click",()=>{group.update({value:""});group.focus()})']:[]),
+     ...(start==='select'?['const select = mountSelect(start, {options:[{value:"https://",label:"https://"},{value:"http://",label:"http://"}],modelValue:"https://",searchable:false,clearable:false,toggleSelect:false,disabled:'+json(Boolean(initial.disabled||initial.readonly))+'});start.querySelector("[role=combobox]")?.setAttribute("aria-label",'+json(t('Протокол'))+')','// select.destroy() before group.destroy()']:[]),
+     '// group.destroy()'
+   ].join('\n')
    let binding:ReturnType<typeof mountInputGroup>|undefined,select:ReturnType<typeof mountSelect>|undefined,clear:HTMLButtonElement|undefined
    const result=example('forms',['mountInputGroup'],inputMarkup,setup,(_,el)=>{
      const mounted=mountInputGroup(el('field'),{...initial,onChange(value){if(clear)clear.disabled=!!initial.disabled||!!initial.readonly||!value;onUpdate('value',value)}}),document=mounted.element.ownerDocument;binding=mounted
@@ -97,7 +106,8 @@ export function nativeBasicFormsExample(id:string,values:PlaygroundValues,t:Tran
      if(a&&start==='select'){select=mountSelect(a,{options:[{value:'https://',label:'https://'},{value:'http://',label:'http://'}],modelValue:'https://',searchable:false,clearable:false,toggleSelect:false,disabled:!!initial.disabled||!!initial.readonly});a.querySelector('[role="combobox"]')?.setAttribute('aria-label',t('Протокол'))}
      return ()=>{select?.destroy();mounted.destroy();binding=undefined;select=undefined;clear=undefined}
    },['@palmui/select/styles.css'])
-   return {...result,update(v,tr){
+   const standalone=start==='select'?{...result,source:"import { mountSelect } from '@palmui/select'\n"+result.source}:result
+   return {...standalone,update(v,tr){
      const options=settings(v);binding?.update({...options,onChange(value){if(clear)clear.disabled=!!options.disabled||!!options.readonly||!value;onUpdate('value',value)}})
      select?.update({disabled:!!options.disabled||!!options.readonly});if(clear){clear.disabled=!!options.disabled||!!options.readonly||!binding?.value;clear.setAttribute('aria-label',tr('Очистить'))}
    }}
