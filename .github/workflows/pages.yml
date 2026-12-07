@@ -8,7 +8,8 @@ permissions:
   contents: read
 concurrency:
   group: palmui-pages-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push must not interrupt a running production deployment.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,6 +42,9 @@ jobs:
       - name: Configure GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
+      - name: Record production revision
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: printf '%s\n' "$GITHUB_SHA" > dist/build-revision.txt
       - name: Upload root site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
@@ -60,3 +64,54 @@ jobs:
       - name: Deploy root organization site
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published production site
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          import { setTimeout as delay } from 'node:timers/promises'
+
+          const root = new URL(process.env.PAGES_URL)
+          const revision = process.env.GITHUB_SHA
+          const request = async (path) => {
+            const url = new URL(path, root)
+            url.searchParams.set('deployment', revision)
+            const response = await fetch(url, {
+              cache: 'no-store',
+              signal: AbortSignal.timeout(15000),
+            })
+            assert.ok(response.ok, String(url) + ': HTTP ' + response.status)
+            return response
+          }
+
+          async function verify() {
+            const marker = await request('build-revision.txt')
+            assert.equal((await marker.text()).trim(), revision, 'Published revision mismatch')
+            const page = await request(root)
+            assert.match(page.headers.get('content-type') ?? '', /^text\/html\b/i)
+            const html = await page.text()
+            const entries = [...html.matchAll(/<script\b(?=[^>]*\btype=["']module["'])(?=[^>]*\bsrc=["']([^"']+)["'])[^>]*>/gi)]
+              .map(match => new URL(match[1], root))
+            assert.ok(entries.length > 0, 'No production module entry found')
+            for (const entry of entries) {
+              assert.equal(entry.origin, root.origin, 'Unexpected module origin')
+              assert.match(entry.pathname, /^\/assets\/.+\.js$/, 'Uncompiled or unexpected module entry')
+              const script = await request(entry)
+              assert.match(script.headers.get('content-type') ?? '', /^(?:application|text)\/(?:javascript|ecmascript)\b/i, 'Incorrect JavaScript MIME type')
+              await script.body?.cancel()
+            }
+          }
+
+          for (let attempt = 1; ; attempt++) {
+            try {
+              await verify()
+              console.log('Verified deployed revision and JavaScript MIME: ' + revision)
+              break
+            } catch (error) {
+              if (attempt === 12) throw error
+              console.warn('Deployment verification attempt ' + attempt + ': ' + error.message)
+              await delay(10000)
+            }
+          }
+          NODE
