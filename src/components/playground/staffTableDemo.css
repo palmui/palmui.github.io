@@ -50,4 +50,3 @@
 .staff-table-preview__table, .staff-table-preview__dialogs, .palm-ui-table__native-menu-host { display: contents; }
 .staff-table-preview [hidden] { display: none !important; }
 .staff-table-preview__dialog-footer { display:flex; justify-content:flex-end; gap:var(--palm-space-2); margin-block-start:var(--palm-space-4); }
-.staff-table-preview__location .fi { flex:none; border-radius:var(--palm-radius-xs); }

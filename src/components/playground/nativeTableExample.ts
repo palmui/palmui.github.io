@@ -4,7 +4,7 @@ import { mountModalHost } from '@palmui/modal'
 import { mountStaffTableDemo, type StaffTableDemoConfig } from './staffTableDemo.mjs'
 import staffSource from './staffTableDemo.mjs?raw'
 import staffStyles from './staffTableDemo.css?raw'
-import 'flag-icons/css/flag-icons.min.css'
+import flagSource from './nativeFlagAssets.mjs?raw'
 import { example, json } from './nativeExampleFactory'
 import { tableExampleRows, tableExampleColumnOptions } from './tableExample'
 import type { PlaygroundValues } from './types'
@@ -30,7 +30,9 @@ export function nativeTableExample(values:PlaygroundValues,t:(message:string)=>s
     '// Demo-only layout styles; the table itself uses package CSS.',
     "const style = document.createElement('style'); style.textContent = "+json(staffStyles)+"; root.append(style)",
     staffSource.replace('export function mountStaffTableDemo','function mountStaffTableDemo'),
+    flagSource.replaceAll('export function ', 'function '),
     'const config = '+json(config),
+    'config.rows = config.rows.map(row => ({ ...row, flag: flagUrl(row.country) }))',
     'const demo = mountStaffTableDemo(el("staff"), config, { mountTable, mountSelect, mountModalHost })',
     '// demo.destroy() when unmounting',
   ].join('\n')
@@ -38,7 +40,7 @@ export function nativeTableExample(values:PlaygroundValues,t:(message:string)=>s
     ...example('table',['mountTable'],markup,generated,(_,el)=>{
       const demo=mountStaffTableDemo(el('staff'),config,ports);mounted=demo
       return ()=>{if(mounted===demo)mounted=undefined;demo.destroy()}
-    },['@palmui/select/styles.css','@palmui/modal/styles.css','@palmui/popover/dropdown-menu.css','@palmui/forms/search-input.css','flag-icons/css/flag-icons.min.css']),
+    },['@palmui/select/styles.css','@palmui/modal/styles.css','@palmui/popover/dropdown-menu.css','@palmui/forms/search-input.css']),
     update(values:PlaygroundValues,t:(message:string)=>string,locale:string){mounted?.update(settings(values,t,locale))},
   }
 }

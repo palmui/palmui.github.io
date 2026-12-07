@@ -1,4 +1,5 @@
 import type { TableColumn } from '../ui/table.types'
+import { flagUrl } from './nativeFlagAssets.mjs'
 
 const employees = [
   { id: 'liam', name: 'Лиам Смит', role: 'Генеральный директор', email: 'smith@example.com', phone: '+1 (202) 555-0123', registered: '2024-06-24T21:23:00Z', country: 'US', city: 'Калифорния', salary: 754713 },
@@ -18,6 +19,7 @@ export function tableExampleRows(locale: string, t: (message: string) => string)
     role: t(row.role),
     city: t(row.city),
     countryName: regions.of(row.country) ?? row.country,
+    flag: flagUrl(row.country),
     avatar: `${import.meta.env.BASE_URL}table/${row.id}.svg`,
   }))
 }

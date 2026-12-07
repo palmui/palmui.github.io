@@ -3,14 +3,9 @@ import { phoneCountries } from '@palmui/forms/phone'
 import { example, json } from './nativeExampleFactory'
 import { countrySelectValue, suggestedTimeZones, timeZoneExampleDate } from './locationSelectExample'
 import type { PlaygroundValues, PropValue } from './types'
-import 'flag-icons/css/flag-icons.min.css'
+import { flagNode } from './nativeFlagAssets.mjs'
+import flagSource from './nativeFlagAssets.mjs?raw'
 
-const flagNode = (code:string, document:Document) => {
-  const node=document.createElement('span')
-  node.className='fi fi-'+code.toLowerCase()
-  node.setAttribute('aria-hidden','true')
-  return node
-}
 export function nativeLocationExample(id:string, values:PlaygroundValues, locale:string, onUpdate:(key:string,value:PropValue)=>void) {
   const text=(key:string)=>typeof values[key]==='string'?String(values[key]):''
   const flag=(key:string)=>values[key]===true
@@ -29,13 +24,13 @@ export function nativeLocationExample(id:string, values:PlaygroundValues, locale
     const source=[
       "import { phoneCountries } from '@palmui/forms/phone'",
       "const opts = "+json(opts),
-      "const renderFlag = (code, document) => { const node = document.createElement('span'); node.className = 'fi fi-' + code.toLowerCase(); node.setAttribute('aria-hidden', 'true'); return node }",
+      flagSource.replaceAll('export function ', 'function '),
+      'const renderFlag = flagNode',
       "const binding = mountCountrySelect(el('location'), { ...opts, countries: phoneCountries(opts.locale), renderFlag })",
       "// binding.destroy() when unmounting",
     ].join('\n')
     return example('select',['mountCountrySelect'],markup,source,(_,el)=>
-      mountCountrySelect(el('location'),{...opts,countries:phoneCountries(locale),renderFlag:flagNode,onChange:value=>onUpdate('value',value)}).destroy,
-      ['flag-icons/css/flag-icons.min.css'])
+      mountCountrySelect(el('location'),{...opts,countries:phoneCountries(locale),renderFlag:flagNode,onChange:value=>onUpdate('value',value)}).destroy)
   }
   const date=timeZoneExampleDate(text('date'))
   const opts:NativeTimeZoneSelectOptions={

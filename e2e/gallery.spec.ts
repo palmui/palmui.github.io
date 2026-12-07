@@ -689,3 +689,42 @@ test('native DataFilters shares the expression model, preserves applied values a
   await expect(page.locator('.playground-code')).toContainText('@palmui/filters/dom')
   await expect(page.locator('.playground-code')).not.toContainText('@palmui/vue-')
 })
+
+test('native location flag uses a loaded image and keeps the prefix on keyboard clear',async({page})=>{
+  await page.goto('/?renderer=vanilla&value=ES&prefix=flag&clearable=true#country-select')
+  const preview=page.locator('.preview-example [data-renderer="vanilla"]')
+  const flag=preview.locator('.palm-ui-selectbox-prefix img')
+  await expect(flag).toBeVisible()
+  await expect.poll(()=>flag.evaluate(el=>(el as HTMLImageElement).complete&&(el as HTMLImageElement).naturalWidth>0)).toBe(true)
+  const clear=preview.getByRole('button',{name:'Очистить страну'})
+  await clear.focus();await page.keyboard.press('Enter')
+  await expect(preview.getByRole('combobox').first()).toHaveAttribute('aria-expanded','false')
+  await expect(preview.locator('.palm-ui-selectbox-prefix svg')).toBeVisible()
+  await expect(flag).toHaveCount(0)
+  await page.getByRole('tab',{name:'Код',exact:true}).click()
+  await expect(page.locator('.playground-code')).toContainText('flagNode')
+  await expect(page.locator('.playground-code')).not.toContainText('@palmui/vue-')
+})
+test('staff table search text clears its leading icon and both renderers use loaded flag images',async({page})=>{
+  for(const renderer of ['vue','vanilla']){
+    await page.goto('/?renderer='+renderer+'#table')
+    const preview=page.locator('.preview-example'),search=preview.getByRole('searchbox',{name:'Поиск сотрудников'})
+    await expect(search).toBeVisible()
+    await expect.poll(()=>search.evaluate(el=>{
+      const input=el as HTMLInputElement
+      const icon=input.closest('.palm-ui-input-shell')?.querySelector('.palm-ui-input-adornment--leading svg')
+      if(!icon)return false
+      const css=getComputedStyle(input)
+      return input.getBoundingClientRect().left+parseFloat(css.borderLeftWidth)+parseFloat(css.paddingLeft)>=icon.getBoundingClientRect().right+2
+    })).toBe(true)
+    const images=preview.locator('.staff-table-preview__location img')
+    await expect(images).toHaveCount(6)
+    await expect.poll(()=>images.evaluateAll(nodes=>nodes.every(el=>(el as HTMLImageElement).complete&&(el as HTMLImageElement).naturalWidth>0))).toBe(true)
+    await search.fill('smith@example.com')
+    await expect(preview.getByRole('table').locator('tbody tr')).toHaveCount(1)
+    await preview.getByRole('button',{name:'Очистить поиск'}).click()
+    await expect(search).toHaveValue('')
+    await expect(search).toBeFocused()
+    await expect(images).toHaveCount(6)
+  }
+})

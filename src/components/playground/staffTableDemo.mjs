@@ -4,12 +4,57 @@ export function mountStaffTableDemo(host, initial, ports) {
   let config=initial,labels=config.labels,locale=config.locale,disposed=false,role=null,country=null,query=''
   const hidden=new Set(),changes=new Map(),cache=new Map()
   const make=(tag,cls='',value)=>{const node=document.createElement(tag);node.className=cls;if(value!==undefined)node.textContent=String(value);return node}
-  const icons={search:'M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6',x:'M18 6l-12 12M6 6l12 12',edit:'M15 5l4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z',remove:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',hide:'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9 5a11 11 0 0 1 12 7 12 12 0 0 1-3 4M6.5 6.5A13 13 0 0 0 3 12c2 5 6 7 9 7 1.6 0 3-.4 4-1',email:'M4 4h16v16H4zM4 7l8 6 8-6',registered:'M4 6h16v14H4zM8 3v6M16 3v6M4 11h16',countryName:'M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3zM9 3v15M15 6v15',salary:'M4 6h16v14H4zM4 6l13-3M20 11h-5v4h5'}
+  // Outline glyphs from Tabler Icons v3.51.0; see THIRD_PARTY_NOTICES.md.
+  const icons={
+    "search": [
+      "M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0",
+      "M21 21l-6 -6"
+    ],
+    "x": [
+      "M18 6l-12 12",
+      "M6 6l12 12"
+    ],
+    "edit": [
+      "M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4",
+      "M13.5 6.5l4 4"
+    ],
+    "remove": [
+      "M4 7l16 0",
+      "M10 11l0 6",
+      "M14 11l0 6",
+      "M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12",
+      "M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"
+    ],
+    "hide": [
+      "M10.585 10.587a2 2 0 0 0 2.829 2.828",
+      "M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87",
+      "M3 3l18 18"
+    ],
+    "email": [
+      "M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10",
+      "M3 7l9 6l9 -6"
+    ],
+    "registered": [
+      "M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12",
+      "M16 3v4",
+      "M8 3v4",
+      "M4 11h16"
+    ],
+    "countryName": [
+      "M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13",
+      "M9 4v13",
+      "M15 7v13"
+    ],
+    "salary": [
+      "M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12",
+      "M20 12v4h-4a2 2 0 0 1 0 -4h4"
+    ]
+  }
   function icon(name){
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
     svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','16');svg.setAttribute('height','16');svg.setAttribute('fill','none')
     svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true')
-    const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',icons[name]);svg.append(p);return svg
+    svg.setAttribute('focusable','false');for(const d of icons[name]){const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);svg.append(p)}return svg
   }
   function button(label,variant='secondary',glyph,iconOnly=false){
     const node=make('button','palm-ui-button palm-ui-button--sm palm-ui-button--'+variant+(iconOnly?' palm-ui-button--icon':''))
@@ -23,9 +68,10 @@ export function mountStaffTableDemo(host, initial, ports) {
   heading.append(title,badge)
   const tools=make('div','staff-table-preview__tools'),searchRoot=make('div','staff-table-preview__search palm-ui-search-input palm-ui-field-appearance--filled')
   const shell=make('span','palm-ui-input-shell'),leading=make('span','palm-ui-input-adornment palm-ui-input-adornment--leading'),trailing=make('span','palm-ui-input-adornment palm-ui-input-adornment--trailing')
-  shell.dataset.adorned='true';shell.style.setProperty('--palm-input-leading-width','16px');leading.append(icon('search'))
-  const search=make('input','palm-ui-input palm-ui-field-size--sm');search.type='search';search.autocomplete='off'
+  shell.dataset.adorned='true';leading.append(icon('search'))
+  const search=make('input','palm-ui-input palm-ui-field-size--sm');search.type='search';search.autocomplete='off';search.enterKeyHint='search'
   const clear=make('button','palm-ui-input-action palm-ui-search-input__clear');clear.type='button';clear.append(icon('x'));trailing.append(clear);trailing.hidden=true
+  leading.onpointerdown=event=>{event.preventDefault();search.focus({preventScroll:true})}
   shell.append(leading,search,trailing);searchRoot.append(shell)
   const roleHost=make('div'),countryHost=make('div'),restore=button(labels.restore,'ghost');restore.classList.add('staff-table-preview__restore');restore.hidden=true
   tools.append(searchRoot,roleHost,countryHost,restore)
@@ -81,8 +127,9 @@ export function mountStaffTableDemo(host, initial, ports) {
     if(column.key==='email')return detail(row.email,row.phone)
     if(column.key==='registered'){const stamp=new Date(row.registered);return detail(date.format(stamp),time.format(stamp))}
     if(column.key==='countryName'){
-      const node=make('div','staff-table-preview__location'),flag=make('span','fi fi-'+row.country.toLowerCase());flag.style.inlineSize='16px';flag.style.blockSize='12px';flag.setAttribute('aria-hidden','true')
-      node.append(flag,detail(row.countryName,row.city));return node
+      const node=make('div','staff-table-preview__location')
+      if(row.flag){const flag=make('img');flag.src=row.flag;flag.alt='';flag.width=16;flag.height=12;node.append(flag)}
+      node.append(detail(row.countryName,row.city));return node
     }
     if(column.key==='salary')return detail(amounts.format(row.salary),'USD')
     if(column.key==='actions'){
@@ -113,6 +160,7 @@ export function mountStaffTableDemo(host, initial, ports) {
     if(disposed)return
     const all=allRows(),rows=visibleRows(all)
     title.textContent=config.caption;badge.textContent=String(rows.length);restore.hidden=!hidden.size;trailing.hidden=!search.value
+    search.style.setProperty('--palm-input-trailing-width',search.value?'calc(var(--palm-input-adornment-inset, var(--palm-space-3)) + var(--palm-space-6) + var(--palm-space-2))':'var(--palm-space-3)')
     if(filters){
       roleSelect.update({options:getOptions(all,'roleKey','role'),placeholder:labels.role,modelValue:role})
       countrySelect.update({options:getOptions(all,'country','countryName'),placeholder:labels.country,modelValue:country})

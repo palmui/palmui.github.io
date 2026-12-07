@@ -13,7 +13,6 @@ import SearchInput from '../ui/SearchInput.vue'
 import Select from '../ui/select/Select.vue'
 import { Table } from '@palmui/vue-table'
 import type { DropdownMenuGroup, SelectModelValue, TableBulkActionsOptions, TableRowAction, TableRowKey } from '../ui'
-import { phoneFlag } from '../ui/phone-input/flags'
 import { tableExampleColumnOptions, tableExampleRows, type TableExampleRow } from './tableExample'
 import type { PlaygroundValues } from './types'
 import { usePreviewValues } from './usePreviewValues'
@@ -170,7 +169,7 @@ function save() {
       </template>
       <template #cell-countryName="{ row }">
         <div class="staff-table-preview__location">
-          <img :src="phoneFlag(row.country)" alt="" width="16" height="12" />
+          <img v-if="row.flag" :src="row.flag" alt="" width="16" height="12" />
           <span class="staff-table-preview__detail">{{ row.countryName }}<small>{{ row.city }}</small></span>
         </div>
       </template>
