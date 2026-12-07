@@ -1,5 +1,6 @@
 import { nativeFormsExample } from './nativeFormsExample'
 import { nativeTagExample } from './nativeTagExample'
+import { nativeLocationExample } from './nativeLocationExample'
 import { example, escape, json, attr } from './nativeExampleFactory'
 import { mountSelect, type NativeSelectOptions, type NativeSelectOption, type AsyncOptionsFn } from '@palmui/select'
 import { mountDropdownMenu, mountPopover, mountTooltip, type MenuOptions, type Alignment, type Placement, type TooltipOptions } from '@palmui/popover'
@@ -28,6 +29,7 @@ function chipButtons(options: readonly { label: string; disabled?: boolean | und
   return options.map((o,i)=>`<button data-demo="choice-${i}" type="button" class="palm-ui-choice-chip"${attr('disabled',!!o.disabled)}><span class="palm-ui-choice-chip__label">${escape(o.label)}</span>${marked?choiceMark:''}</button>`).join('')
 }
 export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}) {
+  if (id === 'country-select' || id === 'time-zone-select') return nativeLocationExample(id, values, locale, onUpdate)
   if (id === 'tag-input') return nativeTagExample(values, t, onUpdate)
   const formExample = nativeFormsExample(id, values, t, locale)
   if (formExample) return formExample

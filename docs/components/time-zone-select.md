@@ -5,7 +5,10 @@
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { TimeZoneSelect } from '@/components/ui'
+import { TimeZoneSelect } from '@palmui/vue-select'
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/select/styles.css'
 
 const timeZone = shallowRef<string | null>('Europe/Moscow')
 </script>
@@ -22,4 +25,22 @@ const timeZone = shallowRef<string | null>('Europe/Moscow')
 - `prefix` задаёт содержимое слева в поле. Доступны `icon` (по умолчанию), `offset` и `none`.
 - `showOffset` показывает смещение UTC, `showTime` добавляет местное время в списке. Время обновляется раз в минуту, пока список открыт. Передайте `date`, чтобы рассчитать значения для заданного момента с учётом сезонного перевода часов.
 - Поддерживаются `locale`, `appearance`, `size`, `placeholder`, `disabled`, `required`, `error` и `clearable`.
-- Подключите `styles/select.css` и `styles/location-select.css`.
+- Подключите `@palmui/select/styles.css`.
+
+## Vanilla JavaScript
+
+```js
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/select/styles.css'
+import { mountTimeZoneSelect } from '@palmui/select'
+
+const binding = mountTimeZoneSelect(document.querySelector('#timezone'), {
+  label: 'Часовой пояс', name: 'timezone', modelValue: 'Europe/Moscow',
+  groupBy: 'offset', showTime: true,
+  onChange: value => console.log(value),
+})
+// binding.destroy() при демонтаже
+```
+
+Нативный адаптер использует те же правила поиска, вычисления смещений и группировки, загружает список при открытии и обновляет время раз в минуту при включённом `showTime`.

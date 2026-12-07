@@ -378,6 +378,7 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
     if (icons.length) extraImports = `import { ${icons.join(', ')} } from '@tabler/icons-vue'\n`
     template = component('InputGroup', [...meta, 'showDividers'], '', `\n${leading}  <template #default="{ id, describedBy, invalid, required, disabled, readonly }">\n    <Input :id="id" ${binding}${end === 'clear' ? ' ref="input"' : ''} ${attrs(['placeholder'])} :required="required" :disabled="disabled" :readonly="readonly" :aria-describedby="describedBy" :aria-invalid="invalid" />\n  </template>\n${trailing}`)
   } else if (definition.family === 'location-select') {
+    extraImports += "import '@palmui/select/styles.css'\n"
     const country = id === 'country-select'
     vue.add('shallowRef')
     if (country) imports.add('type PhoneCountry')
@@ -864,7 +865,7 @@ const groups = computed(() => scopes
   const popoverNames = new Set(["Popover","DropdownMenu","Tooltip","vDropdownMenu","vTooltip","type PopoverProps","type PopoverControls","type DropdownMenuItem","type DropdownMenuGroup","type DropdownMenuControls","type TooltipOptions"])
   const popoverImports = [...imports].filter(name => popoverNames.has(name))
   for (const name of popoverImports) imports.delete(name)
-  const selectNames = new Set(["Select","SelectOption","SelectGroup","type SelectProps","type SelectModelValue","type ModelValue","type SelectValue","type SelectOptionItem","type SelectGroupDef","type CascadeOptionDef","type CascadeConfig","type AsyncOptionsFn","type AsyncSearchFn","type AsyncResult","type SyncSearchFn","type SelectLoadContext"])
+  const selectNames = new Set(["CountrySelect","TimeZoneSelect","type CountrySelectProps","type TimeZoneSelectProps","Select","SelectOption","SelectGroup","type SelectProps","type SelectModelValue","type ModelValue","type SelectValue","type SelectOptionItem","type SelectGroupDef","type CascadeOptionDef","type CascadeConfig","type AsyncOptionsFn","type AsyncSearchFn","type AsyncResult","type SyncSearchFn","type SelectLoadContext"])
   const selectImports = [...imports].filter(name => selectNames.has(name))
   for (const name of selectImports) imports.delete(name)
   const componentPackages = {

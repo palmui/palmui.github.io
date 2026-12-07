@@ -472,3 +472,28 @@ test('native chip marks and elastic grid match interactive preview state',async(
   await input.focus();await page.keyboard.press('ArrowRight')
   await expect(grid).toHaveCSS('background-size','41px 41px')
 })
+
+test('location selectors use independent packages in both renderers',async({page})=>{
+  for(const [id,api,query,option,value] of [
+    ['country-select','mountCountrySelect','+44',/Великобритания/,'GB'],
+    ['time-zone-select','mountTimeZoneSelect','+05:45',/Катманду|Kathmandu|Katmandu/,'Asia/Kathmandu'],
+  ] as const){
+    await page.goto('/?renderer=vanilla&detect=false&date=2026-07-15#'+id)
+    const preview=page.locator('.preview-example [data-renderer="vanilla"]')
+    const combo=preview.getByRole('combobox').first();await expect(combo).toBeVisible()
+    await combo.evaluate(el=>el.setAttribute('data-identity','stable'))
+    await combo.click();await preview.getByRole('combobox').last().fill(query)
+    await preview.getByRole('option',{name:option}).first().click()
+    await expect(combo).toHaveAttribute('data-identity','stable')
+    await expect.poll(()=>new URL(page.url()).searchParams.get('value')).toBe(value)
+    await page.getByRole('tab',{name:'Код',exact:true}).click()
+    await expect(page.locator('.playground-code')).toContainText(api)
+    await expect(page.locator('.playground-code')).toContainText('@palmui/select')
+    await expect(page.locator('.playground-code')).not.toContainText('@palmui/vue-')
+    await page.goto('/#'+id)
+    await expect(page.locator('.preview-example').getByRole('combobox').first()).toBeVisible()
+    await page.getByRole('tab',{name:'Код',exact:true}).click()
+    await expect(page.locator('.playground-code')).toContainText('@palmui/vue-select')
+    await expect(page.locator('.playground-code')).not.toContainText('@/components/ui')
+  }
+})

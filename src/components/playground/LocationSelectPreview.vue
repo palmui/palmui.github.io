@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import CountrySelect from '../ui/CountrySelect.vue'
-import TimeZoneSelect from '../ui/TimeZoneSelect.vue'
+import { CountrySelect, TimeZoneSelect } from '@palmui/vue-select'
 import type { Appearance, FieldSize } from '../ui'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
 import { usePreviewValues } from './usePreviewValues'

@@ -3,6 +3,8 @@ import { writeFile } from 'node:fs/promises'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean }
 const cases: Scenario[] = [
+  { id:'country-select',name:'country-flag',selector:'[role="combobox"]',params:{prefix:'flag'} },
+  { id:'time-zone-select',name:'offset',selector:'[role="combobox"]',params:{prefix:'offset',date:'2026-07-15',detect:'false'} },
   { id:'tabs', name:'underline-sm', selector:'.palm-ui-tab',params:{variant:'underline',size:'sm'} },
   { id:'tabs', name:'pill-md', selector:'.palm-ui-tab',params:{variant:'pill',size:'md'} },
   { id:'tabs', name:'segmented-lg', selector:'.palm-ui-tab',params:{variant:'segmented',size:'lg'} },
