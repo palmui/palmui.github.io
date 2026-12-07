@@ -20,7 +20,7 @@ The bootstrap script fetches only pinned **public** repositories, builds their n
 
 - `src/`: original Vue gallery, navigation, component catalog, theme controls, playground and code generation.
 - `docs/components/`: component API documents; the build publishes these alongside the root application.
-- `styles/`: transitional styles for components not yet extracted.
+- `styles/`: gallery-owned presentation styles; shared component styles are imported from public packages.
 - `public/`: original replacement SVG artwork and demo assets.
 - `e2e/`: production-build smoke and catalog tests for desktop/mobile.
 - `scripts/bootstrap.mjs`: pinned dependency bootstrap.
@@ -83,6 +83,8 @@ The visual parity matrix now opens CookieConsent settings with an optional categ
 
 Progress and Spinner now have independent Vanilla playgrounds using `mountProgress` and `mountSpinner`. Vue uses the same progress normalization and SSR-safe spinner timing controller. Native source and browser tests include all three progress layouts, indeterminate/buffered states and all seven spinner variants. The parity matrix includes eleven additional indicator states across both browser projects and eight theme profiles.
 
-ImageColorReveal and ExpandingGallery are now supplied by @palmui/media and @palmui/vue-media. Both native playgrounds use shared fixtures, image-source and keyboard contracts, preserve state across inspector updates, and are included in the visual parity matrix. Video renderers are an independent remaining extraction within the media family.
+ImageColorReveal and ExpandingGallery are now supplied by @palmui/media and @palmui/vue-media. Both native playgrounds use shared fixtures, image-source and keyboard contracts, preserve state across inspector updates, and are included in the visual parity matrix. VideoEmbed, VideoPlaylist and VideoCard use the same independent media family and Vue adapters. Their public package owns the player lifecycle, lazy Plyr and provider loading, all three video stylesheets, and the Vanilla bindings. The gallery retains only examples and import bridges.
 
 Cards, Date Picker, Booking, Color Picker and Carousel use their independent packages and corresponding Vue adapters. Native demos use the public binding APIs. The obsolete gallery date implementation, copied package styles and duplicate engine archives have been removed; local contract files only re-export the public types. `npm run check:extraction` guards this boundary before production builds.
+
+The catalog exposes Vue and Vanilla playgrounds for the interactive component families, including Input, InputGroup, SearchInput and the CSS-based Cards composition. Dialog and Drawer use their dedicated renderer control; Colors and Typography demonstrate the shared tokens. The native code examples use public package imports. The video regression suite includes activation, controlled selection, focus return, native file playback and geometry comparisons for all seven card variants. Local video player and stylesheet copies are retired and guarded by the extraction check. Pixel differences remain diagnostic, not a blanket claim of visual identity.

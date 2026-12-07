@@ -4,6 +4,11 @@ import { existsSync, readFileSync } from 'node:fs'
 const root = new URL('../', import.meta.url)
 const read = path => readFileSync(new URL(path, root), 'utf8')
 const absent = [
+  "src/components/ui/video-embed/VideoEmbedPlayer.vue",
+  "src/components/ui/video-embed/plyrRuntime.ts",
+  "styles/video-embed.css",
+  "styles/video-card.css",
+  "styles/video-playlist.css",
   "src/components/ui/date-picker/DatePickerCalendarPanel.vue",
   "src/components/ui/date-picker/DatePickerField.vue",
   "src/components/ui/date-picker/DateTimePicker.vue",
@@ -20,6 +25,13 @@ const absent = [
 ]
 for (const path of absent) assert.ok(!existsSync(new URL(path,root)), 'Extracted file was copied back: '+path)
 const contracts = {
+  "src/components/ui/video-card.types.ts": "export type { VideoCardProps, VideoCardLayout, VideoCardVariant, VideoCardPlayback, VideoCardPublication } from '@palmui/media'",
+  "src/components/ui/video-embed/types.ts": "export type { VideoEmbedProps, VideoEmbedProvider, VideoEmbedMode, VideoEmbedRatio } from '@palmui/media'",
+  "src/components/ui/video-embed/playlist.ts": "export type { VideoPlaylistItem, VideoPlaylistLayout, VideoPlaylistProps } from '@palmui/media'",
+  "src/components/ui/video-embed/source.ts": "export { resolveVideoSource, formatVideoDuration } from '@palmui/media'\nexport type { VideoSource } from '@palmui/media'",
+  "src/components/ui/VideoEmbed.vue": "<script lang=\"ts\">\nimport { VideoEmbed } from '@palmui/vue-media'\nexport default VideoEmbed\n</script>",
+  "src/components/ui/VideoPlaylist.vue": "<script lang=\"ts\">\nimport { VideoPlaylist } from '@palmui/vue-media'\nexport default VideoPlaylist\n</script>",
+  "src/components/ui/VideoCard.vue": "<script lang=\"ts\">\nimport { VideoCard } from '@palmui/vue-media'\nexport default VideoCard\n</script>",
   "src/components/ui/date-picker/types.ts": "export type { DateRangePreset, CalendarPickerOptions, DateTimePickerOptions, DatePickerOptions, DatePickerValue, TimePickerOptions, PeriodPickerOptions, PickerFieldProps, DatePickerProps, DateTimePickerProps, CalendarDatePickerProps, TimePickerProps, PeriodPickerProps } from '@palmui/date-picker'",
   "src/components/ui/booking.types.ts": "export type { TimeSlot, TimeSlotsProps, BookingDay, AppointmentSelection, AppointmentRequest, AppointmentBookingLabels, AppointmentBookingProps } from '@palmui/booking'",
   "src/components/ui/color-picker.types.ts": "export type { ColorPickerProps } from '@palmui/color-picker'",
@@ -30,6 +42,12 @@ for (const [path,expected] of Object.entries(contracts)) assert.equal(read(path)
 const css=read('src/main.ts')
 for (const name of ['booking','date-picker','color-picker','carousel']) assert.ok(css.includes("import '@palmui/"+name+"/styles.css'"), 'Missing independent stylesheet: '+name)
 for (const path of absent.filter(path=>path.startsWith('styles/'))) assert.ok(!css.includes(path),'Stale stylesheet import: '+path)
+for (const name of ['video-embed','video-card','video-playlist','image-color-reveal','expanding-gallery']) {
+  assert.ok(css.includes("import '@palmui/media/"+name+".css'"), 'Missing independent media stylesheet: '+name)
+}
+const packageJson = JSON.parse(read('package.json'))
+assert.ok(!Object.hasOwn(packageJson.dependencies ?? {}, 'plyr'), 'Plyr belongs to the independent media package')
 const bootstrap=read('scripts/bootstrap.mjs')
-for (const family of ['date-picker','color-picker','carousel']) assert.ok(bootstrap.includes("checkout('"+family+"')"),'Missing pinned engine owner: '+family)
+assert.ok(bootstrap.includes("install(media, ['core', 'tokens', 'styles', 'modal']); pack(media, 'media')"), 'Media bootstrap must install the independent modal dependencies')
+for (const family of ['date-picker','color-picker','carousel','media']) assert.ok(bootstrap.includes("checkout('"+family+"')"),'Missing pinned engine owner: '+family)
 console.log('Extraction boundaries verified: '+absent.length+' retired files and '+Object.keys(contracts).length+' public contract bridges.')

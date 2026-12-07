@@ -4,7 +4,10 @@
 
 ```vue
 <script setup lang="ts">
-import { VideoEmbed } from '@/components/ui'
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/media/styles.css'
+import { VideoEmbed } from '@palmui/vue-media'
 </script>
 
 <template>
@@ -32,4 +35,20 @@ import { VideoEmbed } from '@/components/ui'
 
 Событие `play` передаёт `{ provider, src }` в момент активации. В режиме Plyr обложка видна до начала воспроизведения. Если автозапуск задерживается, после ожидания становятся доступны контролы для ручного запуска. Если Plyr или SDK провайдера недоступны, компонент переключается на нативный плеер.
 
-В песочнице можно переключать источники, режимы и пропорции. Подключите токены Palm и `styles/video-embed.css`. Скрипт и стили Plyr загружаются после нажатия в режиме `plyr`.
+В песочнице можно переключать источники, режимы и пропорции. Подключите токены Palm и `@palmui/media/video-embed.css`. Скрипт и стили Plyr загружаются после нажатия в режиме `plyr`.
+
+## Vanilla JS
+
+```ts
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/media/styles.css'
+import { mountVideoEmbed } from '@palmui/media'
+
+const host = document.querySelector<HTMLElement>('#preview')!
+const binding = mountVideoEmbed(host, { src: '/preview.mp4', title: 'Preview', mode: 'native' })
+// binding.update(nextOptions) // полная замена параметров
+// binding.destroy() // остановка воспроизведения и освобождение ресурсов
+```
+
+`setActive(true)` активирует плеер, `setActive(false)` останавливает его. `onActiveChange` и `onPlay` сообщают об активации пользователем.
