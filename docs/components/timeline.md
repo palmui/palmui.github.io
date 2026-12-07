@@ -26,3 +26,22 @@ const items: TimelineEvent[] = [
 
 
 Общие стили и независимые модели поставляются через `@palmui/feedback`; Vue-компоненты — через `@palmui/vue-feedback`.
+
+## Vanilla JS
+
+```js
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/feedback/styles.css'
+import { mountTimeline } from '@palmui/feedback'
+
+const timeline = mountTimeline(document.querySelector('#timeline'), {
+  items: [{ id: 'review', title: 'Проверяем детали', details: 'Ответ придёт по почте.', status: 'current' }],
+  variant: 'tracking', groupByDay: true,
+  onExpandedChange: keys => console.log(keys),
+})
+// timeline.update({ items: nextItems })
+// timeline.destroy() при демонтаже
+```
+
+`renderMarker`, `renderTitle`, `renderDescription`, `renderDetails` и `renderEmpty` принимают контекст и возвращают текст либо новые DOM-узлы. `controlledExpanded` и `setExpandedKeys` позволяют владельцу управлять раскрытыми событиями.

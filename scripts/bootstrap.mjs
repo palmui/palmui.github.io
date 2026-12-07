@@ -23,7 +23,7 @@ const pins = {
   upload: '702f811ea924629e4b7c3a75bfad8f8fa8b17793',
   table: 'd0a8c83856b0594c4049f8eae806ab5fef09235e',
   filters: 'ca653688958911c10664dca2ad2c4a7e3b827e13',
-  feedback: 'ba2d4e05f066ac43392a1bf140ff536b2130dd77',
+  feedback: '80a096805e0f5f78aa35aff72a5fcf7a77466140',
   vue: '292d07a0c362d82ee51c4cec548b8279441a6c1f',
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'

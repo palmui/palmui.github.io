@@ -4,6 +4,9 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number }
 const cases: Scenario[] = [
+  { id:'timeline',name:'tracking',selector:'.palm-ui-timeline__event, .palm-ui-timeline__marker' },
+  { id:'timeline',name:'feed',selector:'.palm-ui-timeline__event, .palm-ui-timeline__marker',params:{variant:'feed'} },
+  { id:'setup-checklist',name:'card',selector:'.palm-ui-setup-checklist__panel, .palm-ui-setup-checklist__trigger' },
   { id:'route-progress',name:'idle',selector:'.feedback-demo__route, .palm-ui-feedback-actions button',position:true },
   { id:'notification-bell',name:'unread',selector:'.palm-ui-notification-bell',params:{count:'3',animate:'false'},position:true },
   { id:'notification-bell',name:'overflow-sm',selector:'.palm-ui-notification-bell',params:{count:'120',size:'sm',animate:'false'},position:true },

@@ -1,3 +1,4 @@
+import { nativeTimelineExample, nativeChecklistExample } from './nativeFeedbackStructures'
 import { nativeFeedbackExample } from './nativeFeedbackExample'
 import { nativeFiltersExample } from './nativeFiltersExample'
 import { nativeTableExample } from './nativeTableExample'
@@ -32,6 +33,8 @@ function chipButtons(options: readonly { label: string; disabled?: boolean | und
   return options.map((o,i)=>`<button data-demo="choice-${i}" type="button" class="palm-ui-choice-chip"${attr('disabled',!!o.disabled)}><span class="palm-ui-choice-chip__label">${escape(o.label)}</span>${marked?choiceMark:''}</button>`).join('')
 }
 export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}) {
+  if (id === 'timeline') return nativeTimelineExample(values, t, locale)
+  if (id === 'setup-checklist') return nativeChecklistExample(values, t)
   if (id === 'route-progress' || id === 'notification-bell' || id === 'comment-subscription-button') return nativeFeedbackExample(id, values, t, onUpdate)
   if (id === 'country-select' || id === 'time-zone-select') return nativeLocationExample(id, values, locale, onUpdate)
   if (id === 'tag-input') return nativeTagExample(values, t, onUpdate)
