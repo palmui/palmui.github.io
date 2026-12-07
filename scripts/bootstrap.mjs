@@ -23,7 +23,7 @@ const pins = {
   upload: '702f811ea924629e4b7c3a75bfad8f8fa8b17793',
   table: 'd0a8c83856b0594c4049f8eae806ab5fef09235e',
   filters: 'ca653688958911c10664dca2ad2c4a7e3b827e13',
-  feedback: '80a096805e0f5f78aa35aff72a5fcf7a77466140',
+  feedback: '77c8bf1b9a72ef313c50010f4ac3ac4f42ad9469',
   vue: '9b09157d03ef894621d94b9052172851499ce49c',
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
@@ -76,7 +76,7 @@ try {
   // Use exactly the patched calendar artifact retained by the independent filter package.
   copyFileSync(join(filters, 'vendor', 'date-picker-6de3c1e-range.tgz'), archive('date-picker'))
   const feedback = checkout('feedback')
-  install(feedback, ['core']); pack(feedback, 'feedback')
+  install(feedback, ['core', 'tokens', 'styles', 'modal']); pack(feedback, 'feedback')
   const vue = checkout('vue')
   install(vue, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'table', 'feedback', 'filters', 'date-picker'])
   run(npm, ['run', 'build'], vue)

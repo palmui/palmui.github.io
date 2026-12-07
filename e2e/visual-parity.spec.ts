@@ -4,6 +4,9 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number }
 const cases: Scenario[] = [
+  { id:'cookie-consent',name:'bar',selector:'.palm-ui-cookie-consent, .palm-ui-cookie-consent .palm-ui-button',position:true },
+  { id:'cookie-consent',name:'card',selector:'.palm-ui-cookie-consent, .palm-ui-cookie-consent .palm-ui-button',params:{variant:'card'},position:true },
+  { id:'tour',name:'launcher',selector:'.feedback-demo__route, .feedback-demo__route .palm-ui-button',position:true },
   { id:'link',name:'accent',selector:'.palm-ui-link',params:{preview:'false'},position:true },
   { id:'link',name:'neutral-external',selector:'.palm-ui-link',params:{variant:'neutral',external:'true',underline:'hover',underlineStyle:'dashed',preview:'true'},position:true },
   { id:'poll',name:'voting',selector:'.palm-ui-poll__row',params:{animate:'false'} },

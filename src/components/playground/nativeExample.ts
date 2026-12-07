@@ -1,3 +1,4 @@
+import { nativeConsentExample, nativeTourExample } from './nativeFeedbackDialogs'
 import { nativeTimelineExample, nativeChecklistExample } from './nativeFeedbackStructures'
 import { nativeLinkExample } from './nativeLinkExample'
 import { nativePollExample, nativeSwapExample } from './nativePollSwapExample'
@@ -38,6 +39,8 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
   if (id === 'link') return nativeLinkExample(values, t)
   if (id === 'poll') return nativePollExample(values, t, locale)
   if (id === 'swap-panel') return nativeSwapExample(values, t, onUpdate)
+  if (id === 'cookie-consent') return nativeConsentExample(values, t)
+  if (id === 'tour') return nativeTourExample(values, t)
   if (id === 'timeline') return nativeTimelineExample(values, t, locale)
   if (id === 'setup-checklist') return nativeChecklistExample(values, t)
   if (id === 'route-progress' || id === 'notification-bell' || id === 'comment-subscription-button') return nativeFeedbackExample(id, values, t, onUpdate)
