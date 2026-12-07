@@ -106,11 +106,13 @@ const paths = {
   ]
 } as const
 export type DemoGlyph = keyof typeof paths
-function pathMarkup(name: DemoGlyph, attribute='') {
-  return paths[name].map(d=>'<path'+attribute+' d="'+d+'"/>').join('')
+function pathMarkup(name: DemoGlyph) {
+  return paths[name].map(d=>'<path d="'+d+'"/>').join('')
 }
 function svg(content:string,size:number,cls='') {
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"'+(cls?' class="'+cls+'"':'')+'>'+content+'</svg>'
 }
 export function glyph(name:DemoGlyph,size=16,cls='') { return svg(pathMarkup(name),size,cls) }
-export const choiceMark = svg(pathMarkup('check',' data-choice-mark="selected"')+pathMarkup('plus',' data-choice-mark="unselected"'),14,'palm-ui-choice-chip__mark')
+// Switch complete glyph groups, not individual paths. A horizontal or
+// vertical SVG stroke alone can have a zero-area geometry bounding box.
+export const choiceMark = svg('<g data-choice-mark="selected">'+pathMarkup('check')+'</g><g data-choice-mark="unselected">'+pathMarkup('plus')+'</g>',14,'palm-ui-choice-chip__mark')
