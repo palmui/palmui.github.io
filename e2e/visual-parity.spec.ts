@@ -4,6 +4,11 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'buttons',name:'primary-leading-trailing',selector:'.palm-ui-button, .palm-ui-button__content',params:{icon:'both',tone:'green'},position:true },
+  { id:'buttons',name:'text-underline',selector:'.palm-ui-button, .palm-ui-button__label',params:{variant:'text',effect:'underline-center'},position:true },
+  { id:'buttons',name:'full-width-loading',selector:'.palm-ui-button',params:{fullWidth:'true',loading:'true'},position:true },
+  { id:'icon-buttons',name:'outline-sm',selector:'.palm-ui-button',params:{variant:'outline',size:'sm',icon:'search'},position:true },
+  { id:'icon-buttons',name:'loading-lg',selector:'.palm-ui-button',params:{size:'lg',loading:'true'},position:true },
   { id:'numbers',name:'end',selector:'.palm-ui-number-field, .palm-ui-stepper-button',params:{steppers:'end',value:'2'},position:true },
   { id:'numbers',name:'split',selector:'.palm-ui-number-field, .palm-ui-stepper-button',params:{steppers:'split',value:'2'},position:true },
   { id:'numbers',name:'stacked',selector:'.palm-ui-number-field, .palm-ui-stepper-button',params:{steppers:'stacked',value:'2'},position:true },
