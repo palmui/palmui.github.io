@@ -2,10 +2,10 @@ import { test, expect, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { comparePixels, type PixelParity } from './pixel-parity'
 
-type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean }
+type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number }
 const cases: Scenario[] = [
-  { id:'data-filters',name:'conditions',selector:'.palm-ui-data-filters__add',width:false },
-  { id:'data-filters',name:'facets',selector:'.palm-ui-data-filters__trigger',params:{variant:'fields'},width:false },
+  { id:'data-filters',name:'conditions',selector:'.palm-ui-data-filters__chip-edit, .palm-ui-data-filters__remove, .palm-ui-data-filters__add',position:true,tolerance:1 },
+  { id:'data-filters',name:'facets',selector:'.palm-ui-data-filters__chip-edit, .palm-ui-data-filters__remove, .palm-ui-data-filters__trigger',params:{variant:'fields'},position:true,tolerance:1 },
   { id:'table',name:'staff-table',selector:'.palm-ui-table',width:false },
   { id:'file-upload',name:'field',selector:'.palm-ui-file-upload__field' },
   { id:'file-dropzone',name:'dropzone',selector:'.palm-ui-file-upload__drop-button' },
@@ -104,8 +104,14 @@ for(const scenario of cases){
         for(let i=0;i<Math.min(vue.controls.length,native.controls.length);i++){
           const a=vue.controls[i]!,b=native.controls[i]!
           for(const property of cssProperties)if(a.style[property]!==b.style[property])differences.push(`control ${i} ${property}: ${a.style[property]} vs ${b.style[property]}`)
-          if(Math.abs(a.rect.height-b.rect.height)>2)differences.push(`control ${i} height: ${a.rect.height} vs ${b.rect.height}`)
-          if(scenario.width!==false&&Math.abs(a.rect.width-b.rect.width)>2)differences.push(`control ${i} width: ${a.rect.width} vs ${b.rect.width}`)
+          if(Math.abs(a.rect.height-b.rect.height)>(scenario.tolerance??2))differences.push(`control ${i} height: ${a.rect.height} vs ${b.rect.height}`)
+          if(scenario.width!==false&&Math.abs(a.rect.width-b.rect.width)>(scenario.tolerance??2))differences.push(`control ${i} width: ${a.rect.width} vs ${b.rect.width}`)
+          if(scenario.position){
+            const ax=a.rect.x-vue.preview.x, bx=b.rect.x-native.preview.x
+            const ay=a.rect.y-vue.preview.y, by=b.rect.y-native.preview.y
+            if(Math.abs(ax-bx)>(scenario.tolerance??2))differences.push(`control ${i} relative x: ${ax} vs ${bx}`)
+            if(Math.abs(ay-by)>(scenario.tolerance??2))differences.push(`control ${i} relative y: ${ay} vs ${by}`)
+          }
           if(a.selected!==b.selected)differences.push(`control ${i} selection: ${a.selected} vs ${b.selected}`)
         }
         if(scenario.id==='tabs'&&vue.tabScroll!==null&&native.tabScroll!==null&&Math.abs(vue.tabScroll-native.tabScroll)>1)differences.push(`tab viewport scrollLeft: ${vue.tabScroll} vs ${native.tabScroll}`)
