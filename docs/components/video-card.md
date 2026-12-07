@@ -4,11 +4,11 @@
 
 ```vue
 <script setup lang="ts">
+import { VideoCard } from '@palmui/vue-media'
 import '@palmui/tokens/palm.css'
 import '@palmui/styles/index.css'
-import '@palmui/modal/styles.css'
 import '@palmui/media/styles.css'
-import { VideoCard } from '@palmui/vue-media'
+import '@palmui/modal/styles.css'
 </script>
 
 <template>
@@ -36,23 +36,29 @@ import { VideoCard } from '@palmui/vue-media'
 - `mode` выбирает `native` или `plyr`. `provider` при необходимости уточняет источник для `VideoEmbed`. `labels` задаёт надписи Play, загрузки, ошибки и закрытия диалога. `labels.watch` задаёт текст кнопки «Смотреть».
 - Без `src` можно задать `href` или обработать `@click` на карточке-кнопке.
 
-Подключите сгенерированные токены `@palmui/tokens/palm.css` и стили `@palmui/styles/index.css`, `@palmui/media/video-embed.css`, `@palmui/media/video-card.css`.
+Подключите токены и общие стили, `@palmui/media/styles.css` и `@palmui/modal/styles.css`.
 
 Постер «Alpha» для примера Spring создан Blender Foundation. В песочнице он кадрирован под обложку карточки. [Исходный постер](https://commons.wikimedia.org/wiki/File:Spring2019AlphaPosterBlender.jpg) · [Лицензия CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-## Vanilla JS
+## Vanilla JavaScript
 
-```ts
+```js
+import { mountVideoCard } from '@palmui/media'
 import '@palmui/tokens/palm.css'
 import '@palmui/styles/index.css'
-import '@palmui/modal/styles.css'
 import '@palmui/media/styles.css'
-import { mountVideoCard } from '@palmui/media'
+import '@palmui/modal/styles.css'
 
-const host = document.querySelector<HTMLElement>('#preview')!
-const binding = mountVideoCard(host, { title: 'Preview', src: '/preview.mp4', variant: 'feature', playback: 'dialog' })
-// binding.update(nextOptions) // полная замена параметров
-// binding.destroy() // остановка воспроизведения и освобождение ресурсов
+const card = mountVideoCard(document.querySelector('#card'), {
+  title: 'Spring',
+  src: 'https://youtu.be/WhWc3b3KhnY',
+  duration: 464,
+  variant: 'feature',
+  playback: 'dialog',
+})
+// card.play()
+// card.stop()
+// card.destroy()
 ```
 
-`play()` запускает видео, `stop()` останавливает его. Для модального воспроизведения используется независимый Modal.
+`update(options)` принимает полный набор параметров. При смене источника или режима воспроизведения предыдущий плеер освобождается.

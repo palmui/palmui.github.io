@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { catalog } from '../src/data/catalog'
+import { supportsNative } from '../src/components/playground/nativeSupport'
+import { readdirSync, readFileSync } from 'node:fs'
 
 test('root hosts the original navigation and component collection', async ({ page }) => {
   await page.goto('/')
@@ -21,15 +23,23 @@ test('all catalog entries have a working root hash route', async ({ page }) => {
   }
   expect(errors).toEqual([])
 })
+test('all interactive catalog entries have a native renderer or dedicated modal demo', () => {
+  const dedicated = new Set(['colors', 'typography', 'overlays', 'drawer'])
+  expect(catalog.filter(item => !supportsNative(item.id) && !dedicated.has(item.id)).map(item => item.id)).toEqual([])
+})
 test('documentation and all Markdown API sources are published at root', async ({ page, request }) => {
   await page.goto('/#docs')
   await expect(page.locator('#docs-api')).toBeVisible()
   const links = await page.locator('#docs-api a[href^="/docs/components/"]').evaluateAll(anchors => anchors.map(a => a.getAttribute('href')!))
-  expect(links.length).toBe(53)
+  const source = new URL('../docs/components/', import.meta.url)
+  const expected = readdirSync(source, { withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith('.md'))
+    .map(entry => '/docs/components/' + entry.name).sort()
+  expect([...links].sort()).toEqual(expected)
   for (const url of links) {
     const response = await request.get(url)
     expect(response.ok(), url).toBe(true)
-    expect(await response.text(), url).toMatch(/^#|^---/)
+    expect(await response.text(), url).toBe(readFileSync(new URL(url.slice('/docs/components/'.length), source), 'utf8'))
   }
 })
 test('modal and drawer routes use the independent adapter and native dialog', async ({ page }) => {

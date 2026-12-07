@@ -4,11 +4,11 @@
 
 ```vue
 <script setup lang="ts">
+import { ref } from 'vue'
+import { VideoPlaylist, type VideoPlaylistItem } from '@palmui/vue-media'
 import '@palmui/tokens/palm.css'
 import '@palmui/styles/index.css'
 import '@palmui/media/styles.css'
-import { ref } from 'vue'
-import { VideoPlaylist, type VideoPlaylistItem } from '@palmui/vue-media'
 
 const selected = ref('spring')
 const items: VideoPlaylistItem[] = [
@@ -28,20 +28,26 @@ const items: VideoPlaylistItem[] = [
 - `layout="side"` по умолчанию размещает вертикальный список справа на широких контейнерах и под плеером на узких. `layout="bottom"` размещает ролики в одном прокручиваемом ряду под плеером при любой ширине.
 - `mode` выбирает `native` или `plyr`, `ratio` задаёт пропорции плеера. `formatCount` локализует счётчик, `labels` переопределяет надписи `VideoEmbed` и пустого состояния.
 
-Подключите сгенерированные токены, `@palmui/media/video-embed.css` и `@palmui/media/video-playlist.css`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/media/styles.css`.
 
-## Vanilla JS
+## Vanilla JavaScript
 
-```ts
+```js
+import { mountVideoPlaylist } from '@palmui/media'
 import '@palmui/tokens/palm.css'
 import '@palmui/styles/index.css'
 import '@palmui/media/styles.css'
-import { mountVideoPlaylist } from '@palmui/media'
 
-const host = document.querySelector<HTMLElement>('#preview')!
-const binding = mountVideoPlaylist(host, { items: [{ id: 'preview', title: 'Preview', src: '/preview.mp4' }], defaultValue: 'preview' })
-// binding.update(nextOptions) // полная замена параметров
-// binding.destroy() // остановка воспроизведения и освобождение ресурсов
+const playlist = mountVideoPlaylist(document.querySelector('#playlist'), {
+  items: [
+    { id: 'spring', title: 'Spring', src: 'https://youtu.be/WhWc3b3KhnY' },
+    { id: 'sintel', title: 'Sintel', src: 'https://youtu.be/eRsGyueVLvQ' },
+  ],
+  defaultValue: 'spring',
+  layout: 'bottom',
+  onChange: id => console.log(id),
+})
+// playlist.destroy()
 ```
 
-Для управляемого выбора передайте `modelValue` и `onChange`, затем обновите `modelValue` через `update`. Без `modelValue` выбор хранится внутри компонента.
+При переданном `modelValue` выбор контролируется приложением: обработайте `onChange` и передайте обновлённый полный набор параметров в `update(options)`. Без `modelValue` компонент хранит локальный выбор. Свойство `selectedId` возвращает фактический выбранный ID.
