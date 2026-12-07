@@ -342,3 +342,7 @@
 .native-component-preview .palm-ui-nav-entry__icon { flex: none; }
 
 .native-component-preview .palm-ui-input-adornment[hidden] { display: none; }
+
+/* Responsive toggle mirrors the adapter without replacing the button. */
+.palm-ui-nav-menu__toggle[aria-expanded='false'] > .native-nav-close-glyph,
+.palm-ui-nav-menu__toggle[aria-expanded='true'] > .native-nav-open-glyph { display: none; }

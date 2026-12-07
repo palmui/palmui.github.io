@@ -58,3 +58,5 @@ Visual parity follow-up: compare visible select frames, not a transparent hitbox
 Visual parity artifacts include exact RGBA pixel counts and mean channel differences for every captured screenshot pair. Different image dimensions are reported separately instead of scaling or cropping the results. The browser decodes the captured PNGs; there is no separate runtime image-diff dependency. These metrics are diagnostic and do not claim that every visual state is identical.
 
 Upload, Table and Feedback renderers now use public Vue adapters and independent styles. DataFilters uses the public `@palmui/filters` expression model and styles; its existing date-picker-backed UI is transitional.
+
+Native demo glyphs use the matching Tabler outline geometry (see THIRD_PARTY_NOTICES.md). Measured geometry and style parity is now a regression gate for all scenarios; the matrix also covers the settings and history tab content. Screenshot pixel differences remain diagnostic, rather than a blanket pixel-perfect assertion.

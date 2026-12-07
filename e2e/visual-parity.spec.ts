@@ -10,6 +10,8 @@ const cases: Scenario[] = [
   { id:'tabs', name:'pill-md', selector:'.palm-ui-tab',params:{variant:'pill',size:'md'} },
   { id:'tabs', name:'segmented-lg', selector:'.palm-ui-tab',params:{variant:'segmented',size:'lg'} },
   { id:'tabs', name:'segmented-flush', selector:'.palm-ui-tab',params:{variant:'segmented-flush',fullWidth:'true'} },
+  { id:'tabs', name:'settings-content', selector:'.palm-ui-tab',params:{value:'settings'} },
+  { id:'tabs', name:'history-content', selector:'.palm-ui-tab',params:{value:'history'} },
   { id:'pagination', name:'numbered', selector:'.palm-ui-pagination__arrow' },
   { id:'pagination', name:'compact', selector:'.palm-ui-pagination__arrow',params:{variant:'compact'} },
   { id:'tree-view', name:'search-field', selector:'.palm-ui-tree input[type="search"]' },
@@ -107,7 +109,7 @@ for(const scenario of cases){
         expect.soft(native.controls.length,`${scenario.id} ${profile.theme} Vanilla controls`).toBeGreaterThan(0)
         expect.soft(vue.documentOverflow,`${scenario.id} ${profile.theme} Vue document overflow`).toBeLessThanOrEqual(1)
         expect.soft(native.documentOverflow,`${scenario.id} ${profile.theme} native document overflow`).toBeLessThanOrEqual(1)
-        if(scenario.id==='country-select'||scenario.id==='time-zone-select'||scenario.name==='search-field')expect.soft(differences,`${scenario.id} ${profile.theme} matched field surfaces`).toEqual([])
+        expect.soft(differences,`${scenario.id}/${scenario.name} ${profile.theme} measured visual parity`).toEqual([])
         if(differences.length)console.log('PARITY_DIFF '+JSON.stringify({id:scenario.id,variant:scenario.name,project:testInfo.project.name,profile,differences}))
         if(index===0||index===profiles.length-1||differences.length&&index===1){
           const name=profile.theme+'-'+profile.viewport
