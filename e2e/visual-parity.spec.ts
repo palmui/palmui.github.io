@@ -4,6 +4,17 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  {"id":"progress","name":"buffered","selector":".palm-ui-progress, .palm-ui-progress__track","params":{"value":"42","buffer":"78"},"position":true},
+  {"id":"progress","name":"segmented","selector":".palm-ui-progress, .palm-ui-progress__segment","params":{"variant":"segmented","segments":"8","value":"42"},"position":true},
+  {"id":"progress","name":"ring","selector":".palm-ui-progress, .palm-ui-progress__value","params":{"variant":"ring","value":"75"},"position":true},
+  {"id":"progress","name":"indeterminate","selector":".palm-ui-progress, .palm-ui-progress__track","params":{"indeterminate":"true"},"position":true},
+  {"id":"spinner","name":"ring","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"ring","delay":"0","active":"true"},"position":true},
+  {"id":"spinner","name":"youtube","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"youtube","delay":"0","active":"true"},"position":true},
+  {"id":"spinner","name":"dots","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"dots","delay":"0","active":"true"},"position":true},
+  {"id":"spinner","name":"bars","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"bars","delay":"0","active":"true"},"position":true},
+  {"id":"spinner","name":"pulse","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"pulse","delay":"0","active":"true"},"position":true},
+  {"id":"spinner","name":"orbit","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"orbit","delay":"0","active":"true"},"position":true},
+  {"id":"spinner","name":"spokes","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"spokes","delay":"0","active":"true"},"position":true},
   { id:'profile-card',name:'verified',selector:'.palm-ui-profile-card, .palm-ui-profile-card .palm-ui-button' },
   { id:'color-picker',name:'filled',selector:'.palm-ui-color-picker__trigger' },
   { id:'time-slots',name:'grid',selector:'.palm-ui-time-slots__card' },

@@ -46,7 +46,7 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
   if (id === 'tour') return nativeTourExample(values, t)
   if (id === 'timeline') return nativeTimelineExample(values, t, locale)
   if (id === 'setup-checklist') return nativeChecklistExample(values, t)
-  if (id === 'route-progress' || id === 'notification-bell' || id === 'comment-subscription-button') return nativeFeedbackExample(id, values, t, onUpdate)
+  if (id === 'progress' || id === 'spinner' || id === 'route-progress' || id === 'notification-bell' || id === 'comment-subscription-button') return nativeFeedbackExample(id, values, t, onUpdate)
   if (id === 'country-select' || id === 'time-zone-select') return nativeLocationExample(id, values, locale, onUpdate)
   if (id === 'tag-input') return nativeTagExample(values, t, onUpdate)
   if (id === 'table') return nativeTableExample(values, t, locale)

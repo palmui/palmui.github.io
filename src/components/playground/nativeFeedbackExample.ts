@@ -1,4 +1,4 @@
-import { mountRouteProgress, mountNotificationBell, mountCommentSubscriptionButton, type NativeFeedbackTone, type NativeFeedbackSize } from '@palmui/feedback'
+import { mountProgress, mountSpinner, type NativeProgressOptions, type NativeSpinnerOptions, mountRouteProgress, mountNotificationBell, mountCommentSubscriptionButton, type NativeFeedbackTone, type NativeFeedbackSize } from '@palmui/feedback'
 import { example, escape, json, attr, type NativeExample } from './nativeExampleFactory'
 import type { PlaygroundValues, PropValue } from './types'
 
@@ -18,7 +18,49 @@ const routeOptions = (v: PlaygroundValues) => ({position:'inline' as const, labe
 const bellOptions = (v: PlaygroundValues, t: Translate) => ({count:Math.max(0,Math.floor(number(v,'count')??0)),max:number(v,'max'),size:size(v),tone:tone(v),disabled:flag(v,'disabled'),animate:flag(v,'animate'),label:text(v,'label'),unreadLabel:t('непрочитанных')})
 const subscriptionOptions = (v: PlaygroundValues) => ({subscribed:flag(v,'value'),pending:flag(v,'pending'),disabled:flag(v,'disabled'),animate:flag(v,'animate'),label:text(v,'label')})
 
+const progressOptions = (v: PlaygroundValues): NativeProgressOptions => ({
+  value:flag(v,'indeterminate')?null:number(v,'value')??null,
+  max:number(v,'max'),buffer:number(v,'buffer'),segments:number(v,'segments'),
+  variant:v.variant==='ring'||v.variant==='segmented'?v.variant:'bar',
+  size:size(v),tone:tone(v),label:text(v,'label'),showValue:flag(v,'showValue'),
+})
+const spinnerOptions = (v: PlaygroundValues): NativeSpinnerOptions => ({
+  active:flag(v,'active'),variant:(['ring','youtube','dots','bars','pulse','orbit','spokes'] as const).find(item=>item===v.variant)??'youtube',
+  size:size(v),tone:tone(v),label:text(v,'label'),delay:number(v,'delay'),speed:number(v,'speed'),
+})
+function nativeProgressExample(values:PlaygroundValues):NativeExample {
+  const options=progressOptions(values),markup='<div data-demo="progress" class="input-preview'+(options.variant==='ring'?' feedback-demo--center':'')+'"></div>'
+  let binding:ReturnType<typeof mountProgress>|undefined
+  let host:HTMLElement|undefined
+  return {
+    ...example('feedback',['mountProgress'],markup,'const progress = mountProgress(el("progress"), '+json(options)+')\n// progress.destroy() when unmounting',(_,el)=>{
+      host=el('progress');const mounted=mountProgress(host,options);binding=mounted
+      return ()=>{mounted.destroy();binding=undefined;host=undefined}
+    }),
+    update(next){const config=progressOptions(next);host?.classList.toggle('feedback-demo--center',config.variant==='ring');binding?.update(config)},
+  }
+}
+function nativeSpinnerExample(values:PlaygroundValues,t:Translate):NativeExample {
+  const options=spinnerOptions(values)
+  const markup='<div class="input-preview"><div class="feedback-demo feedback-demo--center"><div data-demo="spinner" class="feedback-demo__spinner"></div>'+button('restart',t('Повторить'),'secondary')+'</div></div>'
+  let binding:ReturnType<typeof mountSpinner>|undefined
+  let control:HTMLButtonElement|undefined
+  return {
+    ...example('feedback',['mountSpinner'],markup,[
+      'const spinner = mountSpinner(el("spinner"), '+json(options)+')',
+      'el("restart").onclick = () => spinner.restart()',
+      '// spinner.destroy() when unmounting',
+    ].join('\n'),(_,el)=>{
+      const mounted=mountSpinner(el('spinner'),options),restart=el<HTMLButtonElement>('restart');binding=mounted;control=restart
+      const replay=()=>mounted.restart();restart.addEventListener('click',replay)
+      return ()=>{restart.removeEventListener('click',replay);mounted.destroy();binding=undefined;control=undefined}
+    }),
+    update(next,translate){binding?.update(spinnerOptions(next));if(control)label(control,translate('Повторить'))},
+  }
+}
 export function nativeFeedbackExample(id: string, values: PlaygroundValues, t: Translate, onUpdate: (key:string,value:PropValue)=>void): NativeExample {
+  if (id === 'progress') return nativeProgressExample(values)
+  if (id === 'spinner') return nativeSpinnerExample(values,t)
   if (id === 'route-progress') {
     const options = routeOptions(values)
     const markup = '<div class="input-preview"><div class="feedback-demo"><div class="feedback-demo__route" data-demo="route"><p data-demo="description">' + escape(t('Загрузка страницы')) + '</p></div><div class="palm-ui-feedback-actions">' + button('start',t('Начать загрузку')) + button('finish',t('Завершить загрузку'),'secondary',true) + '</div></div></div>'
