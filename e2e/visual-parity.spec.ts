@@ -4,6 +4,10 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'checkbox',name:'outline-checked',selector:'.palm-ui-checkbox, .palm-ui-checkbox__input',params:{variant:'outline'},position:true },
+  { id:'checkbox',name:'bounce-unchecked',selector:'.palm-ui-checkbox, .palm-ui-checkbox__input',params:{variant:'bounce',value:'false'},position:true },
+  { id:'switcher',name:'checked',selector:'.palm-ui-switch, .palm-ui-switch__input',position:true },
+  { id:'radio',name:'group',selector:'.palm-ui-radio, .palm-ui-radio__indicator',position:true },
   { id:'date-picker',name:'editable-date',selector:'.palm-ui-date-picker__field .palm-ui-input',params:{format:'iso'},position:true },
   { id:'time-picker',name:'editable-time',selector:'.palm-ui-date-picker__field .palm-ui-input',position:true },
   { id:'period-picker',name:'editable-period',selector:'.palm-ui-date-picker__field .palm-ui-input',position:true },
