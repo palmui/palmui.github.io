@@ -61,3 +61,6 @@ const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB
 Обработчик приложения подтверждает и выполняет операцию по ключам. `bulkActionsPending` блокирует выбор строк и встроенный сброс, а действия слота получают этот флаг через `pending`. Подписи панели задаются через `bulkActionsLabel`, `selectedCountLabel` и `clearSelectionLabel`.
 
 `bulkActionsOptions` задаёт положение (`fixed` или `inline`), логическое выравнивание (`start`, `center` или `end`) и видимость встроенной кнопки сброса (`showClear`). При `showClear: false` слот может вызывать `clearSelection` из собственной кнопки. Счётчик остаётся отдельным элементом панели.
+
+
+Общие стили и независимые модели поставляются через `@palmui/table`; Vue-компоненты — через `@palmui/vue-table`.

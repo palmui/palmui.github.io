@@ -46,4 +46,7 @@ const results = computed(() => articles.filter(compileFilter(filter.value, field
 
 Режимы редактируют одну и ту же модель. «По полям» повторно открывает первое условие для поля на верхнем уровне. Если поле используется только во вложенной группе, откроется редактор условий. Дополнительные условия можно открыть через чипы или список условий. Событие `apply` передаёт новое выражение при применении изменений. Для серверного поиска запускайте запрос по этому событию и передавайте актуальные `resultCount` и `loading`. Внешнее изменение `v-model` закрывает открытый редактор со старым черновиком.
 
-Подключите `dist/palm.css`, `styles/data-filters.css` и стили примитивов `Dialog`, `DropdownMenu`, `Input`, `Select`, `NumberInput`, `CurrencyInput`, `DatePicker` и `Spinner`. Оба режима доступны в песочнице `#data-filters`.
+Подключите `dist/palm.css`, `@palmui/filters/data-filters.css` и стили примитивов `Dialog`, `DropdownMenu`, `Input`, `Select`, `NumberInput`, `CurrencyInput`, `DatePicker` и `Spinner`. Оба режима доступны в песочнице `#data-filters`.
+
+
+Модель выражений, проверка, сериализация и компиляция фильтров доступны из `@palmui/filters` независимо от Vue. Визуальный редактор пока использует календарь галереи.

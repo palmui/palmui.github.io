@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
-import Timeline from '../ui/Timeline.vue'
+import { Timeline } from '@palmui/vue-feedback'
 import TreeView from '../ui/TreeView.vue'
 import type { TimelineVariant } from '../ui/timeline.types'
 import type { TreeSelectionMode } from '../ui/tree-view.types'

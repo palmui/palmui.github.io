@@ -9,7 +9,7 @@
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { FileUpload, type FileUploadTransport } from '@/components/ui'
+import { FileUpload, type FileUploadTransport } from '@palmui/vue-upload'
 
 const files = shallowRef<readonly File[]>([])
 const upload: FileUploadTransport = async (file, { signal }) => {
@@ -33,4 +33,7 @@ const upload: FileUploadTransport = async (file, { signal }) => {
 - Функция `upload(file, { signal, onProgress })` выполняет отправку. Вызов `onProgress` принимает процент от 0 до 100. С `fetch` в примере остаётся индикатор с неизвестным прогрессом. По умолчанию одновременно отправляются два файла. `autoUpload` запускает отправку после добавления.
 - `drop-icon` заменяет иконку в области выбора, `file-icon` заменяет иконку вложения в FileUpload и FileDropzone, а `footer` заменяет действие загрузки. Без функции `upload` компонент работает как выбор файлов.
 
-Подключите `dist/palm.css`, `styles/components.css` и `styles/file-upload.css`. Примеры доступны в песочнице `#file-upload`, `#file-dropzone` и `#image-upload`.
+Подключите `dist/palm.css`, `styles/components.css` и `@palmui/upload/file-upload.css`. Примеры доступны в песочнице `#file-upload`, `#file-dropzone` и `#image-upload`.
+
+
+Общие стили и независимые модели поставляются через `@palmui/upload`; Vue-компоненты — через `@palmui/vue-upload`.

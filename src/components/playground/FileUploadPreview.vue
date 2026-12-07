@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
-import FileUpload from '../ui/FileUpload.vue'
-import FileDropzone from '../ui/FileDropzone.vue'
-import ImageUpload from '../ui/ImageUpload.vue'
+import { FileUpload } from '@palmui/vue-upload'
+import { FileDropzone } from '@palmui/vue-upload'
+import { ImageUpload } from '@palmui/vue-upload'
 import type { Appearance, FieldSize } from '../ui/types'
 import { demoFileUpload, localizedFileUploadLabels } from './fileUploadExample'
 import { usePreviewValues } from './usePreviewValues'

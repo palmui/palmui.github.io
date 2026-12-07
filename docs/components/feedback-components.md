@@ -1,6 +1,6 @@
 # Загрузка, онбординг и уведомления
 
-`Progress` и `Spinner` экспортируются из независимого `@palmui/vue-primitives`; подключите `@palmui/tokens/palm.css` и `@palmui/styles/progress.css`. Остальные компоненты этого раздела пока доступны в переходном слое галереи `@/components/ui` и требуют его `styles/feedback-components.css`.
+`Progress` и `Spinner` экспортируются из независимого `@palmui/vue-primitives`; подключите `@palmui/tokens/palm.css` и `@palmui/styles/progress.css`. Остальные компоненты этого раздела пока доступны в переходном слое галереи `@/components/ui` и требуют его `@palmui/feedback/feedback-components.css`.
 
 | Компонент | Основной API |
 | --- | --- |
@@ -19,3 +19,6 @@
 `SetupChecklist` раскрывает первый незавершённый пункт с подробностями. Заголовок открывает подробности, а круглая кнопка отмечает выполнение. У каждого пункта можно указать `icon`, `description`, `action` и `secondaryAction`. Действия передают пункт в `action` и `secondary-action`. Пропсы `description` и `formatProgress(done, total)` настраивают подзаголовок и подпись общего прогресса.
 
 В `CookieConsent` обязательные категории всегда включены. Подписка на `v-model` или `decide` позволяет приложению применять выбор при подключении аналитики и других сторонних сервисов.
+
+
+Общие стили и независимые модели поставляются через `@palmui/feedback`; Vue-компоненты — через `@palmui/vue-feedback`.
