@@ -870,7 +870,7 @@ const groups = computed(() => scopes
   const selectImports = [...imports].filter(name => selectNames.has(name))
   for (const name of selectImports) imports.delete(name)
   const componentPackages = {
-    'media': ['ImageColorReveal','ExpandingGallery','type ImageColorRevealProps','type ExpandingGalleryItem','type ExpandingGalleryOrientation','type ExpandingGalleryProps'],
+    'media': ['VideoCard','VideoEmbed','VideoPlaylist','type VideoCardProps','type VideoCardLayout','type VideoCardVariant','type VideoCardPlayback','type VideoCardPublication','type VideoEmbedProps','type VideoEmbedMode','type VideoEmbedProvider','type VideoEmbedRatio','type VideoPlaylistItem','type VideoPlaylistLayout','type VideoPlaylistProps','ImageColorReveal','ExpandingGallery','type ImageColorRevealProps','type ExpandingGalleryItem','type ExpandingGalleryOrientation','type ExpandingGalleryProps'],
     'carousel': ['Carousel','type CarouselItem','type CarouselProps','type CarouselIndicator','type CarouselArrowPosition','type CarouselAutoplayMode'],
     'cards': ['ProfileCard','type ProfileCardStat','type ProfileCardProps'],
     'color-picker': ['ColorPicker','type ColorPickerProps'],
@@ -951,6 +951,7 @@ const groups = computed(() => scopes
     if (!group.length) continue
     for (const name of group) imports.delete(name)
     componentImports.push(`import { ${group.join(', ')} } from '@palmui/vue-${family}'\nimport '@palmui/${family}/styles.css'\n`)
+    if (family === 'media' && group.includes('VideoCard')) componentImports.push("import '@palmui/modal/styles.css'\n")
     if (family === 'booking' && group.includes('AppointmentBooking')) componentImports.push("import '@palmui/date-picker/styles.css'\n")
     if (family === 'date-picker' || family === 'color-picker' || family === 'booking' && group.includes('AppointmentBooking')) componentImports.push("import '@palmui/popover/dropdown-menu.css'\n")
   }

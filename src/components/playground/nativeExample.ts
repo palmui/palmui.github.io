@@ -1,3 +1,4 @@
+import { nativeVideoExample } from './nativeVideoExample'
 import { nativeBasicFormsExample } from './nativeBasicFormsExample'
 import { nativeSurfaceExample } from './nativeSurfaceExample'
 import { nativeAvatarExample } from './nativeAvatarExample'
@@ -47,6 +48,8 @@ function chipButtons(options: readonly { label: string; disabled?: boolean | und
   return options.map((o,i)=>`<button data-demo="choice-${i}" type="button" class="palm-ui-choice-chip"${attr('disabled',!!o.disabled)}><span class="palm-ui-choice-chip__label">${escape(o.label)}</span>${marked?choiceMark:''}</button>`).join('')
 }
 export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}, notify: (message:string)=>void = () => {}) {
+  const video = nativeVideoExample(id, values, t, locale, onUpdate)
+  if (video) return video
   const basic = nativeBasicFormsExample(id, values, t, onUpdate)
   if (basic) return basic
   if (id === 'numbers') return nativeNumberExample(values,t,onUpdate)

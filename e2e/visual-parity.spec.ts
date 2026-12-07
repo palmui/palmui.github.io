@@ -4,6 +4,12 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'video-embed',name:'youtube-cover',selector:'.palm-ui-video-embed, .palm-ui-video-embed__play',position:true },
+  { id:'video-embed',name:'vimeo-square',selector:'.palm-ui-video-embed, .palm-ui-video-embed__play',params:{example:'vimeo',ratio:'1:1'},position:true },
+  { id:'video-card',name:'default',selector:'.palm-ui-video-card, .palm-ui-video-card__title',position:true },
+  { id:'video-card',name:'feature-horizontal',selector:'.palm-ui-video-card, .palm-ui-video-card__watch',params:{variant:'feature',layout:'horizontal'},position:true },
+  { id:'video-playlist',name:'side',selector:'.palm-ui-video-playlist__row',position:true },
+  { id:'video-playlist',name:'bottom',selector:'.palm-ui-video-playlist__row',params:{layout:'bottom'},position:true },
   { id:'fields',name:'text',selector:'.palm-ui-input',params:{leading:'none',trailing:'none'},position:true },
   { id:'fields',name:'underline',selector:'.palm-ui-input',params:{variant:'underline',leading:'none',trailing:'none'},position:true },
   { id:'input-group',name:'text-addon',selector:'.palm-ui-input-group--composed, .palm-ui-input',params:{start:'text',end:'text'},position:true },
@@ -183,6 +189,7 @@ function params(s:Scenario,renderer:string){return new URLSearchParams({renderer
 for(const scenario of cases){
   test(`visual parity ${scenario.id} / ${scenario.name}`,async({page,context},testInfo)=>{
     test.setTimeout(120000)
+    if(scenario.id.startsWith('video-')) await context.route('https://i.ytimg.com/**', route => route.fulfill({ contentType:'image/svg+xml', body:'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><rect width="480" height="270" fill="#334155"/></svg>' }))
     const vanilla=await context.newPage()
     const rows:unknown[]=[]
     try{
