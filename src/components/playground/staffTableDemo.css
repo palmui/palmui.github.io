@@ -1,0 +1,53 @@
+.staff-table-preview {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--palm-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.staff-table-preview__heading,
+.staff-table-preview__actions,
+.staff-table-preview__identity,
+.staff-table-preview__location {
+  display: flex;
+  align-items: center;
+  gap: var(--palm-space-2);
+}
+
+.staff-table-preview__heading h2 {
+  margin: 0;
+  font-size: var(--palm-font-size-xl);
+  font-weight: var(--palm-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.staff-table-preview__tools {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) repeat(2, minmax(0, 10rem));
+  align-items: center;
+  gap: var(--palm-space-2);
+}
+
+.staff-table-preview__restore { grid-column: 1 / -1; justify-self: start; }
+.staff-table-preview__detail { display: inline-grid; line-height: 1.35; }
+.staff-table-preview__detail small { color: var(--palm-color-text-muted); font-size: var(--palm-font-size-xs); font-weight: var(--palm-font-weight-regular); }
+.staff-table-preview__identity strong { font-weight: var(--palm-font-weight-semibold); }
+.staff-table-preview__location img { flex: none; border-radius: var(--palm-radius-xs); object-fit: cover; }
+.staff-table-preview__actions { justify-content: center; gap: var(--palm-space-1); }
+.staff-table-preview__form { display: grid; gap: var(--palm-space-3); }
+
+@container (inline-size < 32rem) {
+  .staff-table-preview__tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .staff-table-preview__search { grid-column: 1 / -1; }
+}
+
+@media (pointer: coarse) {
+  .staff-table-preview__actions { gap: var(--palm-space-2); }
+  .staff-table-preview__actions .palm-ui-button--icon { --palm-icon-button-size: var(--palm-control-height-md); }
+}
+
+.staff-table-preview__table, .staff-table-preview__dialogs, .palm-ui-table__native-menu-host { display: contents; }
+.staff-table-preview [hidden] { display: none !important; }
+.staff-table-preview__dialog-footer { display:flex; justify-content:flex-end; gap:var(--palm-space-2); margin-block-start:var(--palm-space-4); }
+.staff-table-preview__location .fi { flex:none; border-radius:var(--palm-radius-xs); }

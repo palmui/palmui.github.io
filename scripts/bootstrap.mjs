@@ -21,10 +21,10 @@ const pins = {
   choice: '9c5dff53cf98658b397b6642fc79026368786299',
   slider: '2bf03a2caef58427dda3b929b0b38836b3e66baf',
   upload: 'a35c9e3b402a90228215c678414e65fe44e67751',
-  table: '511201dd95b13be9fb405d6c11e3e0013b4cfb70',
+  table: '1a37b1b897a7b5eafde0fcfd7240f451a559e8fe',
   filters: '30ab29184ab46554e50c88d3400f5a93fa9d185c',
   feedback: 'd9db4e32cca3092ee25636aab6d819faa5b5369c',
-  vue: '645b52868bf231559a4352acd1e6c397ea904f97',
+  vue: '37234ced44044ab87a2650ccc15a6f26932b0357',
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
@@ -70,7 +70,7 @@ try {
   const upload = checkout('upload')
   install(upload, ['core']); pack(upload, 'upload')
   const table = checkout('table')
-  install(table); pack(table, 'table')
+  install(table, ['core', 'tokens', 'styles', 'popover']); pack(table, 'table')
   const filters = checkout('filters')
   install(filters); pack(filters, 'filters')
   const feedback = checkout('feedback')

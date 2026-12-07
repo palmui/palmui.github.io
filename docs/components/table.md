@@ -64,3 +64,27 @@ const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB
 
 
 Общие стили и независимые модели поставляются через `@palmui/table`; Vue-компоненты — через `@palmui/vue-table`.
+
+## Vanilla JS
+
+```js
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/table/styles.css'
+import '@palmui/popover/dropdown-menu.css'
+import { mountTable } from '@palmui/table'
+
+const binding = mountTable(document.querySelector('#table'), {
+  caption: 'Сотрудники', rows: [{ id: 1, name: 'Лиам' }],
+  columns: [{ key: 'name', label: 'Имя', sortable: true, value: row => row.name }],
+  rowKey: row => row.id, selectable: true,
+  rowMenu: row => [{ id: 'actions', items: [{ id: 'edit', label: 'Редактировать' }] }],
+  bulkActions: [{ id: 'hide', label: 'Скрыть' }],
+  onRowAction: ({ row, item }) => console.log(row, item.id),
+  onBulkAction: (action, context) => console.log(action.id, context.selectedKeys),
+})
+// binding.update({ rows: nextRows })
+// binding.destroy() при демонтаже
+```
+
+Сортировка и выбор строк используют общую модель. `renderCell`, `renderHeader` и `renderBulkAction` принимают контекст и возвращают текст либо новые DOM-узлы; содержимое строк не интерпретируется как HTML. Для контролируемой сортировки и выбора используйте `controlledSort`, `controlledSelection` и соответствующие callbacks. Состояние доступно через `getSnapshot()` и `subscribe()`. Демонстрация включает поиск, фильтры, редактирование и подтверждение удаления, которые реализуются приложением поверх API таблицы.

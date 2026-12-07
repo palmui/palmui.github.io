@@ -1,3 +1,4 @@
+import { nativeTableExample } from './nativeTableExample'
 import { nativeUploadExample } from './nativeUploadExample'
 import { nativeFormsExample } from './nativeFormsExample'
 import { nativeTagExample } from './nativeTagExample'
@@ -31,6 +32,7 @@ function chipButtons(options: readonly { label: string; disabled?: boolean | und
 export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}) {
   if (id === 'country-select' || id === 'time-zone-select') return nativeLocationExample(id, values, locale, onUpdate)
   if (id === 'tag-input') return nativeTagExample(values, t, onUpdate)
+  if (id === 'table') return nativeTableExample(values, t, locale)
   const uploadExample = nativeUploadExample(id, values, t, locale)
   if (uploadExample) return uploadExample
   const formExample = nativeFormsExample(id, values, t, locale)
