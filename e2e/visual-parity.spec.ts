@@ -4,6 +4,10 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'avatar',name:'photo-circle',selector:'.palm-ui-avatar',position:true },
+  { id:'avatar',name:'initials-rounded',selector:'.palm-ui-avatar',params:{src:'',shape:'rounded',tone:'green',size:'lg'},position:true },
+  { id:'avatar-group',name:'stack-overflow',selector:'.palm-ui-avatar-group, .palm-ui-avatar',position:true },
+  { id:'avatar-group',name:'row-sm',selector:'.palm-ui-avatar-group, .palm-ui-avatar',params:{layout:'row',size:'sm',max:'3'},position:true },
   { id:'breadcrumb',name:'basic-chevron',selector:'.palm-ui-breadcrumb-link, .palm-ui-breadcrumb-separator, .palm-ui-breadcrumb-page',position:true },
   { id:'breadcrumb',name:'collapsed-slash',selector:'.palm-ui-breadcrumb-link, .palm-ui-breadcrumb-separator, .palm-ui-breadcrumb-ellipsis',params:{variant:'collapsed',separator:'slash'},position:true },
   { id:'breadcrumb',name:'dropdown-dot',selector:'.palm-ui-breadcrumb-link, .palm-ui-breadcrumb-separator, .palm-ui-breadcrumb-disclosure',params:{variant:'dropdown',separator:'dot'},position:true },

@@ -1,3 +1,4 @@
+import { nativeAvatarExample } from './nativeAvatarExample'
 import { nativeBreadcrumbExample } from './nativeBreadcrumbExample'
 import { nativeButtonExample } from './nativeButtonExample'
 import { nativeNumberExample } from './nativeNumberExample'
@@ -45,6 +46,8 @@ function chipButtons(options: readonly { label: string; disabled?: boolean | und
 }
 export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}, notify: (message:string)=>void = () => {}) {
   if (id === 'numbers') return nativeNumberExample(values,t,onUpdate)
+  const avatar = nativeAvatarExample(id, values, t)
+  if (avatar) return avatar
   if (id === 'breadcrumb') return nativeBreadcrumbExample(values, t)
   const button = nativeButtonExample(id, values, notify)
   if (button) return button
