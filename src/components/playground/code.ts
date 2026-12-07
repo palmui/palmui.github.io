@@ -874,7 +874,7 @@ const groups = computed(() => scopes
     'carousel': ['Carousel','type CarouselItem','type CarouselProps','type CarouselIndicator','type CarouselArrowPosition','type CarouselAutoplayMode'],
     'cards': ['ProfileCard','type ProfileCardStat','type ProfileCardProps'],
     'color-picker': ['ColorPicker','type ColorPickerProps'],
-    'date-picker': ['DatePicker','CalendarDatePicker','TimePicker','PeriodPicker','type DatePickerOptions','type DatePickerProps','type DatePickerValue','type CalendarDatePickerProps','type CalendarPickerOptions','type TimePickerOptions','type TimePickerProps','type PeriodPickerOptions','type PeriodPickerProps','type DateRangePreset'],
+    'date-picker': ['DatePicker','CalendarDatePicker','TimePicker','PeriodPicker','type DatePickerOptions','type DatePickerProps','type DatePickerValue','type CalendarDatePickerProps','type CalendarPickerOptions','type TimePickerOptions','type TimePickerProps','type PeriodPickerOptions','type PeriodPickerProps','type DateRangePreset','type CalendarRange','type CalendarSelectionMode','type CalendarSelectionValue'],
     'booking': ['TimeSlots','AppointmentBooking','type TimeSlot','type TimeSlotsProps','type BookingDay','type AppointmentSelection','type AppointmentRequest','type AppointmentBookingLabels'],
     "filters": ["DataFilters","type DataFiltersProps","type DataFiltersLabels","type FilterField","type FilterOption","type FilterValueSlot"],
     "upload": ["FileUpload","FileDropzone","ImageUpload","type FileDropzoneProps","type FileUploadContext","type FileUploadItem","type FileUploadLabels","type FileUploadProps","type FileUploadRejection","type FileUploadRejectReason","type FileUploadStatus","type FileUploadTransport","type ImageUploadProps","type FileUploadEvents","type FileUploadSlots"],
@@ -952,6 +952,8 @@ const groups = computed(() => scopes
     for (const name of group) imports.delete(name)
     componentImports.push(`import { ${group.join(', ')} } from '@palmui/vue-${family}'\nimport '@palmui/${family}/styles.css'\n`)
     if (family === 'media' && group.includes('VideoCard')) componentImports.push("import '@palmui/modal/styles.css'\n")
+    if (family === 'booking' && group.includes('AppointmentBooking')) componentImports.push("import '@palmui/date-picker/styles.css'\n")
+    if (family === 'date-picker' || family === 'color-picker' || family === 'booking' && group.includes('AppointmentBooking')) componentImports.push("import '@palmui/popover/dropdown-menu.css'\n")
   }
   const script = `${vue.size ? `import { ${[...vue].join(', ')} } from 'vue'\n` : ''}${extraImports}${imports.size ? `import { ${[...imports].join(', ')} } from '@/components/ui'\n` : ''}${modalImports.length ? `import { ${modalImports.join(', ')} } from '@palmui/vue-modal'\n` : ''}${primitiveImports.length ? `import { ${primitiveImports.join(', ')} } from '@palmui/vue-primitives'\n` : ''}${formsImports.length ? `import { ${formsImports.join(', ')} } from '@palmui/vue-forms'\n` : ''}${popoverImports.length ? `import { ${popoverImports.join(', ')} } from '@palmui/vue-popover'\n${popoverImports.includes('Link') ? "import '@palmui/popover/link-preview.css'\n" : ''}` : ''}${selectImports.length ? `import { ${selectImports.join(', ')} } from '@palmui/vue-select'\n` : ''}${componentImports.join('')}${declarations.length ? `\n${declarations.join('\n')}\n` : ''}`
   const style = extraStyles ? `\n\n<style>\n${extraStyles}\n</style>` : ''
