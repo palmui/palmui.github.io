@@ -100,3 +100,7 @@ Progress and Spinner now have independent Vanilla playgrounds using `mountProgre
 ImageColorReveal and ExpandingGallery are now supplied by @palmui/media and @palmui/vue-media. Both native playgrounds use shared fixtures, image-source and keyboard contracts, preserve state across inspector updates, and are included in the visual parity matrix. VideoEmbed, VideoCard and VideoPlaylist also use the public Media package and Vue adapters; retired gallery player and CSS copies have been removed.
 
 Cards, Date Picker, Booking, Color Picker and Carousel use their independent packages and corresponding Vue adapters. Native demos use the public binding APIs. The obsolete gallery date implementation, copied package styles and duplicate engine archives have been removed; local contract files only re-export the public types. `npm run check:extraction` guards this boundary before production builds.
+
+## Installed package audit
+
+After `npm run bootstrap`, run `npm run check:packages` to validate the installed Palm UI archives. The audit rejects Vue runtime dependencies in framework-independent manifests, missing Palm UI owners, dependency cycles, missing export targets (including type declarations and wildcard exports), and duplicate installed Palm UI copies. Synthetic fixtures test negative cases. The production build runs this check before TypeScript and Vite. Dev dependencies and external-package internals are intentionally outside this graph check.
