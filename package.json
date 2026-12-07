@@ -17,7 +17,7 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "dependencies": {
-    "@shelamkoff/carousel": "file:vendor/carousel-ee56680-expand-loop.tgz",
+    "@shelamkoff/carousel": "1.0.0",
     "@shelamkoff/color-picker": "1.0.0",
     "@shelamkoff/date-picker": "0.1.0",
     "@shikijs/core": "4.6.0",
@@ -70,7 +70,9 @@
     "@palmui/booking": "^0.1.0",
     "@palmui/vue-booking": "^0.1.0",
     "@palmui/color-picker": "^0.1.0",
-    "@palmui/vue-color-picker": "^0.1.0"
+    "@palmui/vue-color-picker": "^0.1.0",
+    "@palmui/carousel": "^0.1.0",
+    "@palmui/vue-carousel": "^0.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",

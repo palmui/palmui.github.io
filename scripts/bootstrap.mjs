@@ -28,11 +28,12 @@ const pins = {
   'date-picker': '517ccfe28ac87ef8823042c63d80fed5a7f53fdd',
   booking: 'e076b4ef59f0dde14d810c63f8f24172f99bb76e',
   'color-picker': 'c946633c4b1309cc4808c1255f42896a2044c15e',
-  vue: 'c7d08734f494ca3cf34250d16ec8a79607a1bb59',
+  carousel: '2685da91f3bfde7d946392e510707f3326d7b39e',
+  vue: 'fcb05ea0a056f8cee085acbc60d2c3b41e7194f0',
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
-const archive = name => join(packed, name === 'date-picker-engine' ? 'shelamkoff-date-picker-0.1.0.tgz' : name === 'color-picker-engine' ? 'shelamkoff-color-picker-1.0.0.tgz' : 'palmui-' + name + '-0.1.0.tgz')
+const archive = name => join(packed, name === 'date-picker-engine' ? 'shelamkoff-date-picker-0.1.0.tgz' : name === 'color-picker-engine' ? 'shelamkoff-color-picker-1.0.0.tgz' : name === 'carousel-engine' ? 'shelamkoff-carousel-1.0.0.tgz' : 'palmui-' + name + '-0.1.0.tgz')
 function checkout(name) {
   const cwd = join(temp, name)
   mkdirSync(cwd)
@@ -89,8 +90,11 @@ try {
   copyFileSync(join(colorPicker, 'vendor', 'color-picker-51ed7d8.tgz'), archive('color-picker-engine'))
   const feedback = checkout('feedback')
   install(feedback, ['core', 'tokens', 'styles', 'modal']); pack(feedback, 'feedback')
+  const carousel = checkout('carousel')
+  install(carousel, ['tokens', 'styles']); pack(carousel, 'carousel')
+  copyFileSync(join(carousel, 'vendor', 'carousel-ee56680-expand-loop.tgz'), archive('carousel-engine'))
   const vue = checkout('vue')
-  install(vue, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'table', 'feedback', 'filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine'])
+  install(vue, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'table', 'feedback', 'filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'carousel', 'carousel-engine'])
   run(npm, ['run', 'build'], vue)
   pack(vue, 'vue-core', '@palmui/vue-core')
   pack(vue, 'vue-modal', '@palmui/vue-modal')
@@ -110,7 +114,8 @@ try {
   pack(vue, 'vue-date-picker', '@palmui/vue-date-picker')
   pack(vue, 'vue-booking', '@palmui/vue-booking')
   pack(vue, 'vue-color-picker', '@palmui/vue-color-picker')
-  install(root, ['tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'vue-cards', 'vue-date-picker', 'vue-booking', 'vue-color-picker'])
+  pack(vue, 'vue-carousel', '@palmui/vue-carousel')
+  install(root, ['tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'vue-cards', 'vue-date-picker', 'vue-booking', 'vue-color-picker', 'carousel', 'carousel-engine', 'vue-carousel'])
   console.log('Palm UI gallery dependencies installed from pinned public commits.')
 } finally {
   rmSync(temp, { recursive: true, force: true, maxRetries: 3 })

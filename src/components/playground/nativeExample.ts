@@ -1,3 +1,4 @@
+import { nativeCarouselExample } from './nativeCarouselExample'
 import { nativeCardColorSlotsExample } from './nativeCardColorSlotsExample'
 import { nativeConsentExample, nativeTourExample } from './nativeFeedbackDialogs'
 import { nativeTimelineExample, nativeChecklistExample } from './nativeFeedbackStructures'
@@ -39,6 +40,7 @@ function chipButtons(options: readonly { label: string; disabled?: boolean | und
 export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}, notify: (message:string)=>void = () => {}) {
   const extracted = nativeCardColorSlotsExample(id, values, t, locale, onUpdate, notify)
   if (extracted) return extracted
+  if (id === 'carousel') return nativeCarouselExample(values,t)
   if (id === 'link') return nativeLinkExample(values, t)
   if (id === 'poll') return nativePollExample(values, t, locale)
   if (id === 'swap-panel') return nativeSwapExample(values, t, onUpdate)
