@@ -19,7 +19,7 @@
   "dependencies": {
     "@shelamkoff/carousel": "file:vendor/carousel-ee56680-expand-loop.tgz",
     "@shelamkoff/color-picker": "file:vendor/color-picker-51ed7d8.tgz",
-    "@shelamkoff/date-picker": "file:vendor/date-picker-6de3c1e-range.tgz",
+    "@shelamkoff/date-picker": "0.1.0",
     "@shikijs/core": "4.6.0",
     "@shikijs/engine-javascript": "4.6.0",
     "@shikijs/langs": "4.6.0",
@@ -61,7 +61,8 @@
     "@palmui/feedback": "^0.1.0",
     "@palmui/vue-upload": "^0.1.0",
     "@palmui/vue-table": "^0.1.0",
-    "@palmui/vue-feedback": "^0.1.0"
+    "@palmui/vue-feedback": "^0.1.0",
+    "@palmui/vue-filters": "^0.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",

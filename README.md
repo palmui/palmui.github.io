@@ -14,7 +14,7 @@ npx playwright install chromium
 npm test
 ```
 
-The bootstrap script fetches only pinned **public** repositories, builds their npm archives, installs them into the gallery, and removes its temporary checkout. It never uses the private source repository or modifies it. The original source includes locally built Carousel, ColorPicker and DatePicker variants; their exact archives are retained temporarily in `vendor/` with MIT notices.
+The bootstrap script fetches only pinned **public** repositories, builds their npm archives, installs them into the gallery, and removes its temporary checkout. It never uses the private source repository or modifies it. The original source includes locally built Carousel, ColorPicker and DatePicker variants. Carousel and ColorPicker archives remain temporarily in `vendor/`; the exact DatePicker archive is owned by the independent `palmui/filters` repository and installed by bootstrap.
 
 ## Structure and migration
 
@@ -57,7 +57,7 @@ Visual parity follow-up: compare visible select frames, not a transparent hitbox
 
 Visual parity artifacts include exact RGBA pixel counts and mean channel differences for every captured screenshot pair. Different image dimensions are reported separately instead of scaling or cropping the results. The browser decodes the captured PNGs; there is no separate runtime image-diff dependency. These metrics are diagnostic and do not claim that every visual state is identical.
 
-Upload, Table and Feedback renderers now use public Vue adapters and independent styles. DataFilters uses the public `@palmui/filters` expression model and styles; its existing date-picker-backed UI is transitional.
+Upload, Table and Feedback renderers now use public Vue adapters and independent styles. DataFilters uses the independent `@palmui/vue-filters` editor, `@palmui/filters` expression and presentation model, and the shared calendar adapter.
 
 Native demo glyphs use the matching Tabler outline geometry (see THIRD_PARTY_NOTICES.md). Measured geometry and style parity is now a regression gate for all scenarios; the matrix also covers the settings and history tab content. Screenshot pixel differences remain diagnostic, rather than a blanket pixel-perfect assertion.
 
@@ -66,3 +66,5 @@ All three upload playgrounds now support independent Vanilla JS. Inspector and l
 Table now has a native staff-table playground with independent sorting, visible-page selection, row menus, bulk actions, filters and modal editing. The JavaScript example uses the same application demo implementation as the preview, with public package imports and demo-specific layout styles.
 
 The tab parity matrix also compares the horizontal viewport scroll position. Active tabs reveal themselves at model changes and viewport resize in both renderers through the common `@palmui/navigation` helper. A production regression test narrows the preview, checks that the active tab is fully visible, and checks that the surrounding page has not scrolled horizontally.
+
+The complete DataFilters editor is now an independent Vue package. The existing calendar archive moved byte-for-byte to `palmui/filters` as a temporary compatibility fixture, and gallery bootstrap installs the same archive for all date/time demos. No gallery-local filter editor implementation remains.

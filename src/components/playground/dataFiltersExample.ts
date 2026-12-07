@@ -1,5 +1,5 @@
-import type { DataFiltersLabels, FilterExpression, FilterField, FilterOperator } from '../ui'
-import { defaultFilterLabels, defaultFilterOperatorLabels } from '../ui/data-filters/labels'
+import type { DataFiltersLabels, FilterExpression, FilterField, FilterOperator } from '@palmui/vue-filters'
+import { defaultFilterLabels, defaultFilterOperatorLabels } from '@palmui/filters'
 
 export const filterExampleFields = (t: (text: string) => string) => [
   { id: 'title', label: t('Заголовок'), type: 'text' },

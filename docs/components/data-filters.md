@@ -5,7 +5,16 @@
 ```vue
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
-import { DataFilters, compileFilter, emptyFilter, type FilterExpression, type FilterField } from '@/components/ui'
+import { DataFilters, type FilterField } from '@palmui/vue-filters'
+import { compileFilter, emptyFilter, type FilterExpression } from '@palmui/filters'
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/forms/styles.css'
+import '@palmui/select/styles.css'
+import '@palmui/modal/styles.css'
+import '@palmui/popover/styles.css'
+import '@shelamkoff/date-picker/style.css'
+import '@palmui/filters/styles.css'
 
 const fields = [
   { id: 'title', label: 'Заголовок', type: 'text', operators: ['contains', 'eq'] },
@@ -46,7 +55,7 @@ const results = computed(() => articles.filter(compileFilter(filter.value, field
 
 Режимы редактируют одну и ту же модель. «По полям» повторно открывает первое условие для поля на верхнем уровне. Если поле используется только во вложенной группе, откроется редактор условий. Дополнительные условия можно открыть через чипы или список условий. Событие `apply` передаёт новое выражение при применении изменений. Для серверного поиска запускайте запрос по этому событию и передавайте актуальные `resultCount` и `loading`. Внешнее изменение `v-model` закрывает открытый редактор со старым черновиком.
 
-Подключите `dist/palm.css`, `@palmui/filters/data-filters.css` и стили примитивов `Dialog`, `DropdownMenu`, `Input`, `Select`, `NumberInput`, `CurrencyInput`, `DatePicker` и `Spinner`. Оба режима доступны в песочнице `#data-filters`.
+Подключите стили из примера выше. Оба режима доступны в песочнице `#data-filters`.
 
 
-Модель выражений, проверка, сериализация и компиляция фильтров доступны из `@palmui/filters` независимо от Vue. Визуальный редактор пока использует календарь галереи.
+Модель выражений, проверка, сериализация и компиляция фильтров доступны из `@palmui/filters` независимо от Vue. Vue-редактор поставляется через `@palmui/vue-filters`. Календарь использует независимый адаптер `@palmui/filters/calendar`; расширенная навигация по месяцам и годам сохраняется благодаря точному архиву DatePicker, который теперь находится в `palmui/filters`.

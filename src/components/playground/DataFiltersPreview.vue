@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
 import { IconCalendar, IconCircleCheck, IconEye, IconStar, IconTag, IconTextCaption, IconWallet } from '@tabler/icons-vue'
-import DataFilters from '../ui/DataFilters.vue'
-import { compileFilter } from '../ui/data-filters/model'
-import type { FilterExpression } from '../ui'
+import { DataFilters } from '@palmui/vue-filters'
+import { compileFilter, type FilterExpression } from '@palmui/filters'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
 import { exampleFilterLabels, exampleOperatorLabels, filterExampleFields, filterExampleRows, initialFilter } from './dataFiltersExample'
 import { usePreviewValues } from './usePreviewValues'

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, rmSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, existsSync, copyFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -22,13 +22,13 @@ const pins = {
   slider: '2bf03a2caef58427dda3b929b0b38836b3e66baf',
   upload: 'a35c9e3b402a90228215c678414e65fe44e67751',
   table: '1a37b1b897a7b5eafde0fcfd7240f451a559e8fe',
-  filters: '30ab29184ab46554e50c88d3400f5a93fa9d185c',
+  filters: 'aff9d57782a42f43d8491704281c63b57deec8f4',
   feedback: 'd9db4e32cca3092ee25636aab6d819faa5b5369c',
-  vue: '5e73b699ee92e0f7dd5e5885f6e85807db05f6fb',
+  vue: 'c5cbd459c34c3ac93eb1ebe6bc7e01ce5f0b3c79',
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
-const archive = name => join(packed, 'palmui-' + name + '-0.1.0.tgz')
+const archive = name => join(packed, (name === 'date-picker' ? 'shelamkoff-' : 'palmui-') + name + '-0.1.0.tgz')
 function checkout(name) {
   const cwd = join(temp, name)
   mkdirSync(cwd)
@@ -73,10 +73,12 @@ try {
   install(table, ['core', 'tokens', 'styles', 'popover']); pack(table, 'table')
   const filters = checkout('filters')
   install(filters); pack(filters, 'filters')
+  // Use exactly the patched calendar artifact retained by the independent filter package.
+  copyFileSync(join(filters, 'vendor', 'date-picker-6de3c1e-range.tgz'), archive('date-picker'))
   const feedback = checkout('feedback')
   install(feedback, ['core']); pack(feedback, 'feedback')
   const vue = checkout('vue')
-  install(vue, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'table', 'feedback'])
+  install(vue, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'table', 'feedback', 'filters', 'date-picker'])
   run(npm, ['run', 'build'], vue)
   pack(vue, 'vue-core', '@palmui/vue-core')
   pack(vue, 'vue-modal', '@palmui/vue-modal')
@@ -91,7 +93,8 @@ try {
   pack(vue, 'vue-upload', '@palmui/vue-upload')
   pack(vue, 'vue-table', '@palmui/vue-table')
   pack(vue, 'vue-feedback', '@palmui/vue-feedback')
-  install(root, ['tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback'])
+  pack(vue, 'vue-filters', '@palmui/vue-filters')
+  install(root, ['tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker'])
   console.log('Palm UI gallery dependencies installed from pinned public commits.')
 } finally {
   rmSync(temp, { recursive: true, force: true, maxRetries: 3 })

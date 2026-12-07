@@ -542,6 +542,8 @@ test('extracted upload, table and feedback demos use standalone Vue packages',as
   await page.goto('/#data-filters')
   await page.getByRole('tab',{name:'Код',exact:true}).click()
   await expect(page.locator('.playground-code')).toContainText('@palmui/filters')
+  await expect(page.locator('.playground-code')).toContainText('@palmui/vue-filters')
+  await expect(page.locator('.playground-code')).not.toContainText('@/components/ui')
 })
 
 test('native navigation toggle renders exactly one decorative icon per expanded state',async({page})=>{
@@ -644,4 +646,23 @@ test('narrow tabs reveal History without scrolling the surrounding gallery',asyn
     await expect(preview.getByRole('tab',{name:'Обзор',exact:true})).toHaveAttribute('aria-selected','true')
     await expect.poll(()=>viewport.evaluate(el=>Math.abs(el.scrollLeft))).toBeLessThanOrEqual(1)
   }
+})
+
+test('extracted DataFilters retains inline calendar editing and draft range validation',async({page})=>{
+  await page.goto('/?responsive=false#data-filters')
+  const demo=page.locator('.preview-example .data-filters-demo')
+  await expect(demo.locator('.palm-ui-data-filters__chip-edit')).toHaveCount(2)
+  await demo.getByRole('button',{name:'Добавить',exact:true}).click()
+  const popup=demo.locator('.palm-ui-data-filters__popup')
+  await popup.getByRole('button',{name:'Дата публикации',exact:true}).click()
+  await popup.getByRole('button',{name:/Условие:/}).click()
+  await page.getByRole('menuitemradio',{name:'в диапазоне',exact:true}).click()
+  const days=popup.locator('.sdp-calendar__day:not([disabled]):not([aria-disabled="true"])')
+  await expect(days.first()).toBeVisible()
+  await days.nth(8).click()
+  await expect(popup.getByRole('button',{name:'Готово',exact:true})).toBeDisabled()
+  await days.nth(12).click()
+  await popup.getByRole('button',{name:'Готово',exact:true}).click()
+  await expect(demo.locator('.palm-ui-data-filters__chip-edit')).toHaveCount(3)
+  await expect(demo.locator('.palm-ui-filter-calendar-host')).toHaveCount(0)
 })
