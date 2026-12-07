@@ -37,3 +37,27 @@ const suggestions = ['Vue', 'TypeScript', { value: 'pinia', label: 'Pinia', desc
 Слоты `tag` и `option` меняют содержимое тега и подсказки. Событие `reject` передаёт отклонённый тег и причину. Компонент использует общие токены, стили формы и выпадающего списка из публичных пакетов. Нормализация, поиск и валидация реализованы в `@palmui/forms`. Отключённые подсказки нельзя добавить вручную.
 
 Новые теги плавно входят в ряд, а соседние теги смещаются при удалении. При дубле пульсирует существующий тег, при ошибке слегка встряхивается поле ввода. Подсказки плавно открываются и закрываются. Настройка `prefers-reduced-motion` отключает эти эффекты.
+
+## Vanilla JavaScript
+
+```html
+<div id="tag-field"></div>
+```
+
+```js
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/forms/styles.css'
+import '@palmui/popover/dropdown-menu.css'
+import { mountTagInput } from '@palmui/forms'
+
+const binding = mountTagInput(document.querySelector('#tag-field'), {
+  label: 'Теги', name: 'tags', value: ['Vue'],
+  suggestions: ['Vue', 'TypeScript', 'Pinia'], max: 8, clearable: true,
+  onChange: tags => console.log(tags),
+})
+// binding.setValue(['TypeScript'])
+// binding.destroy() при демонтаже
+```
+
+Vanilla-адаптер использует те же правила нормализации, поиска и валидации. Значения отправляются повторяющимися полями с одним именем. В текущей версии нет Vue-слотов и FLIP-анимаций перестановки тегов.
