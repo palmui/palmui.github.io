@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
+import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean }
 const cases: Scenario[] = [
@@ -98,7 +99,8 @@ for(const scenario of cases){
           if(scenario.width!==false&&Math.abs(a.rect.width-b.rect.width)>2)differences.push(`control ${i} width: ${a.rect.width} vs ${b.rect.width}`)
           if(a.selected!==b.selected)differences.push(`control ${i} selection: ${a.selected} vs ${b.selected}`)
         }
-        rows.push({profile,vue,native,differences})
+        const result = {profile,vue,native,differences,pixels:null as PixelParity|null}
+        rows.push(result)
         // A geometry/style difference is recorded rather than hidden behind a screenshot threshold.
         // Report all differences; the hard gate is missing controls or document overflow.
         expect.soft(vue.controls.length,`${scenario.id} ${profile.theme} Vue controls`).toBeGreaterThan(0)
@@ -109,10 +111,12 @@ for(const scenario of cases){
         if(differences.length)console.log('PARITY_DIFF '+JSON.stringify({id:scenario.id,variant:scenario.name,project:testInfo.project.name,profile,differences}))
         if(index===0||index===profiles.length-1||differences.length&&index===1){
           const name=profile.theme+'-'+profile.viewport
-          await Promise.all([
+          const [vuePng,nativePng] = await Promise.all([
             page.locator(preview).screenshot({path:testInfo.outputPath(name+'-vue.png'),animations:'disabled',caret:'hide'}),
             vanilla.locator(preview).screenshot({path:testInfo.outputPath(name+'-vanilla.png'),animations:'disabled',caret:'hide'}),
           ])
+          result.pixels=await comparePixels(page,vuePng,nativePng)
+          console.log('PARITY_PIXELS '+JSON.stringify({id:scenario.id,variant:scenario.name,project:testInfo.project.name,profile,...result.pixels}))
         }
       }
     }finally{
