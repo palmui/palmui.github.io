@@ -873,7 +873,7 @@ const groups = computed(() => scopes
     "filters": ["DataFilters","type DataFiltersProps","type DataFiltersLabels","type FilterField","type FilterOption","type FilterValueSlot"],
     "upload": ["FileUpload","FileDropzone","ImageUpload","type FileDropzoneProps","type FileUploadContext","type FileUploadItem","type FileUploadLabels","type FileUploadProps","type FileUploadRejection","type FileUploadRejectReason","type FileUploadStatus","type FileUploadTransport","type ImageUploadProps","type FileUploadEvents","type FileUploadSlots"],
     "table": ["Table","type TableBulkActionsOptions","type TableBulkActionsSlot","type TableCellSlot","type TableColumn","type TableProps","type TableRowAction","type TableRowKey","type TableSort","type TableValue"],
-    "feedback": ["Timeline","Tour","CookieConsent","SetupChecklist","RouteProgress","NotificationBell","CommentSubscriptionButton","type TimelineEvent","type TimelineLabels","type TimelineProps","type TimelineStatus","type TimelineVariant","type TourProgress","type TourStep","type ConsentCategory","type ConsentSelection","type SetupChecklistItem"],
+    "feedback": ["Poll","type PollProps","type PollLabels","type PollOption","type PollOptionSlot","Timeline","Tour","CookieConsent","SetupChecklist","RouteProgress","NotificationBell","CommentSubscriptionButton","type TimelineEvent","type TimelineLabels","type TimelineProps","type TimelineStatus","type TimelineVariant","type TourProgress","type TourStep","type ConsentCategory","type ConsentSelection","type SetupChecklistItem"],
 
     "navigation": [
       "Tabs",
@@ -902,6 +902,7 @@ const groups = computed(() => scopes
     "type TreeLoadContext"
     ],
     "disclosure": [
+      "SwapPanel",
       "Collapsible",
       "Accordion",
       "type AccordionItem",
@@ -945,7 +946,7 @@ const groups = computed(() => scopes
     for (const name of group) imports.delete(name)
     componentImports.push(`import { ${group.join(', ')} } from '@palmui/vue-${family}'\nimport '@palmui/${family}/styles.css'\n`)
   }
-  const script = `${vue.size ? `import { ${[...vue].join(', ')} } from 'vue'\n` : ''}${extraImports}${imports.size ? `import { ${[...imports].join(', ')} } from '@/components/ui'\n` : ''}${modalImports.length ? `import { ${modalImports.join(', ')} } from '@palmui/vue-modal'\n` : ''}${primitiveImports.length ? `import { ${primitiveImports.join(', ')} } from '@palmui/vue-primitives'\n` : ''}${formsImports.length ? `import { ${formsImports.join(', ')} } from '@palmui/vue-forms'\n` : ''}${popoverImports.length ? `import { ${popoverImports.join(', ')} } from '@palmui/vue-popover'\n` : ''}${selectImports.length ? `import { ${selectImports.join(', ')} } from '@palmui/vue-select'\n` : ''}${componentImports.join('')}${declarations.length ? `\n${declarations.join('\n')}\n` : ''}`
+  const script = `${vue.size ? `import { ${[...vue].join(', ')} } from 'vue'\n` : ''}${extraImports}${imports.size ? `import { ${[...imports].join(', ')} } from '@/components/ui'\n` : ''}${modalImports.length ? `import { ${modalImports.join(', ')} } from '@palmui/vue-modal'\n` : ''}${primitiveImports.length ? `import { ${primitiveImports.join(', ')} } from '@palmui/vue-primitives'\n` : ''}${formsImports.length ? `import { ${formsImports.join(', ')} } from '@palmui/vue-forms'\n` : ''}${popoverImports.length ? `import { ${popoverImports.join(', ')} } from '@palmui/vue-popover'\n${popoverImports.includes('Link') ? "import '@palmui/popover/link-preview.css'\n" : ''}` : ''}${selectImports.length ? `import { ${selectImports.join(', ')} } from '@palmui/vue-select'\n` : ''}${componentImports.join('')}${declarations.length ? `\n${declarations.join('\n')}\n` : ''}`
   const style = extraStyles ? `\n\n<style>\n${extraStyles}\n</style>` : ''
   return `<script setup lang="ts">\n${script}</script>\n\n<template>\n${template.split('\n').map(line => `  ${line}`).join('\n')}\n</template>${style}`
 }
