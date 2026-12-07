@@ -4,6 +4,9 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'numbers',name:'end',selector:'.palm-ui-number-field, .palm-ui-stepper-button',params:{steppers:'end',value:'2'},position:true },
+  { id:'numbers',name:'split',selector:'.palm-ui-number-field, .palm-ui-stepper-button',params:{steppers:'split',value:'2'},position:true },
+  { id:'numbers',name:'stacked',selector:'.palm-ui-number-field, .palm-ui-stepper-button',params:{steppers:'stacked',value:'2'},position:true },
   { id:'checkbox',name:'outline-checked',selector:'.palm-ui-checkbox, .palm-ui-checkbox__input',params:{variant:'outline'},position:true },
   { id:'checkbox',name:'bounce-unchecked',selector:'.palm-ui-checkbox, .palm-ui-checkbox__input',params:{variant:'bounce',value:'false'},position:true },
   { id:'switcher',name:'checked',selector:'.palm-ui-switch, .palm-ui-switch__input',position:true },
@@ -101,7 +104,18 @@ const profiles = [
 const cssProperties=['font-family','font-size','font-weight','line-height','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius','border-top-width','color','background-color'] as const
 const preview='.preview-example'
 async function settle(page:Page){
-  await page.evaluate(async()=>{ await document.fonts.ready; await Promise.all([...document.querySelectorAll<HTMLImageElement>('.preview-example img')].map(img=>img.decode().catch(()=>{}))); await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))) })
+  await page.evaluate(async()=>{
+    // A lazy image outside the viewport never starts decoding on its own.
+    // Eager loading is a test-only preparation, not a component behavior change.
+    const images=[...document.querySelectorAll<HTMLImageElement>('.preview-example img')]
+    for(const image of images)image.loading='eager'
+    const ready=Promise.all([document.fonts.ready,...images.map(image=>image.decode().catch(()=>{}))])
+    let timer:number|undefined
+    try{
+      await Promise.race([ready,new Promise<never>((_,reject)=>{timer=window.setTimeout(()=>reject(new Error('Preview images or fonts did not settle: '+images.filter(image=>!image.complete).map(image=>image.currentSrc||image.src).join(', '))),10000)})])
+    }finally{if(timer!==undefined)clearTimeout(timer)}
+    await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
+  })
 }
 async function setProfile(page:Page,profile:typeof profiles[number]){
   await page.evaluate(p=>{

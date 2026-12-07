@@ -58,8 +58,15 @@ async function measure(page: Page, selector: string, descendants: string) {
   const root = page.locator(preview + ' ' + selector)
   await expect(root).toBeVisible()
   return root.evaluate(async (element, descendants) => {
-    await document.fonts.ready
-    await Promise.all([...element.querySelectorAll<HTMLImageElement>('img')].map(img => img.decode().catch(() => {})))
+    const images = [...element.querySelectorAll<HTMLImageElement>('img')]
+    for (const image of images) image.loading = 'eager'
+    const ready = Promise.all([document.fonts.ready, ...images.map(img => img.decode().catch(() => {}))])
+    let timer: number | undefined
+    try {
+      await Promise.race([ready, new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => reject(new Error('Video preview images or fonts did not settle')), 10000)
+      })])
+    } finally { if (timer !== undefined) clearTimeout(timer) }
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
     const base = element.getBoundingClientRect()
     return [element, ...element.querySelectorAll(descendants)].filter(node => node.getClientRects().length).map(node => {
@@ -69,7 +76,8 @@ async function measure(page: Page, selector: string, descendants: string) {
   }, descendants)
 }
 
-const scenarios = [
+type VideoScenario = { id: string; name: string; root: string; children: string; params: Record<string, string> }
+const scenarios: VideoScenario[] = [
   { id: 'video-embed', name: 'cover', root: '.palm-ui-video-embed', children: '.palm-ui-video-embed__frame,.palm-ui-video-embed__play,.palm-ui-video-embed__duration', params: { src: '/video-test.mp4', poster: '/video-test-poster.svg', provider: 'file', title: 'Preview', duration: 'PT1M2S' } },
   { id: 'video-playlist', name: 'bottom', root: '.palm-ui-video-playlist', children: '.palm-ui-video-playlist__panel,.palm-ui-video-playlist__row,.palm-ui-video-playlist__thumbnail', params: { layout: 'bottom', value: 'spring' } },
   ...['default','feature','filled','overlay','poster','publication','embed'].map(variant => ({ id: 'video-card', name: variant, root: '.palm-ui-video-card', children: '.palm-ui-video-card__media,.palm-ui-video-card__title,.palm-ui-video-card__description,.palm-ui-video-card__watch', params: { variant, layout: 'vertical', src: '/video-test.mp4', thumbnail: '/video-test-poster.svg', provider: 'file', title: 'Preview', description: 'Video details', duration: '62', views: '120' } })),

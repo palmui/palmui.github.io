@@ -278,3 +278,7 @@
 /* Responsive toggle mirrors the adapter without replacing the button. */
 .palm-ui-nav-menu__toggle[aria-expanded='false'] > .native-nav-close-glyph,
 .palm-ui-nav-menu__toggle[aria-expanded='true'] > .native-nav-open-glyph { display: none; }
+
+/* Grid tracks must shrink to the actual content box of a padded preview. */
+.native-component-preview { grid-template-columns: minmax(0, 1fr); }
+.native-component-preview > .palm-ui-profile-card { min-inline-size: 0; inline-size: min(100%, 18.75rem); }
