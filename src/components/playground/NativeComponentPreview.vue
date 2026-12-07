@@ -2,12 +2,14 @@
 import { onMounted, onScopeDispose, useTemplateRef, watch, type WatchStopHandle } from 'vue'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
 import { nativeExample } from './nativeExample'
+import type { NativeExample } from './nativeExampleFactory'
 import type { PlaygroundValues, PropValue } from './types'
 const props = defineProps<{ id: string; values: PlaygroundValues }>()
 const emit = defineEmits<{ update: [key: string, value: PropValue] }>()
 const { t, language } = useGalleryPreferences()
 const container = useTemplateRef<HTMLDivElement>('container')
 let stop: WatchStopHandle | undefined, dispose: (() => void) | undefined
+let current: NativeExample | undefined
 const internal = new Map<string, string>()
 function update(key: string, value: PropValue) {
   emit('update', key, value)
@@ -28,12 +30,13 @@ onMounted(() => {
     const fromBinding=Boolean(dispose&&sameDemo&&changed.every(key=>internal.get(key)===JSON.stringify(next.values[key])))
     internal.clear()
     if(fromBinding)return
-    dispose?.();dispose=undefined;host.replaceChildren()
+    if(dispose&&previous?.id===next.id&&current?.update){current.update(next.values,t,next.locale);return}
+    dispose?.();dispose=undefined;current=undefined;host.replaceChildren()
     const example=nativeExample(next.id,next.values,t,next.locale,update)
-    dispose=example.mount(host)
+    dispose=example.mount(host);current=example
   },{immediate:true,flush:'post'})
 })
-onScopeDispose(()=>{stop?.();dispose?.();dispose=undefined;internal.clear()})
+onScopeDispose(()=>{stop?.();dispose?.();dispose=undefined;current=undefined;internal.clear()})
 </script>
 
 <template>

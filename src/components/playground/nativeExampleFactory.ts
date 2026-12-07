@@ -1,10 +1,18 @@
+import type { PlaygroundValues } from './types'
+
+export interface NativeExample {
+  source: string
+  mount(root: HTMLElement): () => void
+  update?(values: PlaygroundValues, t: (message: string) => string, locale: string): void
+}
+
 type Cleanup = () => void
 export type Lookup = <T extends HTMLElement = HTMLElement>(key: string) => T
 type Mount = (root: HTMLElement, el: Lookup) => Cleanup
 export const escape = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!))
 export const json = (value: unknown) => JSON.stringify(value)
 export const attr = (name: string, value: boolean) => value ? ' ' + name : ''
-export function example(family: string, imports: string[], markup: string, setup: string, mount: Mount, extraCss: readonly string[] = []) {
+export function example(family: string, imports: string[], markup: string, setup: string, mount: Mount, extraCss: readonly string[] = []): NativeExample {
   const source = [
     "import '@palmui/tokens/palm.css'",
     "import '@palmui/styles/index.css'",

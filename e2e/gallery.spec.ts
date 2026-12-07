@@ -551,3 +551,33 @@ test('native navigation toggle renders exactly one decorative icon per expanded 
   await expect(toggle).toHaveAttribute('aria-expanded','false')
   await expect(open).toBeVisible();await expect(close).toBeHidden()
 })
+
+
+test('native upload playgrounds preserve selected files across inspector changes and generate standalone code',async({page})=>{
+  test.setTimeout(45000)
+  for(const [id,api,filename,mime] of [
+    ['file-upload','mountFileUpload','document.txt','text/plain'],
+    ['file-dropzone','mountFileDropzone','document.txt','text/plain'],
+    ['image-upload','mountImageUpload','photo.png','image/png'],
+  ] as const){
+    await page.goto('/?renderer=vanilla&autoUpload=false#'+id)
+    const preview=page.locator('.preview-example [data-renderer="vanilla"]')
+    const input=preview.locator('input[type=file]')
+    const body=mime==='image/png'?Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aP0YAAAAASUVORK5CYII=','base64'):Buffer.from('demo')
+    await input.setInputFiles({name:filename,mimeType:mime,buffer:body})
+    const row=preview.locator('[data-upload-id]')
+    await expect(row).toHaveCount(1)
+    await row.evaluate(el=>el.setAttribute('data-identity','stable'))
+    await page.getByRole('switch',{name:'Загружать сразу',exact:true}).click()
+    await expect(row).toHaveAttribute('data-identity','stable')
+    await page.getByRole('switch',{name:'Загружать сразу',exact:true}).click()
+    await preview.getByRole('button',{name:'Загрузить',exact:true}).click()
+    await expect(preview.getByRole('progressbar')).toBeVisible()
+    await expect(preview.getByRole('progressbar')).toHaveCount(0,{timeout:10000})
+    await expect(row).toHaveAttribute('data-identity','stable')
+    await page.getByRole('tab',{name:'Код',exact:true}).click()
+    await expect(page.locator('.playground-code')).toContainText(api)
+    await expect(page.locator('.playground-code')).toContainText('@palmui/upload')
+    await expect(page.locator('.playground-code')).not.toContainText('@palmui/vue-')
+  }
+})

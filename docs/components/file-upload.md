@@ -37,3 +37,26 @@ const upload: FileUploadTransport = async (file, { signal }) => {
 
 
 Общие стили и независимые модели поставляются через `@palmui/upload`; Vue-компоненты — через `@palmui/vue-upload`.
+
+## Vanilla JS
+
+```js
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/upload/styles.css'
+import { mountFileUpload } from '@palmui/upload'
+
+const binding = mountFileUpload(document.querySelector('#upload'), {
+  label: 'Документы', multiple: true, accept: '.pdf,.txt', maxFiles: 5,
+  async upload(file, { signal }) {
+    const body = new FormData()
+    body.append('file', file)
+    const response = await fetch('/api/uploads', { method: 'POST', body, signal })
+    if (!response.ok) throw new Error('Не удалось загрузить файл')
+  },
+})
+// binding.update({ disabled: true })
+// binding.destroy() при демонтаже
+```
+
+Для зоны перетаскивания используйте `mountFileDropzone`, для сетки миниатюр — `mountImageUpload`. Выбранные файлы и активные загрузки сохраняются при изменении настроек через `update()`. Методы `getSnapshot()`, `subscribe()`, `setFiles()`, `add()`, `uploadAll()`, `cancel()`, `retry()`, `remove()` и `destroy()` делегируют общему ядру. В управляемом режиме изменения предлагаются через `onChange`, а новые значения подтверждаются через `setFiles`. Файлы не отправляются без переданного транспорта; проверка типа и размера на клиенте не заменяет серверную проверку.

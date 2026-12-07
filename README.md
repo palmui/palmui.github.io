@@ -60,3 +60,5 @@ Visual parity artifacts include exact RGBA pixel counts and mean channel differe
 Upload, Table and Feedback renderers now use public Vue adapters and independent styles. DataFilters uses the public `@palmui/filters` expression model and styles; its existing date-picker-backed UI is transitional.
 
 Native demo glyphs use the matching Tabler outline geometry (see THIRD_PARTY_NOTICES.md). Measured geometry and style parity is now a regression gate for all scenarios; the matrix also covers the settings and history tab content. Screenshot pixel differences remain diagnostic, rather than a blanket pixel-perfect assertion.
+
+All three upload playgrounds now support independent Vanilla JS. Inspector and language changes update the mounted binding without discarding selected files, preview URLs or active transfers. The native source contains the demo transport and standalone package imports.
