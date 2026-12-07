@@ -43,7 +43,8 @@
 .preview-example--wide { display: block; }
 .category-scroller-preview { --palm-ui-category-scroller-surface: var(--palm-color-bg-preview); }
 .preview-example--card .category-scroller-preview { --palm-ui-category-scroller-surface: var(--palm-color-bg-surface); }
-.preview-example:not(.preview-example--card) > .palm-ui-avatar-group { --palm-avatar-group-ring: var(--palm-color-bg-preview); }
+.preview-example:not(.preview-example--card) > .palm-ui-avatar-group,
+.preview-example:not(.preview-example--card) > .native-component-preview > .palm-ui-avatar-group { --palm-avatar-group-ring: var(--palm-color-bg-preview); }
 .preview-note { margin: 0 0 auto; padding: 0 28px 28px; text-align: center; color: var(--palm-color-text-muted); font-size: var(--palm-font-size-sm); line-height: 1.6; max-width: 60ch; align-self: center; }
 .preview-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px 20px; }
 .preview-footer > a:nth-child(2) { margin-inline-start: auto; }

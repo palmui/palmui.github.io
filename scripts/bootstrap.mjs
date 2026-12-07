@@ -24,7 +24,7 @@ const pins = {
   table: 'd0a8c83856b0594c4049f8eae806ab5fef09235e',
   filters: 'ca653688958911c10664dca2ad2c4a7e3b827e13',
   feedback: '4e91e3e0a09c92f44c3ff07896a7e622205f84ac',
-  cards: '5234d92cb16587e9c70d1e39d0e860e0c3e265c5',
+  cards: '432ae6df3ec75dc778c4e8b6b5e993e45f924aa7',
   'date-picker': '211da32ec5e7e7451bb9942061f893085fe97270',
   booking: '4329e5135f2cea633874f49ff59dae5a295ee058',
   'color-picker': 'c946633c4b1309cc4808c1255f42896a2044c15e',
