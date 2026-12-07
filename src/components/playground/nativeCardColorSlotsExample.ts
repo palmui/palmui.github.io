@@ -9,7 +9,7 @@ import type { PlaygroundValues, PropValue } from './types'
 type Translate = (s: string) => string
 const str = (v: PlaygroundValues, key: string, fallback = '') => typeof v[key] === 'string' ? String(v[key]) : fallback
 const flag = (v: PlaygroundValues, key: string) => v[key] === true
-function choice<T extends string>(v: PlaygroundValues, key: string, items: readonly T[], fallback: T): T {
+function choice<const T extends string>(v: PlaygroundValues, key: string, items: readonly T[], fallback: T): T {
   return items.find(item => item === v[key]) ?? fallback
 }
 export function nativeCardColorSlotsExample(id: string, values: PlaygroundValues, t: Translate, locale: string,
@@ -26,7 +26,7 @@ export function nativeCardColorSlotsExample(id: string, values: PlaygroundValues
     return {...result,update(v,tr){binding?.update(options(v,tr))}}
   }
   if (id === 'color-picker') {
-    const options=(v:PlaygroundValues,tr:Translate,lang:string):NativeColorPickerOptions=>({
+    const options=(v:PlaygroundValues,_tr:Translate,lang:string):NativeColorPickerOptions=>({
       value:str(v,'value')||null,label:str(v,'label'),locale:lang==='ru'?'ru':'en',
       appearance:choice(v,'appearance',['subtle','filled','transparent','transparent-strong','borderless','borderless-raised'],'filled'),
       size:choice(v,'size',['sm','md','lg'],'md'),clearable:flag(v,'clearable'),disabled:flag(v,'disabled'),readonly:flag(v,'readonly'),

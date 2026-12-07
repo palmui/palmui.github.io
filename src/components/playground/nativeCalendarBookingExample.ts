@@ -9,7 +9,7 @@ type Translate = (message:string)=>string
 const text=(v:PlaygroundValues,key:string)=>typeof v[key]==='string'?String(v[key]):''
 const flag=(v:PlaygroundValues,key:string)=>v[key]===true
 const language=(locale:string)=>locale==='ru'?'ru' as const:'en' as const
-const choice=<T extends string>(v:PlaygroundValues,key:string,options:readonly T[],fallback:T):T=>options.find(item=>item===v[key])??fallback
+const choice=<const T extends string>(v:PlaygroundValues,key:string,options:readonly T[],fallback:T):T=>options.find(item=>item===v[key])??fallback
 const field=(v:PlaygroundValues)=>({label:text(v,'label'),appearance:choice(v,'appearance',['subtle','filled','transparent','transparent-strong','borderless','borderless-raised'],'filled'),size:choice(v,'size',['sm','md','lg'],'md')})
 // Unlike JSON Date serialization, generated examples preserve civil date and time values.
 function literal(value:unknown):string{
@@ -34,7 +34,7 @@ export function nativeCalendarBookingExample(id:string,values:PlaygroundValues,t
      wrapper=el('field');wrapper.classList.toggle('date-picker-preview--range',Boolean(initial.options?.inline&&initial.options.months===2))
      binding=mountDatePickerField(wrapper,initial);return ()=>{binding?.destroy();binding=undefined;wrapper=undefined}
    },pickerCss)
-   return {...result,update(v,tr,lang){const options=settings(v,lang);wrapper?.classList.toggle('date-picker-preview--range',Boolean(options.options?.inline&&options.options.months===2));binding?.update(options)}}
+   return {...result,update(v,_tr,lang){const options=settings(v,lang);wrapper?.classList.toggle('date-picker-preview--range',Boolean(options.options?.inline&&options.options.months===2));binding?.update(options)}}
  }
  if(id==='time-picker'){
    const settings=(v:PlaygroundValues,locale:string):NativeTimePickerFieldOptions=>{
@@ -44,7 +44,7 @@ export function nativeCalendarBookingExample(id:string,values:PlaygroundValues,t
    let binding:ReturnType<typeof mountTimePickerField>|undefined
    const initial=settings(values,locale)
    const result=example('date-picker',['mountTimePickerField'],'<div class="date-picker-preview date-picker-preview--time" data-demo="field"></div>',source('mountTimePickerField',initial),(_,el)=>{binding=mountTimePickerField(el('field'),initial);return ()=>{binding?.destroy();binding=undefined}},pickerCss)
-   return {...result,update(v,tr,lang){binding?.update(settings(v,lang))}}
+   return {...result,update(v,_tr,lang){binding?.update(settings(v,lang))}}
  }
  if(id==='period-picker'){
    const settings=(v:PlaygroundValues,locale:string):NativePeriodPickerFieldOptions=>{
@@ -54,7 +54,7 @@ export function nativeCalendarBookingExample(id:string,values:PlaygroundValues,t
    let binding:ReturnType<typeof mountPeriodPickerField>|undefined
    const initial=settings(values,locale)
    const result=example('date-picker',['mountPeriodPickerField'],'<div class="date-picker-preview" data-demo="field"></div>',source('mountPeriodPickerField',initial),(_,el)=>{binding=mountPeriodPickerField(el('field'),initial);return ()=>{binding?.destroy();binding=undefined}},pickerCss)
-   return {...result,update(v,tr,lang){binding?.update(settings(v,lang))}}
+   return {...result,update(v,_tr,lang){binding?.update(settings(v,lang))}}
  }
  if(id==='appointment-booking'){
    let binding:ReturnType<typeof mountAppointmentBooking>|undefined,wrapper:HTMLElement|undefined,result:HTMLElement|undefined,last:AppointmentRequest|undefined,translate=t
