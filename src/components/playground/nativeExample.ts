@@ -1,3 +1,4 @@
+import { nativeVideoExample } from './nativeVideoExamples'
 import { nativeSelectionExample } from './nativeSelectionExample'
 import { nativeCalendarBookingExample } from './nativeCalendarBookingExample'
 import { nativeCarouselExample } from './nativeCarouselExample'
@@ -48,6 +49,7 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
   const extracted = nativeCardColorSlotsExample(id, values, t, locale, onUpdate, notify)
   if (extracted) return extracted
   if (id === 'carousel') return nativeCarouselExample(values,t)
+  if (id === 'video-embed' || id === 'video-playlist' || id === 'video-card') return nativeVideoExample(id, values, t, locale, onUpdate)
   if (id === 'link') return nativeLinkExample(values, t)
   if (id === 'poll') return nativePollExample(values, t, locale)
   if (id === 'swap-panel') return nativeSwapExample(values, t, onUpdate)

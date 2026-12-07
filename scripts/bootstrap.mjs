@@ -29,8 +29,8 @@ const pins = {
   booking: '4329e5135f2cea633874f49ff59dae5a295ee058',
   'color-picker': 'c946633c4b1309cc4808c1255f42896a2044c15e',
   carousel: 'dea9fb46662d4fe349bf9b49de285d29dff1b94e',
-  media: '6a186f11cf8fa057ea146b59d615f6321c4ed027',
-  vue: 'c24c94bcd049b58ce96e78840e445effd4431ae3',
+  media: 'f515b4220cf18a8cfd100cb5fb53ffa339919b4d',
+  vue: '64df92d6ec7c1294b7c8ce3cc84325791acec84a',
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
@@ -95,7 +95,7 @@ try {
   install(carousel, ['tokens', 'styles']); pack(carousel, 'carousel')
   copyFileSync(join(carousel, 'vendor', 'carousel-ee56680-expand-loop.tgz'), archive('carousel-engine'))
   const media = checkout('media')
-  install(media, ['tokens', 'styles']); pack(media, 'media')
+  install(media, ['core', 'tokens', 'styles', 'modal']); pack(media, 'media')
   const vue = checkout('vue')
   install(vue, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'table', 'feedback', 'filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'carousel', 'carousel-engine', 'media'])
   run(npm, ['run', 'build'], vue)

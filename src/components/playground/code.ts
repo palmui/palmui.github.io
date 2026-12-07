@@ -870,7 +870,7 @@ const groups = computed(() => scopes
   const selectImports = [...imports].filter(name => selectNames.has(name))
   for (const name of selectImports) imports.delete(name)
   const componentPackages = {
-    'media': ['ImageColorReveal','ExpandingGallery','type ImageColorRevealProps','type ExpandingGalleryItem','type ExpandingGalleryOrientation','type ExpandingGalleryProps'],
+    'media': ['VideoEmbed','VideoPlaylist','VideoCard','type VideoEmbedProps','type VideoEmbedMode','type VideoEmbedProvider','type VideoEmbedRatio','type VideoPlaylistItem','type VideoPlaylistLayout','type VideoPlaylistProps','type VideoCardProps','type VideoCardLayout','type VideoCardVariant','type VideoCardPlayback','type VideoCardPublication','ImageColorReveal','ExpandingGallery','type ImageColorRevealProps','type ExpandingGalleryItem','type ExpandingGalleryOrientation','type ExpandingGalleryProps'],
     'carousel': ['Carousel','type CarouselItem','type CarouselProps','type CarouselIndicator','type CarouselArrowPosition','type CarouselAutoplayMode'],
     'cards': ['ProfileCard','type ProfileCardStat','type ProfileCardProps'],
     'color-picker': ['ColorPicker','type ColorPickerProps'],
@@ -951,6 +951,7 @@ const groups = computed(() => scopes
     if (!group.length) continue
     for (const name of group) imports.delete(name)
     componentImports.push(`import { ${group.join(', ')} } from '@palmui/vue-${family}'\nimport '@palmui/${family}/styles.css'\n`)
+    if (family === 'media' && group.includes('VideoCard')) componentImports.push("import '@palmui/modal/styles.css'\n")
   }
   const script = `${vue.size ? `import { ${[...vue].join(', ')} } from 'vue'\n` : ''}${extraImports}${imports.size ? `import { ${[...imports].join(', ')} } from '@/components/ui'\n` : ''}${modalImports.length ? `import { ${modalImports.join(', ')} } from '@palmui/vue-modal'\n` : ''}${primitiveImports.length ? `import { ${primitiveImports.join(', ')} } from '@palmui/vue-primitives'\n` : ''}${formsImports.length ? `import { ${formsImports.join(', ')} } from '@palmui/vue-forms'\n` : ''}${popoverImports.length ? `import { ${popoverImports.join(', ')} } from '@palmui/vue-popover'\n${popoverImports.includes('Link') ? "import '@palmui/popover/link-preview.css'\n" : ''}` : ''}${selectImports.length ? `import { ${selectImports.join(', ')} } from '@palmui/vue-select'\n` : ''}${componentImports.join('')}${declarations.length ? `\n${declarations.join('\n')}\n` : ''}`
   const style = extraStyles ? `\n\n<style>\n${extraStyles}\n</style>` : ''

@@ -4,7 +4,7 @@
 
 ```vue
 <script setup lang="ts">
-import { VideoCard } from '@/components/ui'
+import { VideoCard } from '@palmui/vue-media'
 </script>
 
 <template>
@@ -32,6 +32,8 @@ import { VideoCard } from '@/components/ui'
 - `mode` выбирает `native` или `plyr`. `provider` при необходимости уточняет источник для `VideoEmbed`. `labels` задаёт надписи Play, загрузки, ошибки и закрытия диалога. `labels.watch` задаёт текст кнопки «Смотреть».
 - Без `src` можно задать `href` или обработать `@click` на карточке-кнопке.
 
-Подключите сгенерированные токены `dist/palm.css` и стили `styles/components.css`, `styles/video-embed.css`, `styles/video-card.css`.
+Подключите сгенерированные токены `dist/palm.css` и стили `styles/components.css`, `@palmui/media/video-embed.css`, `@palmui/media/video-card.css`.
 
 Постер «Alpha» для примера Spring создан Blender Foundation. В песочнице он кадрирован под обложку карточки. [Исходный постер](https://commons.wikimedia.org/wiki/File:Spring2019AlphaPosterBlender.jpg) · [Лицензия CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Vanilla JS: независимый `@palmui/media`, включая `mountVideoCard`. Для Vue используется `@palmui/vue-media`; модальное воспроизведение карточки использует также `@palmui/modal/styles.css`.

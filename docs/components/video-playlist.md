@@ -5,7 +5,7 @@
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { VideoPlaylist, type VideoPlaylistItem } from '@/components/ui'
+import { VideoPlaylist, type VideoPlaylistItem } from '@palmui/vue-media'
 
 const selected = ref('spring')
 const items: VideoPlaylistItem[] = [
@@ -25,4 +25,6 @@ const items: VideoPlaylistItem[] = [
 - `layout="side"` по умолчанию размещает вертикальный список справа на широких контейнерах и под плеером на узких. `layout="bottom"` размещает ролики в одном прокручиваемом ряду под плеером при любой ширине.
 - `mode` выбирает `native` или `plyr`, `ratio` задаёт пропорции плеера. `formatCount` локализует счётчик, `labels` переопределяет надписи `VideoEmbed` и пустого состояния.
 
-Подключите сгенерированные токены, `styles/video-embed.css` и `styles/video-playlist.css`.
+Подключите сгенерированные токены, `@palmui/media/video-embed.css` и `@palmui/media/video-playlist.css`.
+
+Vanilla JS: независимый `@palmui/media`, включая `mountVideoPlaylist`. Для Vue используется `@palmui/vue-media`; модальное воспроизведение карточки использует также `@palmui/modal/styles.css`.
