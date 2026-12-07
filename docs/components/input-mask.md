@@ -31,3 +31,7 @@ Supply external model values compatible with the selected pattern. The displayed
 See [IMask pattern documentation](https://imask.js.org/guide.html#masked-pattern).
 
 Controlled parent updates, external form ownership and canceled/rejected reset behavior are described in [form state ownership](form-state.md).
+
+## Vanilla
+
+Use `mountTextInput` or `mountInputField` from `@palmui/forms` with `mask`, `unmask`, `maxlength`, `name`, and `onChange`. The masked editor and raw hidden form value use the same IMask pattern as Vue. `update` does not emit user changes; `destroy` releases the mask and listeners.

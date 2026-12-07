@@ -24,3 +24,7 @@ const domain = shallowRef('example.com')
 - `showDividers` по умолчанию показывает внутренние разделители. Передайте `:show-dividers="false"`, чтобы скрыть их и сохранить общую рамку.
 - Слот по умолчанию получает `id`, `describedBy`, `invalid`, `required`, `disabled` и `readonly`. Свяжите их с редактором, а `readonly` также привяжите к действиям, изменяющим значение. Нативные элементы группы блокируются через `fieldset`, если задан `disabled`.
 - `appearance` и `size` управляют общей рамкой. Подключите `styles/forms.css` вместе со стилями используемых контролов.
+
+## Vanilla
+
+Use `mountInputGroup` from `@palmui/forms` with `setSegments(startNode, endNode)`. The segments are caller-owned DOM content; destroy independently mounted child controls before destroying the group. `update` preserves the input element and accepts partial options.

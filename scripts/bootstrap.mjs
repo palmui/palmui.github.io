@@ -13,7 +13,7 @@ const pins = {
   styles: '8cc8fc3566659b084dfab461d8363f6877319a67',
   core: '0b5cd3c0a6394499a715700f7dd76bf912f3b159',
   modal: '4e15ca4c097d232856378178185569b01178b366',
-  forms: '3f18cefc14d4c2c2b4a8c561b1018898d3ba4f11',
+  forms: 'e141b0b0553921c1b71e0c003d69e941803a7239',
   popover: 'b21824ca5886fd4f8162b00bc46d6f0d6be2f2a9',
   select: 'f941815b3a753bfd5c480a2e9deca3cfba453547',
   navigation: '94f306ab0f3915a9a834a725b15b82959aeda4f8',
@@ -59,12 +59,12 @@ try {
   install(core); pack(core, 'core')
   const modal = checkout('modal')
   install(modal, ['core', 'tokens']); pack(modal, 'modal')
-  const forms = checkout('forms')
-  install(forms, ['core', 'tokens', 'styles']); pack(forms, 'forms')
   const popover = checkout('popover')
   install(popover, ['core', 'tokens']); pack(popover, 'popover')
   const select = checkout('select')
   install(select, ['core', 'tokens']); pack(select, 'select')
+  const forms = checkout('forms')
+  install(forms, ['core', 'tokens', 'styles', 'select']); pack(forms, 'forms')
   const navigation = checkout('navigation')
   install(navigation, ['core', 'tokens', 'styles', 'popover', 'modal']); pack(navigation, 'navigation')
   const disclosure = checkout('disclosure')

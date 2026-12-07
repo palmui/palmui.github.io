@@ -30,7 +30,8 @@ onMounted(() => {
     const fromBinding=Boolean(dispose&&sameDemo&&changed.every(key=>internal.get(key)===JSON.stringify(next.values[key])))
     internal.clear()
     if(fromBinding)return
-    if(dispose&&previous?.id===next.id&&current?.update){current.update(next.values,t,next.locale);return}
+    const structural = (next.id==='fields'&&changed.some(key=>['control','leading','trailing'].includes(key)))||(next.id==='input-group'&&changed.some(key=>['start','end'].includes(key)))
+    if(!structural&&dispose&&previous?.id===next.id&&current?.update){current.update(next.values,t,next.locale);return}
     dispose?.();dispose=undefined;current=undefined;host.replaceChildren()
     const example=nativeExample(next.id,next.values,t,next.locale,update,message=>emit('notify',message))
     dispose=example.mount(host);current=example
