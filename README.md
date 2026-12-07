@@ -46,3 +46,5 @@ Native NavMenu now supports container-responsive inline and modal Drawer layouts
 The native forms playgrounds cover OTP, Email, Phone, Currency and Password, using caller-owned HTML markup and the same independent bindings as standalone examples. Native country/domain selection uses HTML select; email suggestions use datalist. Password text remains local to the preview and is not included in the generated code or URL. The native examples expose only supported inspector controls.
 
 Native interaction callbacks synchronize supported inspector values and URL parameters without rebuilding the active input, slider drag or focus target. External configuration changes still remount the demo. ChoiceChips uses the shared animation engine in both renderers.
+
+Native Tabs and Pagination expose their animation controls and use shared navigation motion. The native examples mirror the interactive tab content, compact pagination icons, choice marks and elastic slider grid. Tabs keep the same panel and switch DOM when switching sections.

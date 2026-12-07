@@ -9,7 +9,5 @@ const unsupported: Record<string, readonly string[]> = {
   select: ['maxTagRows','tagIcon'],
   'dropdown-menu': ['api'],
   tooltip: ['api'],
-  tabs: ['animateContent'],
-  pagination: ['animated'],
 }
 export function nativeControlAvailable(id: string, key: string) { return !unsupported[id]?.includes(key) }

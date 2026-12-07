@@ -331,3 +331,7 @@
 
 .native-component-preview { width: 100%; min-width: 0; }
 .native-component-preview .palm-ui-tabs__indicator[hidden] { display: none; }
+
+.native-component-preview { display: grid; justify-items: center; }
+.native-component-preview .pagination-preview { max-inline-size: 40rem; }
+.native-component-preview .palm-ui-category-scroller { max-inline-size: 100%; }
