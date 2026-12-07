@@ -1,6 +1,2 @@
 export type { Tone } from '@palmui/vue-primitives'
-export type Appearance = 'subtle' | 'filled' | 'transparent' | 'transparent-strong' | 'borderless' | 'borderless-raised'
-export type FieldSize = 'sm' | 'md' | 'lg'
-export type FieldVariant = 'standard' | 'underline'
-export type UnderlineOrigin = 'left' | 'center' | 'right'
-export type FieldCounterMode = false | 'text' | 'progress'
+export type { Appearance, FieldSize, FieldVariant, UnderlineOrigin, FieldCounterMode } from '@palmui/vue-forms'

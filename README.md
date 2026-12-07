@@ -2,6 +2,20 @@
 
 The component gallery, documentation and playground for Palm UI, hosted at https://palmui.github.io/ (organization root, no project base path).
 
+## Architecture at a glance
+
+The catalog currently has **69 interactive entries with both Vue and Vanilla playgrounds**, plus Color system and Typography. This is renderer availability, not a claim that every optional control or visual state has perfect parity. Renderer-specific unsupported controls remain explicitly tracked in `nativeSupport.ts`.
+
+| Layer | Package owners |
+| --- | --- |
+| Tokens and visual primitives | `@palmui/tokens`, `@palmui/styles` |
+| Shared runtime | `@palmui/core`, `@palmui/modal` |
+| Independent component families | Forms, Select, Popover, Navigation, Disclosure, Choice, Slider, Upload, Table, Filters, Feedback, Cards, Date Picker, Booking, Color Picker, Carousel, Media |
+| Vue adapters | `@palmui/vue-*` packages in the [Vue workspace](https://github.com/palmui/vue) |
+| Gallery | This repository: examples, documentation, theme inspector and tests |
+
+The extraction check rejects copied Vue implementations and retired files. The browser suite verifies native routes and public-package code examples across the interactive catalog. Package CI and production-gallery visual parity are separate acceptance gates. The migration notes below record incremental milestones rather than remaining work.
+
 ## Development
 
 Requires Git, Node.js 24 and npm. Until the separate packages are published on npm, install the exact public package revisions:
@@ -20,12 +34,12 @@ The bootstrap script fetches only pinned **public** repositories, builds their n
 
 - `src/`: original Vue gallery, navigation, component catalog, theme controls, playground and code generation.
 - `docs/components/`: component API documents; the build publishes these alongside the root application.
-- `styles/`: transitional styles for components not yet extracted.
+- `styles/`: gallery-only toast styling; component styles are owned by public packages.
 - `public/`: original replacement SVG artwork and demo assets.
 - `e2e/`: production-build smoke and catalog tests for desktop/mobile.
 - `scripts/bootstrap.mjs`: pinned dependency bootstrap.
 
-Tokens and shared presentation CSS come from `@palmui/tokens` and `@palmui/styles`. Modal, Drawer and ModalProvider come from `@palmui/vue-modal`; native behavior and modal styles come from `@palmui/modal`. The modal and drawer playgrounds support both Vue and Vanilla JS, including native service rendering and matching standalone code examples. Avatar, AvatarGroup, Badge, Progress, Spinner, Button, IconButton and Breadcrumb come from `@palmui/vue-primitives`; their gallery files are import-only compatibility bridges. The shared CSS package also owns the full button motion contract. The remaining components stay in a temporary gallery-local compatibility layer until each independent package is available. The gallery is not a distributable component library and its local imports are marked as such in the playground. Do not copy migrated implementations back into the gallery.
+Tokens and shared presentation CSS come from `@palmui/tokens` and `@palmui/styles`. Modal, Drawer and ModalProvider come from `@palmui/vue-modal`; native behavior and modal styles come from `@palmui/modal`. The modal and drawer playgrounds support both Vue and Vanilla JS, including native service rendering and matching standalone code examples. Avatar, AvatarGroup, Badge, Progress, Spinner, Button, IconButton and Breadcrumb come from `@palmui/vue-primitives`; their gallery files are import-only compatibility bridges. The shared CSS package also owns the full button motion contract. All Vue component files under `src/components/ui/` are now compatibility bridges to public packages. The gallery owns demo composition, not the component implementations. Do not copy migrated implementations back into the gallery.
 
 The original hash routes are retained. The root `index.html` is the Vite entry; GitHub Actions publishes `dist/index.html` and assets at the root of the organization site. See [third-party notices](THIRD_PARTY_NOTICES.md) for asset and dependency provenance. The original third-party photographs and poster images are not republished; local illustrations replace them. External video embeds remain provider-hosted. Full visual equivalence to the original and the complete original per-component regression suite require follow-up verification.
 
@@ -51,7 +65,7 @@ Native Tabs and Pagination expose their animation controls and use shared naviga
 
 ## Renderer visual parity audit
 
-The production Playwright suite compares Vue/Vanilla component/variant pairs under eight theme profiles, using both the desktop and mobile browser projects. Profiles cover every gallery theme, both densities, all four radius options, page/card surfaces and all three preview widths. `e2e/visual-parity.spec.ts` records per-control geometry, computed CSS, selection attributes and document overflow in `parity.json`; representative paired PNG screenshots are saved to the `visual-parity` Actions artifact. Missing controls and document overflow are test failures. Exact style and size differences are logged as `PARITY_DIFF` and retained for review, rather than silently ignored or treated as established pixel-perfect parity. Width comparisons are omitted where content or intentional renderer differences make direct comparisons misleading.
+The production Playwright suite compares Vue/Vanilla component/variant pairs under eight theme profiles, using both the desktop and mobile browser projects. Profiles cover every gallery theme, both densities, all four radius options, page/card surfaces and all three preview widths. `e2e/visual-parity.spec.ts` records per-control geometry, computed CSS, selection attributes and document overflow in `parity.json`; representative paired PNG screenshots are saved to the `visual-parity` Actions artifact. Missing controls, document overflow and measured style or geometry differences are test failures. Exact differences are logged as `PARITY_DIFF`; screenshot pixels remain diagnostic. Width comparisons are omitted where content or intentional renderer differences make direct comparisons misleading.
 
 Visual parity follow-up: compare visible select frames, not a transparent hitbox in one renderer and the surface in the other. The audit now checks loaded image assets, TreeView search input geometry and select surface parity as explicit gates. The counter grid CSS test checks both gradient layers. Native TreeView uses the independent package's search/status binding; range summaries use the locale's Intl.NumberFormat.formatRange where supported.
 
@@ -83,6 +97,6 @@ The visual parity matrix now opens CookieConsent settings with an optional categ
 
 Progress and Spinner now have independent Vanilla playgrounds using `mountProgress` and `mountSpinner`. Vue uses the same progress normalization and SSR-safe spinner timing controller. Native source and browser tests include all three progress layouts, indeterminate/buffered states and all seven spinner variants. The parity matrix includes eleven additional indicator states across both browser projects and eight theme profiles.
 
-ImageColorReveal and ExpandingGallery are now supplied by @palmui/media and @palmui/vue-media. Both native playgrounds use shared fixtures, image-source and keyboard contracts, preserve state across inspector updates, and are included in the visual parity matrix. Video renderers are an independent remaining extraction within the media family.
+ImageColorReveal and ExpandingGallery are now supplied by @palmui/media and @palmui/vue-media. Both native playgrounds use shared fixtures, image-source and keyboard contracts, preserve state across inspector updates, and are included in the visual parity matrix. VideoEmbed, VideoCard and VideoPlaylist also use the public Media package and Vue adapters; retired gallery player and CSS copies have been removed.
 
 Cards, Date Picker, Booking, Color Picker and Carousel use their independent packages and corresponding Vue adapters. Native demos use the public binding APIs. The obsolete gallery date implementation, copied package styles and duplicate engine archives have been removed; local contract files only re-export the public types. `npm run check:extraction` guards this boundary before production builds.
