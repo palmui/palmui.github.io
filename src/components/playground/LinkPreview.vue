@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import Link from '../ui/Link.vue'
+import { Link } from '@palmui/vue-popover'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
 import { localizedLinkPreviewLabels } from './linkExample'
 import { usePreviewValues } from './usePreviewValues'

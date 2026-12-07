@@ -5,7 +5,7 @@
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ProfileCard, type ProfileCardStat } from '@palmui/vue'
+import { ProfileCard, type ProfileCardStat } from '@palmui/vue-primitives'
 
 const saved = ref(false)
 const stats: ProfileCardStat[] = [
@@ -30,3 +30,5 @@ const stats: ProfileCardStat[] = [
 `name` задаёт заголовок карточки. `imageAlt` по умолчанию совпадает с именем. Если портрет недоступен, отображается иконка профиля.
 
 `verifiedLabel`, `saveLabel` и `contactLabel` задают подписи. Закладка передаёт новое значение через `update:saved`. Обработчик `@contact` задаёт действие кнопки связи в приложении.
+
+Стили доступны в `@palmui/styles/profile-card.css` и входят в агрегат `@palmui/styles/index.css`. CSS не зависит от Vue.

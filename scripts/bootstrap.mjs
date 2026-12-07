@@ -10,11 +10,11 @@ const packed = join(temp, 'packages')
 mkdirSync(packed)
 const pins = {
   tokens: '1cf81476c9bd078bc2ac2c74eced886d48d061e4',
-  styles: '98e1457aa50010d5544a4cac20fec6f3037b1bb2',
+  styles: '8cc8fc3566659b084dfab461d8363f6877319a67',
   core: '0b5cd3c0a6394499a715700f7dd76bf912f3b159',
   modal: '4e15ca4c097d232856378178185569b01178b366',
   forms: 'b26c287da5a2ed1b2a6e316813166ea159d40b66',
-  popover: '23b37d0dcc48264bb6ff26dbb314039ee7de53ed',
+  popover: 'b21824ca5886fd4f8162b00bc46d6f0d6be2f2a9',
   select: 'f941815b3a753bfd5c480a2e9deca3cfba453547',
   navigation: '94f306ab0f3915a9a834a725b15b82959aeda4f8',
   disclosure: 'f66dd6297e0ff2aff07b6e1f3bdda549db4d6108',
@@ -24,7 +24,7 @@ const pins = {
   table: 'd0a8c83856b0594c4049f8eae806ab5fef09235e',
   filters: 'ca653688958911c10664dca2ad2c4a7e3b827e13',
   feedback: '80a096805e0f5f78aa35aff72a5fcf7a77466140',
-  vue: '50a6b975d04da77959ec97a8b654d881e6867c42',
+  vue: '45b8975ab910fa8d497c7c216298f633e42720c4',
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
