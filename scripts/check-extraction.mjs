@@ -4,6 +4,14 @@ import { existsSync, readFileSync } from 'node:fs'
 const root = new URL('../', import.meta.url)
 const read = path => readFileSync(new URL(path, root), 'utf8')
 const absent = [
+  "src/components/ui/steppers/InputStepperButton.vue",
+  "src/components/ui/steppers/InputSteppers.vue",
+  "src/components/ui/steppers/usePressRepeat.ts",
+  "src/components/ui/video-embed/VideoEmbedPlayer.vue",
+  "src/components/ui/video-embed/plyrRuntime.ts",
+  "styles/video-card.css",
+  "styles/video-embed.css",
+  "styles/video-playlist.css",
   "src/components/ui/date-picker/DatePickerCalendarPanel.vue",
   "src/components/ui/date-picker/DatePickerField.vue",
   "src/components/ui/date-picker/DateTimePicker.vue",
@@ -20,6 +28,11 @@ const absent = [
 ]
 for (const path of absent) assert.ok(!existsSync(new URL(path,root)), 'Extracted file was copied back: '+path)
 const contracts = {
+  "src/components/ui/video-embed/types.ts": "export type { VideoEmbedProps, VideoEmbedProvider, VideoEmbedMode, VideoEmbedRatio } from '@palmui/media'",
+  "src/components/ui/video-embed/playlist.ts": "export type { VideoPlaylistItem, VideoPlaylistLayout, VideoPlaylistProps } from '@palmui/media'",
+  "src/components/ui/video-card.types.ts": "export type { VideoCardProps, VideoCardLayout, VideoCardVariant, VideoCardPlayback, VideoCardPublication } from '@palmui/media'",
+  "src/components/ui/video-embed/source.ts": "export { resolveVideoSource, formatVideoDuration } from '@palmui/media'\nexport type { VideoSource } from '@palmui/media'",
+  "src/components/ui/steppers/types.ts": "export type { StepperStyle, StepperAppearance, StepperOptions } from '@palmui/vue-forms'",
   "src/components/ui/date-picker/types.ts": "export type { DateRangePreset, CalendarPickerOptions, DateTimePickerOptions, DatePickerOptions, DatePickerValue, TimePickerOptions, PeriodPickerOptions, PickerFieldProps, DatePickerProps, DateTimePickerProps, CalendarDatePickerProps, TimePickerProps, PeriodPickerProps } from '@palmui/date-picker'",
   "src/components/ui/booking.types.ts": "export type { TimeSlot, TimeSlotsProps, BookingDay, AppointmentSelection, AppointmentRequest, AppointmentBookingLabels, AppointmentBookingProps } from '@palmui/booking'",
   "src/components/ui/color-picker.types.ts": "export type { ColorPickerProps } from '@palmui/color-picker'",
@@ -27,7 +40,12 @@ const contracts = {
   "src/components/ui/profile-card.types.ts": "export type { ProfileCardProps, ProfileCardStat } from '@palmui/cards'"
 }
 for (const [path,expected] of Object.entries(contracts)) assert.equal(read(path).trim(),expected,'Contract must delegate to public package: '+path)
+for (const name of ['VideoEmbed','VideoCard','VideoPlaylist']) {
+  const expected = '<script lang="ts">\nimport { '+name+" } from '@palmui/vue-media'\nexport default "+name+'\n</script>'
+  assert.equal(read('src/components/ui/'+name+'.vue').trim(),expected,'Media adapter must delegate to public package: '+name)
+}
 const css=read('src/main.ts')
+for (const name of ['video-embed','video-card','video-playlist']) assert.ok(css.includes("import '@palmui/media/"+name+".css'"), 'Missing independent media stylesheet: '+name)
 for (const name of ['booking','date-picker','color-picker','carousel']) assert.ok(css.includes("import '@palmui/"+name+"/styles.css'"), 'Missing independent stylesheet: '+name)
 for (const path of absent.filter(path=>path.startsWith('styles/'))) assert.ok(!css.includes(path),'Stale stylesheet import: '+path)
 const bootstrap=read('scripts/bootstrap.mjs')

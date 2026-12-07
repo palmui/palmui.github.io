@@ -4,7 +4,11 @@
 
 ```vue
 <script setup lang="ts">
-import { VideoCard } from '@/components/ui'
+import { VideoCard } from '@palmui/vue-media'
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/media/styles.css'
+import '@palmui/modal/styles.css'
 </script>
 
 <template>
@@ -32,6 +36,29 @@ import { VideoCard } from '@/components/ui'
 - `mode` выбирает `native` или `plyr`. `provider` при необходимости уточняет источник для `VideoEmbed`. `labels` задаёт надписи Play, загрузки, ошибки и закрытия диалога. `labels.watch` задаёт текст кнопки «Смотреть».
 - Без `src` можно задать `href` или обработать `@click` на карточке-кнопке.
 
-Подключите сгенерированные токены `dist/palm.css` и стили `styles/components.css`, `styles/video-embed.css`, `styles/video-card.css`.
+Подключите токены и общие стили, `@palmui/media/styles.css` и `@palmui/modal/styles.css`.
 
 Постер «Alpha» для примера Spring создан Blender Foundation. В песочнице он кадрирован под обложку карточки. [Исходный постер](https://commons.wikimedia.org/wiki/File:Spring2019AlphaPosterBlender.jpg) · [Лицензия CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## Vanilla JavaScript
+
+```js
+import { mountVideoCard } from '@palmui/media'
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/media/styles.css'
+import '@palmui/modal/styles.css'
+
+const card = mountVideoCard(document.querySelector('#card'), {
+  title: 'Spring',
+  src: 'https://youtu.be/WhWc3b3KhnY',
+  duration: 464,
+  variant: 'feature',
+  playback: 'dialog',
+})
+// card.play()
+// card.stop()
+// card.destroy()
+```
+
+`update(options)` принимает полный набор параметров. При смене источника или режима воспроизведения предыдущий плеер освобождается.

@@ -4,7 +4,10 @@
 
 ```vue
 <script setup lang="ts">
-import { VideoEmbed } from '@/components/ui'
+import { VideoEmbed } from '@palmui/vue-media'
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/media/styles.css'
 </script>
 
 <template>
@@ -32,4 +35,25 @@ import { VideoEmbed } from '@/components/ui'
 
 Событие `play` передаёт `{ provider, src }` в момент активации. В режиме Plyr обложка видна до начала воспроизведения. Если автозапуск задерживается, после ожидания становятся доступны контролы для ручного запуска. Если Plyr или SDK провайдера недоступны, компонент переключается на нативный плеер.
 
-В песочнице можно переключать источники, режимы и пропорции. Подключите токены Palm и `styles/video-embed.css`. Скрипт и стили Plyr загружаются после нажатия в режиме `plyr`.
+В песочнице можно переключать источники, режимы и пропорции. Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/media/styles.css`. Скрипт и стили Plyr загружаются после нажатия в режиме `plyr`.
+
+## Vanilla JavaScript
+
+```js
+import { mountVideoEmbed } from '@palmui/media'
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/media/styles.css'
+
+const video = mountVideoEmbed(document.querySelector('#video'), {
+  src: 'https://youtu.be/jNQXAC9IVRw',
+  mode: 'native',
+  title: 'Me at the zoo',
+  showTitle: true,
+  duration: 'PT19S',
+})
+// video.setActive(true)
+// video.destroy()
+```
+
+`update(options)` заменяет набор параметров; `setActive(false)` останавливает воспроизведение. `destroy()` удаляет только DOM и ресурсы, принадлежащие компоненту.
