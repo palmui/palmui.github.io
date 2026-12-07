@@ -25,7 +25,7 @@ test('documentation and all Markdown API sources are published at root', async (
   await page.goto('/#docs')
   await expect(page.locator('#docs-api')).toBeVisible()
   const links = await page.locator('#docs-api a[href^="/docs/components/"]').evaluateAll(anchors => anchors.map(a => a.getAttribute('href')!))
-  expect(links.length).toBe(51)
+  expect(links.length).toBe(53)
   for (const url of links) {
     const response = await request.get(url)
     expect(response.ok(), url).toBe(true)

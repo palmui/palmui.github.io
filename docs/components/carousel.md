@@ -4,7 +4,7 @@
 
 ```vue
 <script setup lang="ts">
-import { Carousel, type CarouselItem } from '@/components/ui'
+import { Carousel, type CarouselItem } from '@palmui/vue-carousel'
 
 const items: CarouselItem[] = [
   { id: 'living', src: '/photos/living-room.webp', alt: 'Диван у окна', title: 'Гостиная' },
@@ -27,4 +27,16 @@ const items: CarouselItem[] = [
 - `loop` замыкает последовательность. `mouseDrag` управляет перетаскиванием мышью. Свайпы на сенсорных экранах доступны в обоих случаях.
 - `transition` принимает [14 встроенных эффектов или пользовательский эффект](https://github.com/Shelamkoff/carousel#transitions). `transitionDuration` задаёт длительность в миллисекундах, `parallax` добавляет смещение изображения. При `fade` несколько видимых слайдов переключаются сдвигом.
 
-Подключите сгенерированные токены, `@shelamkoff/carousel/styles.css` и затем `styles/carousel.css`. Пока `@shelamkoff/carousel` подключён из локального архива с исходниками ревизии [`5ef6168`](https://github.com/Shelamkoff/carousel/commit/5ef61681a42123898c4c47abae69fa8aadd2af08). После публикации версии с исправлением замените путь к архиву на версию npm.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/carousel/styles.css`. Последний импорт включает стили движка. Проверенный архив `@shelamkoff/carousel` 1.0.0 хранится в независимом репозитории [palmui/carousel](https://github.com/palmui/carousel/tree/main/vendor); версия движка и локальные исправления сохранены при переносе.
+
+## Vanilla JavaScript
+
+```js
+import { mountCarousel } from '@palmui/carousel'
+const carousel = mountCarousel(document.querySelector('#carousel'), {
+  items: [{ id: 'living', src: '/photos/living-room.webp', alt: 'Гостиная' }],
+  arrows: 'always',
+})
+// carousel.update({ items: nextItems }) // полная замена настроек
+// carousel.destroy()
+```

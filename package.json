@@ -7,11 +7,12 @@
   "scripts": {
     "bootstrap": "node scripts/bootstrap.mjs",
     "dev": "vite",
-    "build": "npm run type-check && vite build && node scripts/copy-docs.mjs",
+    "build": "npm run check:extraction && npm run type-check && vite build && node scripts/copy-docs.mjs",
     "preview": "vite preview",
     "type-check": "vue-tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "test": "playwright test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:extraction": "node scripts/check-extraction.mjs"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

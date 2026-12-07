@@ -1,13 +1,13 @@
 # TimeSlots и AppointmentBooking
 
-Подключите `dist/palm.css`, `styles/components.css` и `styles/booking.css`. Для `AppointmentBooking` также нужны стили `DatePicker`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/booking/styles.css`. Для `AppointmentBooking` также нужны `@palmui/date-picker/styles.css` и `@palmui/popover/dropdown-menu.css`.
 
 `TimeSlots` показывает доступное время сеткой или списком. Нативные радиокнопки поддерживают выбор стрелками и пропускают недоступные варианты. Передайте `name`, чтобы выбранный ID отправлялся с формой.
 
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { TimeSlots } from '@/components/ui'
+import { TimeSlots } from '@palmui/vue-booking'
 
 const selected = ref<string | null>(null)
 const slots = [
@@ -35,7 +35,7 @@ const slots = [
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { AppointmentBooking, type AppointmentRequest, type AppointmentSelection } from '@/components/ui'
+import { AppointmentBooking, type AppointmentRequest, type AppointmentSelection } from '@palmui/vue-booking'
 
 const selection = ref<AppointmentSelection | null>(null)
 const days = [
@@ -60,3 +60,18 @@ const request = ref<AppointmentRequest>()
 - `weekStartsOn` задаёт первый день недели от `0` (воскресенье) до `6` (суббота). По умолчанию это понедельник.
 - `locale` форматирует календарные подписи. `labels` заменяет отдельные подписи, а `#slot` настраивает карточки времени.
 - `confirm` передаёт приложению дату, слот и значение опционального `timeZone`. Этот параметр используется в данных подтверждения. Приложение поставляет даты и подписи в часовом поясе расписания, обрабатывает подтверждение и передаёт состояние через `pending` и `error`.
+
+## Vanilla JavaScript
+
+```js
+import { mountAppointmentBooking } from '@palmui/booking'
+const booking = mountAppointmentBooking(document.querySelector('#booking'), {
+  days: [{ date: '2026-11-16', slots: [{ id: '09:00', label: '09:00' }] }],
+  onChange: selection => console.log(selection),
+  onConfirm: request => console.log(request),
+})
+// booking.update({ pending: true })
+// booking.destroy()
+```
+
+Для самостоятельных слотов используйте `mountTimeSlots`. Программные обновления не отправляют пользовательские события; подтверждение лишь возвращает запрос приложению и не бронирует время автоматически.

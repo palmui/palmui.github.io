@@ -14,12 +14,12 @@ npx playwright install chromium
 npm test
 ```
 
-The bootstrap script fetches only pinned **public** repositories, builds their npm archives, installs them into the gallery, and removes its temporary checkout. It never uses the private source repository or modifies it. The original source includes locally built Carousel, ColorPicker and DatePicker variants. Carousel and ColorPicker archives remain temporarily in `vendor/`; the exact DatePicker archive is owned by the independent `palmui/filters` repository and installed by bootstrap.
+The bootstrap script fetches only pinned **public** repositories, builds their npm archives, installs them into the gallery, and removes its temporary checkout. It never uses the private source repository or modifies it. The exact Carousel, ColorPicker and DatePicker engine archives are retained by their independent public packages. Bootstrap copies the archives from their pinned repositories, not from the gallery. The calendar fixture in Filters remains byte-identical for its standalone tests.
 
 ## Structure and migration
 
 - `src/`: original Vue gallery, navigation, component catalog, theme controls, playground and code generation.
-- `docs/components/`: all 51 component API documents; the build publishes these alongside the root application.
+- `docs/components/`: component API documents; the build publishes these alongside the root application.
 - `styles/`: transitional styles for components not yet extracted.
 - `public/`: original replacement SVG artwork and demo assets.
 - `e2e/`: production-build smoke and catalog tests for desktop/mobile.
@@ -51,7 +51,7 @@ Native Tabs and Pagination expose their animation controls and use shared naviga
 
 ## Renderer visual parity audit
 
-The production Playwright suite compares 28 Vue/Vanilla component/variant pairs under eight theme profiles, using both the desktop and mobile browser projects. Profiles cover every gallery theme, both densities, all four radius options, page/card surfaces and all three preview widths. `e2e/visual-parity.spec.ts` records per-control geometry, computed CSS, selection attributes and document overflow in `parity.json`; representative paired PNG screenshots are saved to the `visual-parity` Actions artifact. Missing controls and document overflow are test failures. Exact style and size differences are logged as `PARITY_DIFF` and retained for review, rather than silently ignored or treated as established pixel-perfect parity. Width comparisons are omitted where content or intentional renderer differences make direct comparisons misleading.
+The production Playwright suite compares Vue/Vanilla component/variant pairs under eight theme profiles, using both the desktop and mobile browser projects. Profiles cover every gallery theme, both densities, all four radius options, page/card surfaces and all three preview widths. `e2e/visual-parity.spec.ts` records per-control geometry, computed CSS, selection attributes and document overflow in `parity.json`; representative paired PNG screenshots are saved to the `visual-parity` Actions artifact. Missing controls and document overflow are test failures. Exact style and size differences are logged as `PARITY_DIFF` and retained for review, rather than silently ignored or treated as established pixel-perfect parity. Width comparisons are omitted where content or intentional renderer differences make direct comparisons misleading.
 
 Visual parity follow-up: compare visible select frames, not a transparent hitbox in one renderer and the surface in the other. The audit now checks loaded image assets, TreeView search input geometry and select surface parity as explicit gates. The counter grid CSS test checks both gradient layers. Native TreeView uses the independent package's search/status binding; range summaries use the locale's Intl.NumberFormat.formatRange where supported.
 
@@ -67,7 +67,7 @@ Table now has a native staff-table playground with independent sorting, visible-
 
 The tab parity matrix also compares the horizontal viewport scroll position. Active tabs reveal themselves at model changes and viewport resize in both renderers through the common `@palmui/navigation` helper. A production regression test narrows the preview, checks that the active tab is fully visible, and checks that the surrounding page has not scrolled horizontally.
 
-The complete DataFilters editor is now an independent Vue package. The existing calendar archive moved byte-for-byte to `palmui/filters` as a temporary compatibility fixture, and gallery bootstrap installs the same archive for all date/time demos. No gallery-local filter editor implementation remains.
+The complete DataFilters editor is now an independent Vue package. The existing calendar archive remains a byte-identical compatibility fixture in `palmui/filters`; gallery bootstrap now takes it from `palmui/date-picker`. No gallery-local filter editor implementation remains.
 
 DataFilters now includes a native JavaScript playground using @palmui/filters/dom and the same transaction reducer, schema, calendar adapter and sample dataset as Vue. Its generated code includes the actual independent demo, public package imports and demo-specific layout styles. Applied values persist when inspector settings change.
 
@@ -84,3 +84,5 @@ The visual parity matrix now opens CookieConsent settings with an optional categ
 Progress and Spinner now have independent Vanilla playgrounds using `mountProgress` and `mountSpinner`. Vue uses the same progress normalization and SSR-safe spinner timing controller. Native source and browser tests include all three progress layouts, indeterminate/buffered states and all seven spinner variants. The parity matrix includes eleven additional indicator states across both browser projects and eight theme profiles.
 
 ImageColorReveal and ExpandingGallery are now supplied by @palmui/media and @palmui/vue-media. Both native playgrounds use shared fixtures, image-source and keyboard contracts, preserve state across inspector updates, and are included in the visual parity matrix. Video renderers are an independent remaining extraction within the media family.
+
+Cards, Date Picker, Booking, Color Picker and Carousel use their independent packages and corresponding Vue adapters. Native demos use the public binding APIs. The obsolete gallery date implementation, copied package styles and duplicate engine archives have been removed; local contract files only re-export the public types. `npm run check:extraction` guards this boundary before production builds.
