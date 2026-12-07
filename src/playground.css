@@ -335,3 +335,8 @@
 .native-component-preview { display: grid; justify-items: center; }
 .native-component-preview .pagination-preview { max-inline-size: 40rem; }
 .native-component-preview .palm-ui-category-scroller { max-inline-size: 100%; }
+
+/* Preserve identical demo widths inside the framework-neutral host. */
+.native-component-preview .nav-preview { justify-self: stretch; }
+.native-component-preview .palm-ui-rating-picker { max-inline-size: 100%; }
+.native-component-preview .palm-ui-nav-entry__icon { flex: none; }

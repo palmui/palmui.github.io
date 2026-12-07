@@ -23,6 +23,21 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Upload visual parity evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-parity
+          path: |
+            test-results/**/parity.json
+            test-results/**/midnight-*-vue.png
+            test-results/**/midnight-*-vanilla.png
+            test-results/**/graphite-*-vue.png
+            test-results/**/graphite-*-vanilla.png
+            test-results/**/paper-*-vue.png
+            test-results/**/paper-*-vanilla.png
+          retention-days: 7
+          if-no-files-found: warn
       - name: Configure GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v5

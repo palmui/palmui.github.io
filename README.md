@@ -48,3 +48,7 @@ The native forms playgrounds cover OTP, Email, Phone, Currency and Password, usi
 Native interaction callbacks synchronize supported inspector values and URL parameters without rebuilding the active input, slider drag or focus target. External configuration changes still remount the demo. ChoiceChips uses the shared animation engine in both renderers.
 
 Native Tabs and Pagination expose their animation controls and use shared navigation motion. The native examples mirror the interactive tab content, compact pagination icons, choice marks and elastic slider grid. Tabs keep the same panel and switch DOM when switching sections.
+
+## Renderer visual parity audit
+
+The production Playwright suite compares 26 Vue/Vanilla component/variant pairs under eight theme profiles, using both the desktop and mobile browser projects. Profiles cover every gallery theme, both densities, all four radius options, page/card surfaces and all three preview widths. `e2e/visual-parity.spec.ts` records per-control geometry, computed CSS, selection attributes and document overflow in `parity.json`; representative paired PNG screenshots are saved to the `visual-parity` Actions artifact. Missing controls and document overflow are test failures. Exact style and size differences are logged as `PARITY_DIFF` and retained for review, rather than silently ignored or treated as established pixel-perfect parity. Width comparisons are omitted where content or intentional renderer differences make direct comparisons misleading.

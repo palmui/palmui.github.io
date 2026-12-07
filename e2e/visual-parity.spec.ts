@@ -1,0 +1,118 @@
+import { test, expect, type Page } from '@playwright/test'
+import { writeFile } from 'node:fs/promises'
+
+type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean }
+const cases: Scenario[] = [
+  { id:'tabs', name:'underline-sm', selector:'.palm-ui-tab',params:{variant:'underline',size:'sm'} },
+  { id:'tabs', name:'pill-md', selector:'.palm-ui-tab',params:{variant:'pill',size:'md'} },
+  { id:'tabs', name:'segmented-lg', selector:'.palm-ui-tab',params:{variant:'segmented',size:'lg'} },
+  { id:'tabs', name:'segmented-flush', selector:'.palm-ui-tab',params:{variant:'segmented-flush',fullWidth:'true'} },
+  { id:'pagination', name:'numbered', selector:'.palm-ui-pagination__arrow' },
+  { id:'pagination', name:'compact', selector:'.palm-ui-pagination__arrow',params:{variant:'compact'} },
+  { id:'tree-view', name:'static-check', selector:'.palm-ui-tree__row',width:false },
+  { id:'tree-view', name:'virtual-single', selector:'.palm-ui-tree__row',params:{virtualized:'true',selectionMode:'single'},width:false },
+  { id:'collapsible', name:'open', selector:'.palm-ui-disclosure__trigger',params:{open:'true'},width:false },
+  { id:'accordion', name:'default', selector:'.palm-ui-disclosure__trigger',width:false },
+  { id:'accordion', name:'divided', selector:'.palm-ui-disclosure__trigger',params:{variant:'divided'},width:false },
+  { id:'accordion', name:'plus', selector:'.palm-ui-disclosure__trigger',params:{variant:'plus'},width:false },
+  { id:'accordion', name:'circular', selector:'.palm-ui-disclosure__trigger',params:{variant:'circular'},width:false },
+  { id:'choice-chips', name:'solid', selector:'.palm-ui-choice-chip' },
+  { id:'choice-chips', name:'soft', selector:'.palm-ui-choice-chip',params:{variant:'soft'} },
+  { id:'choice-chips', name:'outline', selector:'.palm-ui-choice-chip',params:{variant:'outline',mode:'single'} },
+  { id:'category-scroller',name:'long',selector:'.palm-ui-choice-chip' },
+  { id:'rating-picker',name:'compact',selector:'.palm-ui-rating-picker__options .palm-ui-choice-chip',width:false },
+  { id:'rating-picker',name:'nps',selector:'.palm-ui-rating-picker__options .palm-ui-choice-chip',params:{variant:'nps'},width:false },
+  { id:'tone-picker',name:'all',selector:'.palm-ui-tone-picker__option' },
+  { id:'slider',name:'elastic',selector:'.palm-ui-slider__surface',params:{variant:'elastic'},width:false },
+  { id:'slider',name:'track-sm',selector:'.palm-ui-slider-track__knob',params:{variant:'track',size:'sm',range:'false'} },
+  { id:'slider',name:'track-lg',selector:'.palm-ui-slider-track__knob',params:{variant:'track',size:'lg',range:'true'} },
+  { id:'slider',name:'vertical-inverted',selector:'.palm-ui-slider-track__knob',params:{variant:'track',orientation:'vertical',inverted:'true'} },
+  { id:'top-menu',name:'desktop',selector:'.palm-ui-nav-menu__trigger',params:{mobileBreakpoint:'0'},width:false },
+  { id:'top-menu',name:'mobile',selector:'.palm-ui-nav-menu__toggle',params:{mobileBreakpoint:'10000'},width:false },
+]
+const profiles = [
+  {theme:'midnight',density:'comfortable',radius:'soft',viewport:'desktop',surface:'page'},
+  {theme:'graphite',density:'compact',radius:'sharp',viewport:'tablet',surface:'card'},
+  {theme:'ember',density:'comfortable',radius:'smooth',viewport:'mobile',surface:'page'},
+  {theme:'slate',density:'compact',radius:'rounded',viewport:'desktop',surface:'card'},
+  {theme:'carbon',density:'compact',radius:'soft',viewport:'mobile',surface:'page'},
+  {theme:'smoke',density:'comfortable',radius:'sharp',viewport:'tablet',surface:'card'},
+  {theme:'porcelain',density:'compact',radius:'smooth',viewport:'desktop',surface:'page'},
+  {theme:'paper',density:'comfortable',radius:'rounded',viewport:'mobile',surface:'card'},
+] as const
+const cssProperties=['font-family','font-size','font-weight','line-height','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius','border-top-width','color','background-color'] as const
+const preview='.preview-example'
+async function settle(page:Page){
+  await page.evaluate(async()=>{ await document.fonts.ready; await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))) })
+}
+async function setProfile(page:Page,profile:typeof profiles[number]){
+  await page.evaluate(p=>{
+    const gallery=document.querySelector<HTMLElement>('.gallery-root')!
+    const viewport=document.querySelector<HTMLElement>('.playground-viewport')!
+    gallery.dataset.palmTheme=p.theme
+    viewport.dataset.palmDensity=p.density
+    viewport.dataset.palmRadius=p.radius
+    viewport.dataset.viewport=p.viewport
+    document.querySelector('.preview-example')!.classList.toggle('preview-example--card',p.surface==='card')
+    if(p.theme==='paper'||p.theme==='porcelain') gallery.style.colorScheme='light';else gallery.style.colorScheme='dark'
+  },profile)
+  await settle(page)
+}
+async function measure(page:Page,selector:string){
+  return page.locator(preview).evaluate((host,{selector,properties})=>{
+    const controls=[...host.querySelectorAll<HTMLElement>(selector)].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden')
+    const rect=(el:Element)=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,x:r.x,y:r.y}}
+    const rootRect=rect(host)
+    return {
+      controls:controls.map(el=>{const style=getComputedStyle(el);return {rect:rect(el),style:Object.fromEntries(properties.map(p=>[p,style.getPropertyValue(p)])),text:el.textContent?.trim()??'',selected:el.getAttribute('aria-selected')??el.getAttribute('aria-checked')??el.getAttribute('aria-current')??null}}),
+      preview:rootRect,
+      documentOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),
+    }
+  },{selector,properties:cssProperties})
+}
+function params(s:Scenario,renderer:string){return new URLSearchParams({renderer,...s.params}).toString()}
+for(const scenario of cases){
+  test(`visual parity ${scenario.id} / ${scenario.name}`,async({page,context},testInfo)=>{
+    test.setTimeout(120000)
+    const vanilla=await context.newPage()
+    const rows:unknown[]=[]
+    try{
+      await Promise.all([page.goto('/?'+params(scenario,'vue')+'#'+scenario.id),vanilla.goto('/?'+params(scenario,'vanilla')+'#'+scenario.id)])
+      await expect(page.locator(preview+' '+scenario.selector).first()).toBeVisible()
+      await expect(vanilla.locator(preview+' [data-renderer="vanilla"]')).toBeAttached()
+      await expect(vanilla.locator(preview+' '+scenario.selector).first()).toBeVisible()
+      await Promise.all([page.emulateMedia({reducedMotion:'reduce'}),vanilla.emulateMedia({reducedMotion:'reduce'})])
+      for(const [index,profile] of profiles.entries()){
+        await Promise.all([setProfile(page,profile),setProfile(vanilla,profile)])
+        const [vue,native]=await Promise.all([measure(page,scenario.selector),measure(vanilla,scenario.selector)])
+        const differences:string[]=[]
+        if(!vue.controls.length||!native.controls.length) differences.push('missing visible control')
+        if(vue.controls.length!==native.controls.length)differences.push(`control count: ${vue.controls.length} vs ${native.controls.length}`)
+        for(let i=0;i<Math.min(vue.controls.length,native.controls.length);i++){
+          const a=vue.controls[i]!,b=native.controls[i]!
+          for(const property of cssProperties)if(a.style[property]!==b.style[property])differences.push(`control ${i} ${property}: ${a.style[property]} vs ${b.style[property]}`)
+          if(Math.abs(a.rect.height-b.rect.height)>2)differences.push(`control ${i} height: ${a.rect.height} vs ${b.rect.height}`)
+          if(scenario.width!==false&&Math.abs(a.rect.width-b.rect.width)>2)differences.push(`control ${i} width: ${a.rect.width} vs ${b.rect.width}`)
+          if(a.selected!==b.selected)differences.push(`control ${i} selection: ${a.selected} vs ${b.selected}`)
+        }
+        rows.push({profile,vue,native,differences})
+        // A geometry/style difference is recorded rather than hidden behind a screenshot threshold.
+        // Report all differences; the hard gate is missing controls or document overflow.
+        expect.soft(vue.controls.length,`${scenario.id} ${profile.theme} Vue controls`).toBeGreaterThan(0)
+        expect.soft(native.controls.length,`${scenario.id} ${profile.theme} Vanilla controls`).toBeGreaterThan(0)
+        expect.soft(native.documentOverflow,`${scenario.id} ${profile.theme} native document overflow`).toBeLessThanOrEqual(1)
+        if(differences.length)console.log('PARITY_DIFF '+JSON.stringify({id:scenario.id,variant:scenario.name,project:testInfo.project.name,profile,differences}))
+        if(index===0||index===profiles.length-1||differences.length&&index===1){
+          const name=profile.theme+'-'+profile.viewport
+          await Promise.all([
+            page.locator(preview).screenshot({path:testInfo.outputPath(name+'-vue.png'),animations:'disabled',caret:'hide'}),
+            vanilla.locator(preview).screenshot({path:testInfo.outputPath(name+'-vanilla.png'),animations:'disabled',caret:'hide'}),
+          ])
+        }
+      }
+    }finally{
+      await writeFile(testInfo.outputPath('parity.json'),JSON.stringify({scenario,project:testInfo.project.name,profiles:rows},null,2))
+      await vanilla.close()
+    }
+  })
+}
