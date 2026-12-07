@@ -335,3 +335,16 @@ test('native form playgrounds are operable, and password is never copied into UR
   await page.getByRole('tab',{name:'Код',exact:true}).click()
   await expect(page.locator('.playground-code')).not.toContainText(password)
 })
+
+test('native navigation restores current-path highlighting and the shared pill indicator',async({page})=>{
+  await page.goto('/?renderer=vanilla&mobileBreakpoint=0&currentPath=%23buttons&indicator=pill#top-menu')
+  const preview=page.locator('.preview-example [data-renderer="vanilla"]'),root=preview.locator('[data-demo="nav"]')
+  await expect(root).toHaveAttribute('data-indicator','pill')
+  await expect(root.locator('[data-demo="trigger-0"]')).toHaveAttribute('data-active')
+  await expect(root.locator('[data-nav-href="#buttons"]')).toHaveAttribute('aria-current','page')
+  await expect(root.locator('[data-demo="indicator"]')).toBeVisible()
+  expect(await root.locator('[data-demo="indicator"]').evaluate(el=>parseFloat(el.style.getPropertyValue('--palm-nav-width')))).toBeGreaterThan(0)
+  await page.getByRole('tab',{name:'Код',exact:true}).click()
+  await expect(page.locator('.playground-code')).toContainText('currentPath')
+  await expect(page.locator('.playground-code')).toContainText('indicatorElement')
+})
