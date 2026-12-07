@@ -1,0 +1,23 @@
+.data-filters-demo { box-sizing: border-box; display: grid; gap: var(--palm-space-4); inline-size: min(100%, 44rem); min-inline-size: 0; padding: var(--palm-space-4); border: var(--palm-control-border-width) solid var(--palm-color-border-subtle); border-radius: var(--palm-radius-card); background: var(--palm-color-bg-surface); }
+.data-filters-demo > h2 { margin: 0; font-size: var(--palm-font-size-base); }
+.data-filters-demo__table { inline-size: 100%; border-collapse: collapse; font-size: var(--palm-font-size-sm); text-align: start; }
+.data-filters-demo__table :is(th, td) { padding: var(--palm-space-2); border-block-end: var(--palm-control-border-width) solid var(--palm-color-border-subtle); text-align: start; overflow-wrap: anywhere; }
+.data-filters-demo__table thead { color: var(--palm-color-text-secondary); }
+.data-filters-demo__table tbody th { font-weight: var(--palm-font-weight-medium); }
+.data-filters-demo__table tbody tr:last-child :is(th, td) { border-block-end: 0; }
+.data-filters-demo__table td:nth-child(3) { font-variant-numeric: tabular-nums; }
+.data-filters-demo__table td:nth-child(2) > span { display: inline-block; padding-inline: var(--palm-space-2); border-radius: var(--palm-radius-full); background: var(--palm-color-bg-control); color: var(--palm-color-text-secondary); font-size: var(--palm-font-size-xs); }
+.data-filters-demo__table td:nth-child(2) > [data-published] { background: var(--palm-color-tone-green-soft); color: var(--palm-color-tone-green-text); }
+.data-filters-demo__empty { margin: 0; color: var(--palm-color-text-secondary); }
+@media (max-width: 600px) {
+  .data-filters-demo { padding: var(--palm-space-3); }
+  .data-filters-demo__table :is(th, td) { padding-inline: var(--palm-space-1); }
+  .data-filters-demo__table :is(th, td):nth-child(4) { display: none; }
+}
+@media (max-width: 360px) {
+  .data-filters-demo__table :is(th, td):nth-child(3) { display: none; }
+  .data-filters-demo__table td:nth-child(2) { text-align: end; }
+  .data-filters-demo__table td:nth-child(2) > span { white-space: nowrap; }
+}
+.data-filters-demo__editor { display: contents; }
+.data-filters-demo > [hidden] { display: none !important; }

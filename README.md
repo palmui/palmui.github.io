@@ -68,3 +68,5 @@ Table now has a native staff-table playground with independent sorting, visible-
 The tab parity matrix also compares the horizontal viewport scroll position. Active tabs reveal themselves at model changes and viewport resize in both renderers through the common `@palmui/navigation` helper. A production regression test narrows the preview, checks that the active tab is fully visible, and checks that the surrounding page has not scrolled horizontally.
 
 The complete DataFilters editor is now an independent Vue package. The existing calendar archive moved byte-for-byte to `palmui/filters` as a temporary compatibility fixture, and gallery bootstrap installs the same archive for all date/time demos. No gallery-local filter editor implementation remains.
+
+DataFilters now includes a native JavaScript playground using @palmui/filters/dom and the same transaction reducer, schema, calendar adapter and sample dataset as Vue. Its generated code includes the actual independent demo, public package imports and demo-specific layout styles. Applied values persist when inspector settings change.

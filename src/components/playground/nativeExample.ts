@@ -1,3 +1,4 @@
+import { nativeFiltersExample } from './nativeFiltersExample'
 import { nativeTableExample } from './nativeTableExample'
 import { nativeUploadExample } from './nativeUploadExample'
 import { nativeFormsExample } from './nativeFormsExample'
@@ -33,6 +34,7 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
   if (id === 'country-select' || id === 'time-zone-select') return nativeLocationExample(id, values, locale, onUpdate)
   if (id === 'tag-input') return nativeTagExample(values, t, onUpdate)
   if (id === 'table') return nativeTableExample(values, t, locale)
+  if (id === 'data-filters') return nativeFiltersExample(values, t, locale)
   const uploadExample = nativeUploadExample(id, values, t, locale)
   if (uploadExample) return uploadExample
   const formExample = nativeFormsExample(id, values, t, locale)

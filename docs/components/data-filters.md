@@ -59,3 +59,30 @@ const results = computed(() => articles.filter(compileFilter(filter.value, field
 
 
 Модель выражений, проверка, сериализация и компиляция фильтров доступны из `@palmui/filters` независимо от Vue. Vue-редактор поставляется через `@palmui/vue-filters`. Календарь использует независимый адаптер `@palmui/filters/calendar`; расширенная навигация по месяцам и годам сохраняется благодаря точному архиву DatePicker, который теперь находится в `palmui/filters`.
+
+## Vanilla JS
+
+```js
+import '@palmui/tokens/palm.css'
+import '@palmui/styles/index.css'
+import '@palmui/forms/styles.css'
+import '@palmui/select/styles.css'
+import '@palmui/modal/styles.css'
+import '@palmui/popover/styles.css'
+import '@shelamkoff/date-picker/style.css'
+import '@palmui/filters/styles.css'
+import { compileFilter, emptyFilter } from '@palmui/filters'
+import { mountDataFilters } from '@palmui/filters/dom'
+
+const fields = [{ id: 'title', label: 'Заголовок', type: 'text' }]
+const binding = mountDataFilters(document.querySelector('#filters'), {
+  fields, value: emptyFilter(), applyMode: 'apply',
+  onChange(expression) {
+    const matches = rows.filter(compileFilter(expression, fields, (row, field) => row[field]))
+    binding.update({ resultCount: matches.length })
+  },
+})
+// binding.destroy() при демонтаже
+```
+
+Корневой модуль остаётся независимой моделью. DOM-адаптер использует общий reducer, Select, числовые поля, календарь и адаптивный диалог. `renderFieldIcon` принимает поле и документ; `renderValue(host, context)` поддерживает пользовательские DOM-редакторы с AbortSignal и освобождением ресурсов. В управляемом режиме подтвердите предложенное выражение синхронным вызовом `setValue()`. Параметры инспектора не пересоздают выбранное выражение.

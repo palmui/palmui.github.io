@@ -4,6 +4,8 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean }
 const cases: Scenario[] = [
+  { id:'data-filters',name:'conditions',selector:'.palm-ui-data-filters__add',width:false },
+  { id:'data-filters',name:'facets',selector:'.palm-ui-data-filters__trigger',params:{variant:'fields'},width:false },
   { id:'table',name:'staff-table',selector:'.palm-ui-table',width:false },
   { id:'file-upload',name:'field',selector:'.palm-ui-file-upload__field' },
   { id:'file-dropzone',name:'dropzone',selector:'.palm-ui-file-upload__drop-button' },

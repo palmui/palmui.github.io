@@ -22,9 +22,9 @@ const pins = {
   slider: '2bf03a2caef58427dda3b929b0b38836b3e66baf',
   upload: 'a35c9e3b402a90228215c678414e65fe44e67751',
   table: '1a37b1b897a7b5eafde0fcfd7240f451a559e8fe',
-  filters: '4798f20103b294d90337143113417eb2bd3c3236',
+  filters: 'ca7f77dd6b5da795769c76614e9a6d435685005a',
   feedback: 'd9db4e32cca3092ee25636aab6d819faa5b5369c',
-  vue: 'b62114b0f77a8479154f7344df3906381811543c',
+  vue: '292d07a0c362d82ee51c4cec548b8279441a6c1f',
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
@@ -72,7 +72,7 @@ try {
   const table = checkout('table')
   install(table, ['core', 'tokens', 'styles', 'popover']); pack(table, 'table')
   const filters = checkout('filters')
-  install(filters); pack(filters, 'filters')
+  install(filters, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select']); pack(filters, 'filters')
   // Use exactly the patched calendar artifact retained by the independent filter package.
   copyFileSync(join(filters, 'vendor', 'date-picker-6de3c1e-range.tgz'), archive('date-picker'))
   const feedback = checkout('feedback')

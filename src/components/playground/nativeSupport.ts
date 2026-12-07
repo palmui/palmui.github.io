@@ -1,4 +1,4 @@
-const nativeIds = new Set(['table','file-upload','file-dropzone','image-upload','country-select','time-zone-select','tag-input','otp-input','email-input','phone-input','currency','password-input','select','dropdown-menu','popover','tooltip','tabs','pagination','tree-view','top-menu','collapsible','accordion','choice-chips','category-scroller','rating-picker','tone-picker','slider'])
+const nativeIds = new Set(['data-filters','table','file-upload','file-dropzone','image-upload','country-select','time-zone-select','tag-input','otp-input','email-input','phone-input','currency','password-input','select','dropdown-menu','popover','tooltip','tabs','pagination','tree-view','top-menu','collapsible','accordion','choice-chips','category-scroller','rating-picker','tone-picker','slider'])
 export function supportsNative(id: string) { return nativeIds.has(id) }
 const unsupported: Record<string, readonly string[]> = {
   'otp-input': ['status'],
