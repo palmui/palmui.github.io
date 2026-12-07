@@ -30,7 +30,7 @@ const pins = {
   'color-picker': 'c946633c4b1309cc4808c1255f42896a2044c15e',
   carousel: 'dea9fb46662d4fe349bf9b49de285d29dff1b94e',
   media: 'f515b4220cf18a8cfd100cb5fb53ffa339919b4d',
-  vue: '16dd2045b2a9f68e7a68ec469d6b4831f5004634',
+  vue: 'b312eea1428ec28b95afab19f4a8e0fde548ea05',
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
