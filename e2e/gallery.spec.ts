@@ -621,3 +621,27 @@ test('native staff table sorts, filters, edits and performs bulk actions without
   await expect(page.locator('.playground-code')).toContainText('@palmui/table')
   await expect(page.locator('.playground-code')).not.toContainText('@palmui/vue-')
 })
+
+test('narrow tabs reveal History without scrolling the surrounding gallery',async({page})=>{
+  for(const renderer of ['vue','vanilla']){
+    await page.goto('/?renderer='+renderer+'&value=history#tabs')
+    const preview=page.locator('.preview-example'),tab=preview.getByRole('tab',{name:'История',exact:true})
+    await expect(tab).toHaveAttribute('aria-selected','true')
+    const viewport=preview.locator('.palm-ui-tabs-scroll')
+    await viewport.evaluate(el=>{
+      el.style.width=(Math.max(...[...el.querySelectorAll('[role="tab"]')].map(button=>(button as HTMLElement).offsetWidth))+8)+'px'
+    })
+    await expect.poll(()=>tab.evaluate(el=>{
+      const host=el.closest('.palm-ui-tabs-scroll') as HTMLElement
+      const outer=host.getBoundingClientRect(),rect=el.getBoundingClientRect()
+      const left=outer.left+host.clientLeft
+      return rect.left>=left-1.1&&rect.right<=left+host.clientWidth+1.1
+    })).toBe(true)
+    await expect.poll(()=>viewport.evaluate(el=>Math.abs(el.scrollLeft))).toBeGreaterThan(1)
+    expect(await page.evaluate(()=>window.scrollX)).toBe(0)
+    await preview.getByRole('tab',{name:'Обзор',exact:true}).focus()
+    await page.keyboard.press('Home')
+    await expect(preview.getByRole('tab',{name:'Обзор',exact:true})).toHaveAttribute('aria-selected','true')
+    await expect.poll(()=>viewport.evaluate(el=>Math.abs(el.scrollLeft))).toBeLessThanOrEqual(1)
+  }
+})

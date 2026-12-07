@@ -64,3 +64,5 @@ Native demo glyphs use the matching Tabler outline geometry (see THIRD_PARTY_NOT
 All three upload playgrounds now support independent Vanilla JS. Inspector and language changes update the mounted binding without discarding selected files, preview URLs or active transfers. The native source contains the demo transport and standalone package imports.
 
 Table now has a native staff-table playground with independent sorting, visible-page selection, row menus, bulk actions, filters and modal editing. The JavaScript example uses the same application demo implementation as the preview, with public package imports and demo-specific layout styles.
+
+The tab parity matrix also compares the horizontal viewport scroll position. Active tabs reveal themselves at model changes and viewport resize in both renderers through the common `@palmui/navigation` helper. A production regression test narrows the preview, checks that the active tab is fully visible, and checks that the surrounding page has not scrolled horizontally.

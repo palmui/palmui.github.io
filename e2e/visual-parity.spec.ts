@@ -76,6 +76,7 @@ async function measure(page:Page,selector:string){
     return {
       controls:controls.map(el=>{const style=getComputedStyle(el);return {rect:rect(el),style:Object.fromEntries(properties.map(p=>[p,style.getPropertyValue(p)])),text:el.textContent?.trim()??'',selected:el.getAttribute('aria-selected')??el.getAttribute('aria-checked')??el.getAttribute('aria-current')??null}}),
       preview:rootRect,
+      tabScroll:host.querySelector<HTMLElement>('.palm-ui-tabs-scroll')?.scrollLeft??null,
       documentOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),
     }
   },{selector,properties:cssProperties})
@@ -105,6 +106,7 @@ for(const scenario of cases){
           if(scenario.width!==false&&Math.abs(a.rect.width-b.rect.width)>2)differences.push(`control ${i} width: ${a.rect.width} vs ${b.rect.width}`)
           if(a.selected!==b.selected)differences.push(`control ${i} selection: ${a.selected} vs ${b.selected}`)
         }
+        if(scenario.id==='tabs'&&vue.tabScroll!==null&&native.tabScroll!==null&&Math.abs(vue.tabScroll-native.tabScroll)>1)differences.push(`tab viewport scrollLeft: ${vue.tabScroll} vs ${native.tabScroll}`)
         const result = {profile,vue,native,differences,pixels:null as PixelParity|null}
         rows.push(result)
         // A geometry/style difference is recorded rather than hidden behind a screenshot threshold.
