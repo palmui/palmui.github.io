@@ -3,14 +3,15 @@ import { writeFile } from 'node:fs/promises'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean }
 const cases: Scenario[] = [
-  { id:'country-select',name:'country-flag',selector:'[role="combobox"]',params:{prefix:'flag'} },
-  { id:'time-zone-select',name:'offset',selector:'[role="combobox"]',params:{prefix:'offset',date:'2026-07-15',detect:'false'} },
+  { id:'country-select',name:'country-flag',selector:'.palm-ui-selectbox-trigger',params:{prefix:'flag'} },
+  { id:'time-zone-select',name:'offset',selector:'.palm-ui-selectbox-trigger',params:{prefix:'offset',date:'2026-07-15',detect:'false'} },
   { id:'tabs', name:'underline-sm', selector:'.palm-ui-tab',params:{variant:'underline',size:'sm'} },
   { id:'tabs', name:'pill-md', selector:'.palm-ui-tab',params:{variant:'pill',size:'md'} },
   { id:'tabs', name:'segmented-lg', selector:'.palm-ui-tab',params:{variant:'segmented',size:'lg'} },
   { id:'tabs', name:'segmented-flush', selector:'.palm-ui-tab',params:{variant:'segmented-flush',fullWidth:'true'} },
   { id:'pagination', name:'numbered', selector:'.palm-ui-pagination__arrow' },
   { id:'pagination', name:'compact', selector:'.palm-ui-pagination__arrow',params:{variant:'compact'} },
+  { id:'tree-view', name:'search-field', selector:'.palm-ui-tree input[type="search"]' },
   { id:'tree-view', name:'static-check', selector:'.palm-ui-tree__row',width:false },
   { id:'tree-view', name:'virtual-single', selector:'.palm-ui-tree__row',params:{virtualized:'true',selectionMode:'single'},width:false },
   { id:'collapsible', name:'open', selector:'.palm-ui-disclosure__trigger',params:{open:'true'},width:false },
@@ -45,7 +46,7 @@ const profiles = [
 const cssProperties=['font-family','font-size','font-weight','line-height','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius','border-top-width','color','background-color'] as const
 const preview='.preview-example'
 async function settle(page:Page){
-  await page.evaluate(async()=>{ await document.fonts.ready; await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))) })
+  await page.evaluate(async()=>{ await document.fonts.ready; await Promise.all([...document.querySelectorAll<HTMLImageElement>('.preview-example img')].map(img=>img.decode().catch(()=>{}))); await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))) })
 }
 async function setProfile(page:Page,profile:typeof profiles[number]){
   await page.evaluate(p=>{
@@ -102,7 +103,9 @@ for(const scenario of cases){
         // Report all differences; the hard gate is missing controls or document overflow.
         expect.soft(vue.controls.length,`${scenario.id} ${profile.theme} Vue controls`).toBeGreaterThan(0)
         expect.soft(native.controls.length,`${scenario.id} ${profile.theme} Vanilla controls`).toBeGreaterThan(0)
+        expect.soft(vue.documentOverflow,`${scenario.id} ${profile.theme} Vue document overflow`).toBeLessThanOrEqual(1)
         expect.soft(native.documentOverflow,`${scenario.id} ${profile.theme} native document overflow`).toBeLessThanOrEqual(1)
+        if(scenario.id==='country-select'||scenario.id==='time-zone-select'||scenario.name==='search-field')expect.soft(differences,`${scenario.id} ${profile.theme} matched field surfaces`).toEqual([])
         if(differences.length)console.log('PARITY_DIFF '+JSON.stringify({id:scenario.id,variant:scenario.name,project:testInfo.project.name,profile,differences}))
         if(index===0||index===profiles.length-1||differences.length&&index===1){
           const name=profile.theme+'-'+profile.viewport

@@ -468,9 +468,9 @@ test('native chip marks and elastic grid match interactive preview state',async(
   await chip.click();await expect(chip.locator('[data-choice-mark="selected"]')).toBeVisible()
   await page.goto('/?renderer=vanilla&variant=elastic&value=40#slider')
   const input=preview.getByRole('slider'),grid=preview.locator('.slider-preview__grid')
-  await expect(grid).toHaveCSS('background-size','40px 40px')
+  await expect(grid).toHaveCSS('background-size','40px 40px, 40px 40px')
   await input.focus();await page.keyboard.press('ArrowRight')
-  await expect(grid).toHaveCSS('background-size','41px 41px')
+  await expect(grid).toHaveCSS('background-size','41px 41px, 41px 41px')
 })
 
 test('location selectors use independent packages in both renderers',async({page})=>{
@@ -496,4 +496,28 @@ test('location selectors use independent packages in both renderers',async({page
     await expect(page.locator('.playground-code')).toContainText('@palmui/vue-select')
     await expect(page.locator('.playground-code')).not.toContainText('@/components/ui')
   }
+})
+
+test('native tree search has the same field size, empty state and keyboard entry as Vue',async({page})=>{
+  for(const renderer of ['vue','vanilla']){
+    await page.goto('/?renderer='+renderer+'#tree-view')
+    const preview=page.locator('.preview-example')
+    const search=preview.getByRole('searchbox',{name:'Поиск по дереву'})
+    await expect(search).toHaveClass(/palm-ui-field-size--sm/)
+    await search.fill('xyz_no_result')
+    await expect(preview.getByRole('status')).toHaveText('Ничего не найдено')
+    await search.fill('Документация')
+    await expect(preview.getByRole('treeitem',{name:'Документация'})).toBeVisible()
+    await search.press('ArrowDown');await expect(preview.getByRole('treeitem',{name:'Документация'})).toBeFocused()
+    await search.fill('xyz_no_result')
+    await preview.getByRole('button',{name:'Очистить поиск'}).click()
+    await expect(search).toHaveValue('')
+    await expect(search).toBeFocused()
+  }
+})
+test('packaged Vue country flag loads in the production gallery',async({page})=>{
+  await page.goto('/?renderer=vue&value=ES&prefix=flag#country-select')
+  const flag=page.locator('.preview-example .palm-ui-selectbox-prefix img')
+  await expect(flag).toBeVisible()
+  await expect.poll(()=>flag.evaluate(el=>(el as HTMLImageElement).complete&&(el as HTMLImageElement).naturalWidth>0)).toBe(true)
 })
