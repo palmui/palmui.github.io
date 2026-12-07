@@ -1,5 +1,6 @@
 import { nativeCarouselExample } from './nativeCarouselExample'
 import { nativeCardColorSlotsExample } from './nativeCardColorSlotsExample'
+import { nativeImageColorRevealExample, nativeExpandingGalleryExample } from './nativeImageExamples'
 import { nativeConsentExample, nativeTourExample } from './nativeFeedbackDialogs'
 import { nativeTimelineExample, nativeChecklistExample } from './nativeFeedbackStructures'
 import { nativeLinkExample } from './nativeLinkExample'
@@ -44,6 +45,8 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
   if (id === 'link') return nativeLinkExample(values, t)
   if (id === 'poll') return nativePollExample(values, t, locale)
   if (id === 'swap-panel') return nativeSwapExample(values, t, onUpdate)
+  if (id === 'image-color-reveal') return nativeImageColorRevealExample(values,t)
+  if (id === 'expanding-gallery') return nativeExpandingGalleryExample(values,t,onUpdate)
   if (id === 'cookie-consent') return nativeConsentExample(values, t)
   if (id === 'tour') return nativeTourExample(values, t)
   if (id === 'timeline') return nativeTimelineExample(values, t, locale)

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
-import ExpandingGallery from '../ui/ExpandingGallery.vue'
+import { ExpandingGallery } from '@palmui/vue-media'
 import { expandingGalleryExample } from './expandingGalleryExample'
 import type { PlaygroundValues } from './types'
 

@@ -5,7 +5,7 @@
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { ExpandingGallery, type ExpandingGalleryItem } from '@/components/ui'
+import { ExpandingGallery, type ExpandingGalleryItem } from '@palmui/vue-media'
 
 const active = shallowRef('forest')
 const items: ExpandingGalleryItem[] = [
@@ -25,3 +25,17 @@ const items: ExpandingGalleryItem[] = [
 - `animate` управляет переходами. При `prefers-reduced-motion: reduce` панели меняют размер сразу.
 
 Подключите сгенерированные токены и `styles/expanding-gallery.css`. В демонстрации использованы фотографии парусников с [Unsplash](https://unsplash.com/s/photos/sailboats).
+
+## Vanilla JS
+
+```js
+import '@palmui/media/styles.css'
+import { mountExpandingGallery } from '@palmui/media'
+const gallery = mountExpandingGallery(document.querySelector('#gallery'), {
+  items: [{ id: 'one', title: 'Парусник', image: '/sailboat.jpg' }],
+  onChange: id => console.log(id),
+})
+// gallery.destroy() при демонтаже
+```
+
+Стили и общие контракты поставляются через `@palmui/media`, Vue-адаптер — через `@palmui/vue-media`.

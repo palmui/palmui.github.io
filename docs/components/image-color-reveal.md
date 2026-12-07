@@ -4,7 +4,7 @@
 
 ```vue
 <script setup lang="ts">
-import { ImageColorReveal } from '@/components/ui'
+import { ImageColorReveal } from '@palmui/vue-media'
 </script>
 
 <template>
@@ -18,3 +18,14 @@ import { ImageColorReveal } from '@/components/ui'
 - `animate` управляет переходами. Компонент также учитывает `prefers-reduced-motion`.
 
 Подключите сгенерированные токены и `styles/image-color-reveal.css`.
+
+## Vanilla JS
+
+```js
+import '@palmui/media/styles.css'
+import { mountImageColorReveal } from '@palmui/media'
+const reveal = mountImageColorReveal(document.querySelector('#poster'), { src: '/poster.jpg', title: 'Фильм' })
+// reveal.destroy() при демонтаже
+```
+
+Стили и общие контракты поставляются через `@palmui/media`, Vue-адаптер — через `@palmui/vue-media`.

@@ -870,6 +870,7 @@ const groups = computed(() => scopes
   const selectImports = [...imports].filter(name => selectNames.has(name))
   for (const name of selectImports) imports.delete(name)
   const componentPackages = {
+    'media': ['ImageColorReveal','ExpandingGallery','type ImageColorRevealProps','type ExpandingGalleryItem','type ExpandingGalleryOrientation','type ExpandingGalleryProps'],
     'carousel': ['Carousel','type CarouselItem','type CarouselProps','type CarouselIndicator','type CarouselArrowPosition','type CarouselAutoplayMode'],
     'cards': ['ProfileCard','type ProfileCardStat','type ProfileCardProps'],
     'color-picker': ['ColorPicker','type ColorPickerProps'],

@@ -4,6 +4,9 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'image-color-reveal',name:'posters',selector:'.palm-ui-image-color-reveal',params:{animate:'false'},position:true },
+  { id:'expanding-gallery',name:'horizontal',selector:'.palm-ui-expanding-gallery__panel',params:{animate:'false'},position:true },
+  { id:'expanding-gallery',name:'vertical',selector:'.palm-ui-expanding-gallery__panel',params:{animate:'false',orientation:'vertical',value:'regatta'},position:true },
   {"id":"progress","name":"buffered","selector":".palm-ui-progress, .palm-ui-progress__track","params":{"value":"42","buffer":"78"},"position":true},
   {"id":"progress","name":"segmented","selector":".palm-ui-progress, .palm-ui-progress__segment","params":{"variant":"segmented","segments":"8","value":"42"},"position":true},
   {"id":"progress","name":"ring","selector":".palm-ui-progress, .palm-ui-progress__value","params":{"variant":"ring","value":"75"},"position":true},

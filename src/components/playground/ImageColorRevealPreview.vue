@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ImageColorReveal from '../ui/ImageColorReveal.vue'
+import { ImageColorReveal } from '@palmui/vue-media'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
 import { posterImages } from './imageColorRevealExample'
 import type { PlaygroundValues } from './types'
