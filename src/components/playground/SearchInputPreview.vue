@@ -6,6 +6,7 @@ import SearchInput from '../ui/SearchInput.vue'
 import type { ChoiceChipValue, ChoiceChipsValue } from '../ui'
 import { searchCards, searchCatalog, searchScopes } from './searchInputExample'
 import SearchResultGroups from './SearchResultGroups.vue'
+import { matchSearchResults } from './searchDemo.mjs'
 import { usePreviewValues } from './usePreviewValues'
 import type { PlaygroundValues, PropValue } from './types'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
@@ -15,7 +16,6 @@ const props = defineProps<{ values: PlaygroundValues }>()
 const emit = defineEmits<{ update: [key: string, value: PropValue]; navigate: [id: string] }>()
 const { text, flag, choice, modelText } = usePreviewValues(() => props.values, (key, value) => emit('update', key, value))
 const appearance = computed(() => choice('appearance', ['subtle', 'filled', 'transparent', 'transparent-strong', 'borderless', 'borderless-raised'], 'filled'))
-const featuredIds = new Set(['fields', 'select', 'tabs'])
 const resultMode = computed(() => choice('resultMode', ['catalog', 'cards'], 'catalog'))
 const chipOptions = computed(() => searchScopes[resultMode.value].map(option => ({ ...option, label: t(option.label) })))
 const chipIcons: Record<ChoiceChipValue, Component> = {
@@ -40,20 +40,7 @@ watch([request, () => flag('simulateRequest')], ([next, simulate], _, onCleanup)
   onCleanup(() => clearTimeout(timer))
 })
 
-const matches = computed(() => {
-  const { query, mode, scopes } = resolved.value
-  const source = mode === 'cards' ? searchCards : searchCatalog
-  const items = scopes.length ? source.filter(item => scopes.includes(item.scope)) : source
-  if (!query) {
-    if (mode === 'cards') return items
-    return !scopes.length || scopes.length === searchScopes.catalog.length
-      ? items.filter(item => featuredIds.has(item.id)) : items.slice(0, 5)
-  }
-  const byTitle = items.filter(item => t(item.title).toLocaleLowerCase().includes(query))
-  const byKeyword = items.filter(item => !byTitle.includes(item) && `${t(item.description ?? '')} ${item.keywords}`.toLocaleLowerCase().includes(query))
-  const results = [...byTitle, ...byKeyword]
-  return mode === 'cards' ? results : results.slice(0, 5)
-})
+const matches = computed(() => matchSearchResults(resolved.value, {catalog:searchCatalog,cards:searchCards,scopes:searchScopes}, t))
 
 function repositorySearch(query: string) {
   return `https://github.com/palmui/palmui.github.io/search?${new URLSearchParams({ q: query.trim() })}`

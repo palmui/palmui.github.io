@@ -39,3 +39,25 @@ const results = computed(() => components.filter(item => item.toLowerCase().incl
 - `appearance` и `size` используют общие стили полей. Атрибуты `name`, `form`, `id` и ARIA передаются нативному полю. Через ref доступны `focus()` и `select()`.
 
 Подключите `dist/palm.css`, `styles/components.css` и `styles/search-input.css`. В демо `#search-input` формат «Карточки» показывает секции «Видео», «Статьи» и «Пользователи». Для видео используется [VideoCard](video-card.md). Включите «Фильтры поиска» для множественного выбора областей. При пустом выборе или выборе всех чипов поиск идёт по всем областям.
+
+## Vanilla JavaScript
+
+```js
+import { mountSearchInput } from '@palmui/forms/search'
+const search = mountSearchInput(document.querySelector('#search'), {
+  label: 'Поиск',
+  renderPanel(panel, context) {
+    const result = document.createElement('p')
+    panel.append(result)
+    function update({ query, loading }) { result.textContent = loading ? 'Загрузка…' : query }
+    update(context)
+    return { update, destroy() { result.remove() } }
+  },
+  onChange: query => console.log(query),
+})
+// search.update({ loading: true })
+// search.close(true)
+// search.destroy()
+```
+
+Установите `@palmui/select` для общей геометрии панели. `renderPanel` может вернуть объект `update/destroy`, сохраняющий DOM фильтров при обновлении результатов, либо функцию очистки для полной перерисовки. Поиск, фильтрация и запросы остаются ответственностью приложения.

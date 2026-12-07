@@ -1,3 +1,4 @@
+import { nativeSearchExample } from './nativeSearchExample'
 import { nativeCardExample } from './nativeCardExample'
 import { nativeVideoExample } from './nativeVideoExample'
 import { nativeBasicFormsExample } from './nativeBasicFormsExample'
@@ -48,9 +49,10 @@ function section(key: string, label: string, content: string, disabled: boolean,
 function chipButtons(options: readonly { label: string; disabled?: boolean | undefined }[], marked=false) {
   return options.map((o,i)=>`<button data-demo="choice-${i}" type="button" class="palm-ui-choice-chip"${attr('disabled',!!o.disabled)}><span class="palm-ui-choice-chip__label">${escape(o.label)}</span>${marked?choiceMark:''}</button>`).join('')
 }
-export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}, notify: (message:string)=>void = () => {}) {
+export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}, notify: (message:string)=>void = () => {}, navigate: (id:string)=>void = () => {}) {
   const video = nativeVideoExample(id, values, t, locale, onUpdate)
   if (video) return video
+  if (id === 'search-input') return nativeSearchExample(values,t,onUpdate,navigate)
   const basic = nativeBasicFormsExample(id, values, t, onUpdate)
   if (basic) return basic
   if (id === 'numbers') return nativeNumberExample(values,t,onUpdate)

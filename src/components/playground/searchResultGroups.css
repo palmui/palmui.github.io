@@ -1,4 +1,4 @@
-.palm-ui-search-input__filters + .search-result-groups {
+.palm-ui-search-input__filters + :is(.search-result-groups, div:has(> .search-result-groups)) {
   margin-block-start: var(--palm-space-3);
 }
 .search-result-groups__section + .search-result-groups__section {

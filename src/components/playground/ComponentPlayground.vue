@@ -79,7 +79,7 @@ const uid = useId()
       </header>
       <div class="preview-scroll"><div class="playground-viewport" :data-viewport="environment.viewport" :data-palm-density="environment.density" :data-palm-radius="environment.radius">
         <div class="preview-stage" role="region" :aria-label="t('Предпросмотр компонента')" :class="{ 'preview-stage--foundation': definition.family === 'foundation' }"><div class="preview-example" :class="{ 'preview-example--card': environment.surface === 'card', 'preview-example--wide': ['top-menu', 'colors', 'typography'].includes(item.id) }">
-          <NativeComponentPreview v-if="supportsNative(item.id) && values.renderer === 'vanilla'" :key="revision" :id="item.id" :values="values" @update="patch" @notify="emit('notify', $event)" />
+          <NativeComponentPreview v-if="supportsNative(item.id) && values.renderer === 'vanilla'" :key="revision" :id="item.id" :values="values" @update="patch" @notify="emit('notify', $event)" @navigate="emit('navigate', $event)" />
           <component v-else :is="preview.component" :key="revision" v-bind="previewBindings" />
         </div></div><p v-if="definition.note" class="preview-note">{{ t(definition.note) }}</p>
       </div></div>
