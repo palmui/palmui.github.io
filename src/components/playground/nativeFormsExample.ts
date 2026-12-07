@@ -1,4 +1,4 @@
-import { mountOtpInput, mountEmailInput, mountPhoneInput, mountCurrencyInput, mountPasswordInput, createCurrencyFormat, otpLength, phoneCountry, type PhoneCountry, type CurrencyBindingOptions, type PasswordStrengthState } from '@palmui/forms'
+import { mountOtpInput, mountEmailInput, mountPhoneInput, mountCurrencyInput, mountPasswordInput, createCurrencyFormat, otpLength, phoneCountry, type PhoneCountry, type OtpBindingOptions, type CurrencyBindingOptions, type PasswordStrengthState } from '@palmui/forms'
 import { example, escape, json, attr, type Lookup } from './nativeExampleFactory'
 import type { PlaygroundValues } from './types'
 
@@ -27,7 +27,7 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
 
   if(id==='otp-input'){
     const length=otpLength(finite('length')),type=values.type==='letters'||values.type==='both'?values.type:'numbers'
-    const opts={value:str('value'),type,required:flag('required')}
+    const opts:Omit<OtpBindingOptions,'inputs'|'hidden'>={value:str('value'),type,required:flag('required')}
     const markup=root('palm-ui-otp-input palm-ui-otp-input--'+size,'<div class="palm-ui-otp-input__row" style="--palm-otp-length:'+length+'" dir="ltr">'+Array.from({length},(_,index)=>
       '<input class="palm-ui-input palm-ui-native-otp-slot" data-demo="slot-'+index+'"'+(index===0?' id="native-field"':'')+' type="'+(flag('mask')?'password':'text')+'" autocomplete="'+(index===0?'one-time-code':'off')+'" aria-label="'+escape(label+' '+(index+1))+'"'+attrs+(index===0?required:'')+'>').join('')+'</div>'+hidden('otp')+'<output data-demo="status" role="status" class="palm-ui-field__hint"></output>')
     const complete=t('Код введён.')

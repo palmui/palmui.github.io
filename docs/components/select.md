@@ -126,4 +126,4 @@ const binding = mountSelect(host, {
 // binding.destroy() removes only the owned renderer and listeners.
 ```
 
-Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css`, `@palmui/select/styles.css`. Vanilla-вариант поддерживает поиск, группы, множественный выбор, загрузку и пагинацию, виртуализацию и каскадные листья. Пользовательские Vue-слоты, выравнивание альтернативного списка по выбранной строке и выбор промежуточного узла пока не перенесены.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css`, `@palmui/select/styles.css`. Vanilla-вариант поддерживает поиск, группы, множественный выбор, загрузку и пагинацию, виртуализацию и каскадные листья. Vanilla-реализация поддерживает `selectAnyLevel`, `alignItemWithTrigger`, `renderOption` и `renderSelection`. Фабрики представления возвращают текст или новый отсоединённый DOM-узел; строки не интерпретируются как HTML. Сложные Vue-слоты и раскладка тегов пока остаются специфичными для адаптера.

@@ -348,3 +348,14 @@ test('native navigation restores current-path highlighting and the shared pill i
   await expect(page.locator('.playground-code')).toContainText('currentPath')
   await expect(page.locator('.playground-code')).toContainText('indicatorElement')
 })
+
+test('native alternative select renders custom option content and aligns the selected row',async({page})=>{
+  await page.goto('/?renderer=vanilla&variant=alternative&optionIcon=true#select')
+  const preview=page.locator('.preview-example [data-renderer="vanilla"]'),combo=preview.getByRole('combobox',{name:'Выберите раздел',exact:true})
+  await combo.click();const row=preview.getByRole('option').first();await expect(row).toContainText('◇')
+  await row.click();await combo.click()
+  const selected=preview.locator('[role="option"][aria-selected="true"]')
+  await expect(selected).toBeVisible()
+  await expect.poll(async()=>{const a=await combo.boundingBox(),b=await selected.boundingBox();return a&&b?Math.abs(a.y+a.height/2-b.y-b.height/2):Infinity;}).toBeLessThan(3)
+  await page.keyboard.press('Escape')
+})

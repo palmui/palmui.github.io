@@ -6,7 +6,7 @@ const unsupported: Record<string, readonly string[]> = {
   'phone-input': ['countryDisplay','prefix'],
   currency: ['holdToRepeat'],
   'password-input': ['variant','underlineOrigin','showIcon','counter'],
-  select: ['alignItemWithTrigger','maxTagRows','optionIcon','tagIcon'],
+  select: ['maxTagRows','tagIcon'],
   'dropdown-menu': ['api'],
   tooltip: ['api'],
   tabs: ['animateContent'],

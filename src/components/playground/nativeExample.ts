@@ -37,7 +37,7 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
       appearance: (['subtle','filled','transparent','transparent-strong','borderless','borderless-raised'] as const).find(v=>v===values.appearance)??'filled',
       size: (['sm','md','lg'] as const).find(v=>v===values.size)??'md',
       disabled,error:flag('error'),required:flag('required'),searchable:flag('searchable'),clearable:flag('clearable'),
-      showSelectAll:flag('showSelectAll'),toggleSelect:flag('toggleSelect'),nullable:flag('nullable'),virtual:flag('virtual'),
+      showSelectAll:flag('showSelectAll'),toggleSelect:flag('toggleSelect'),nullable:flag('nullable'),virtual:flag('virtual'),alignItemWithTrigger:flag('alignItemWithTrigger'),
       modelValue: Array.isArray(values.value)?[...values.value]:typeof values.value==='number'||typeof values.value==='string'&&values.value!==''?values.value:null,
       labels:{search:t('Поиск...'),empty:t('Нет опций'),back:t('Назад'),selectCurrent:t('Выбрать'),clear:t('Очистить выбор'),
         selectAll:t('Выбрать все'),deselectAll:t('Снять выбор'),loading:t('Загрузка...'),error:t('Не удалось загрузить варианты.'),
@@ -73,8 +73,14 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
       '  return { data: Array.from({length:20}, (_,i) => ({label: '+json(t('Участник'))+" + ' ' + (offset+i+1), value:offset+i+1})), next:offset<120?page(offset+20):null }",
       '}',
     ].join('\n')+'\n':''
-    const setup=loaderSource+"const binding = mountSelect(el('select'), { ..."+json(options)+(scenario==='async'?', load:page(0)':'')+" })\n// binding.destroy() when unmounting"
-    return example('select',['mountSelect'],markup,setup,(_,el)=>mountSelect(el('select'),{...options,...(scenario==='async'?{load:page(0)}:{})}).destroy)
+    const custom=flag('optionIcon')&&scenario!=='cascade'
+    const renderOption: NativeSelectOptions['renderOption'] = custom ? (option,{document})=>{
+      const content=document.createElement('span'),icon=document.createElement('span')
+      icon.textContent='◇ ';icon.setAttribute('aria-hidden','true');content.append(icon,document.createTextNode(option.label));return content
+    }:undefined
+    const renderSource=custom?", renderOption:(option,{document})=>{ const content=document.createElement('span'),icon=document.createElement('span'); icon.textContent='◇ '; icon.setAttribute('aria-hidden','true'); content.append(icon,document.createTextNode(option.label)); return content }":''
+    const setup=loaderSource+"const binding = mountSelect(el('select'), { ..."+json(options)+(scenario==='async'?', load:page(0)':'')+renderSource+" })\n// binding.destroy() when unmounting"
+    return example('select',['mountSelect'],markup,setup,(_,el)=>mountSelect(el('select'),{...options,...(scenario==='async'?{load:page(0)}:{}),renderOption}).destroy)
   }
   if(id==='dropdown-menu'){
     const groups=dropdownExampleGroups.map(group=>({id:group.id,label:'label' in group?t(group.label):undefined,items:group.items.map(item=>({...item,label:t(item.label)}))}))
