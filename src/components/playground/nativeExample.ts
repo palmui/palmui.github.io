@@ -1,3 +1,5 @@
+import { nativeFormsExample } from './nativeFormsExample'
+import { example, escape, json, attr } from './nativeExampleFactory'
 import { mountSelect, type NativeSelectOptions, type NativeSelectOption, type AsyncOptionsFn } from '@palmui/select'
 import { mountDropdownMenu, mountPopover, mountTooltip, type MenuOptions, type Alignment, type Placement, type TooltipOptions } from '@palmui/popover'
 import { selectExample } from './selectExample'
@@ -14,39 +16,6 @@ import { treeDemoNodes, treeDemoNodesSource, createTreeDemoLoader, treeDemoLoade
 import { navMenuExample } from './navMenuExample'
 import type { PlaygroundValues } from './types'
 
-type Cleanup = () => void
-type Lookup = <T extends HTMLElement = HTMLElement>(key: string) => T
-type Mount = (root: HTMLElement, el: Lookup) => Cleanup
-const escape = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!))
-const json = (value: unknown) => JSON.stringify(value)
-const attr = (name: string, value: boolean) => value ? ' ' + name : ''
-function example(family: string, imports: string[], markup: string, setup: string, mount: Mount, extraCss: readonly string[] = []) {
-  const source = [
-    "import '@palmui/tokens/palm.css'",
-    "import '@palmui/styles/index.css'",
-    "import '@palmui/" + family + "/styles.css'",
-    ...extraCss.map(path => "import '" + path + "'"),
-    "import { " + imports.join(', ') + " } from '@palmui/" + family + "'",
-    '',
-    '// HTML: <div id="palm-example"></div>',
-    "const root = document.querySelector('#palm-example')",
-    'root.innerHTML = ' + json(markup),
-    "const el = key => root.querySelector('[data-demo=\"' + key + '\"]')",
-    setup,
-  ].join('\n')
-  return {
-    source,
-    mount(root: HTMLElement) {
-      root.innerHTML = markup
-      const el: Lookup = <T extends HTMLElement = HTMLElement>(key: string) => {
-        const node = root.querySelector<T>('[data-demo="' + key + '"]')
-        if (!node) throw new Error('Missing native demo element: ' + key)
-        return node
-      }
-      return mount(root, el)
-    },
-  }
-}
 function section(key: string, label: string, content: string, disabled: boolean, animate: boolean, indicator: string) {
   return `<div data-demo="${key}" class="palm-ui-collapsible"${attr('data-animate',animate)}><h3 class="palm-ui-disclosure__heading"><button data-demo="${key}-trigger" type="button" class="palm-ui-disclosure__trigger"${attr('disabled',disabled)}><span>${escape(label)}</span><span class="palm-ui-disclosure__indicator-frame" aria-hidden="true"><span class="palm-ui-disclosure__indicator palm-ui-disclosure__${indicator}">${indicator==='plus'?'+':'⌄'}</span></span></button></h3><div data-demo="${key}-panel" id="native-demo-${key}-panel" class="palm-ui-disclosure__panel"><div class="palm-ui-disclosure__clip"><div class="palm-ui-disclosure__content">${content}</div></div></div></div>`
 }
@@ -54,6 +23,8 @@ function chipButtons(options: readonly { label: string; disabled?: boolean | und
   return options.map((o,i)=>`<button data-demo="choice-${i}" type="button" class="palm-ui-choice-chip"${attr('disabled',!!o.disabled)}><span class="palm-ui-choice-chip__label">${escape(o.label)}</span></button>`).join('')
 }
 export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string) {
+  const formExample = nativeFormsExample(id, values, t, locale)
+  if (formExample) return formExample
   const str = (key: string, fallback='') => typeof values[key] === 'string' ? String(values[key]) : fallback
   const flag = (key: string) => values[key] === true
   const num = (key: string, fallback: number) => typeof values[key] === 'number' && Number.isFinite(values[key]) ? Number(values[key]) : fallback

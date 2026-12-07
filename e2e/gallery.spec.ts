@@ -298,3 +298,40 @@ test('both tree renderers exercise lazy loading and virtual rows',async({page})=
     await expect(page.locator('.playground-code')).toContainText('320')
   }
 })
+
+test('native compound forms generate independent runnable examples',async({page})=>{
+  for(const [id,api] of [
+    ['otp-input','mountOtpInput'],['email-input','mountEmailInput'],['phone-input','mountPhoneInput'],['currency','mountCurrencyInput'],['password-input','mountPasswordInput'],
+  ]){
+    await page.goto('/?renderer=vanilla#'+id)
+    const preview=page.locator('.preview-example [data-renderer="vanilla"]')
+    await expect(preview.locator('input:not([type=hidden])').first()).toBeVisible()
+    await page.getByRole('tab',{name:'Код',exact:true}).click()
+    await expect(page.locator('.playground-code')).toContainText('@palmui/forms')
+    await expect(page.locator('.playground-code')).toContainText(api)
+    await expect(page.locator('.playground-code')).not.toContainText('@palmui/vue-')
+  }
+})
+test('native form playgrounds are operable, and password is never copied into URL or source',async({page})=>{
+  const preview=page.locator('.preview-example [data-renderer="vanilla"]')
+  await page.goto('/?renderer=vanilla&length=4#otp-input')
+  await preview.locator('input[data-demo="slot-0"]').fill('１２٣۴')
+  await expect(preview.locator('input[type=hidden]')).toHaveValue('1234')
+  await page.goto('/?renderer=vanilla&variant=combined#email-input')
+  await preview.locator('[data-demo="input"]').fill('Case@EXAMPLE.com')
+  await expect(preview.locator('input[type=hidden]')).toHaveValue('Case@example.com')
+  await page.goto('/?renderer=vanilla&variant=plain&country=US&value=%2B14155552671#phone-input')
+  await expect(preview.locator('input[type=hidden]')).toHaveValue('+14155552671')
+  await page.goto('/?renderer=vanilla&locale=en-US&currency=USD&value=1&step=0.1&steppers=end#currency')
+  const amount=preview.getByRole('spinbutton')
+  await amount.focus();await page.keyboard.press('ArrowUp')
+  await expect(preview.locator('input[type=hidden]')).toHaveValue('1.1')
+  await page.goto('/?renderer=vanilla&showStrength=false#password-input')
+  const password='local-preview-password-123'
+  await preview.locator('input[type=password]').fill(password)
+  await preview.locator('button[data-demo="toggle"]').click()
+  await expect(preview.locator('input[data-demo="input"]')).toHaveAttribute('type','text')
+  expect(page.url()).not.toContain(password)
+  await page.getByRole('tab',{name:'Код',exact:true}).click()
+  await expect(page.locator('.playground-code')).not.toContainText(password)
+})
