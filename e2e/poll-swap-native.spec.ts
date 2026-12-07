@@ -15,7 +15,7 @@ for(const renderer of ['vue','vanilla']){
     await page.goto('/?renderer='+renderer+'&animate=false#swap-panel')
     const preview=page.locator('.preview-example'),root=preview.locator('.palm-ui-swap-panel')
     const euros=preview.getByLabel('Евро',{exact:true}),dollars=preview.getByLabel('Доллар США',{exact:true})
-    await euros.fill('234');await euros.evaluate(node=>node.dataset.identity='stable')
+    await euros.focus();await expect(euros).toBeFocused();await euros.fill('234');await expect(euros).toHaveValue(/^234(?:[,.]00)?$/);await euros.evaluate(node=>node.dataset.identity='stable')
     const trigger=preview.getByRole('button',{name:'Поменять поля местами'})
     await trigger.click()
     await expect(trigger).toHaveAttribute('aria-pressed','true')
