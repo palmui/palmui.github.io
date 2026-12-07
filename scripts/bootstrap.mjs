@@ -23,7 +23,7 @@ const pins = {
   upload: '702f811ea924629e4b7c3a75bfad8f8fa8b17793',
   table: 'd0a8c83856b0594c4049f8eae806ab5fef09235e',
   filters: 'ca653688958911c10664dca2ad2c4a7e3b827e13',
-  feedback: '54d667af3043352135908365f487d37738622ed9',
+  feedback: '4e91e3e0a09c92f44c3ff07896a7e622205f84ac',
   cards: '5234d92cb16587e9c70d1e39d0e860e0c3e265c5',
   'date-picker': '517ccfe28ac87ef8823042c63d80fed5a7f53fdd',
   booking: 'e076b4ef59f0dde14d810c63f8f24172f99bb76e',
