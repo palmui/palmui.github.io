@@ -1,3 +1,4 @@
+import { nativeCardExample } from './nativeCardExample'
 import { nativeVideoExample } from './nativeVideoExample'
 import { nativeBasicFormsExample } from './nativeBasicFormsExample'
 import { nativeSurfaceExample } from './nativeSurfaceExample'
@@ -53,6 +54,7 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
   const basic = nativeBasicFormsExample(id, values, t, onUpdate)
   if (basic) return basic
   if (id === 'numbers') return nativeNumberExample(values,t,onUpdate)
+  if (id === 'cards') return nativeCardExample(values, t, onUpdate)
   if (id === 'feedback') return nativeSurfaceExample(values)
   const avatar = nativeAvatarExample(id, values, t)
   if (avatar) return avatar
