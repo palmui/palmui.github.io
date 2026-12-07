@@ -54,7 +54,14 @@
     "@palmui/choice": "^0.1.0",
     "@palmui/vue-choice": "^0.1.0",
     "@palmui/slider": "^0.1.0",
-    "@palmui/vue-slider": "^0.1.0"
+    "@palmui/vue-slider": "^0.1.0",
+    "@palmui/upload": "^0.1.0",
+    "@palmui/table": "^0.1.0",
+    "@palmui/filters": "^0.1.0",
+    "@palmui/feedback": "^0.1.0",
+    "@palmui/vue-upload": "^0.1.0",
+    "@palmui/vue-table": "^0.1.0",
+    "@palmui/vue-feedback": "^0.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",

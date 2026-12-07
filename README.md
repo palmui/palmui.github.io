@@ -56,3 +56,5 @@ The production Playwright suite compares 28 Vue/Vanilla component/variant pairs 
 Visual parity follow-up: compare visible select frames, not a transparent hitbox in one renderer and the surface in the other. The audit now checks loaded image assets, TreeView search input geometry and select surface parity as explicit gates. The counter grid CSS test checks both gradient layers. Native TreeView uses the independent package's search/status binding; range summaries use the locale's Intl.NumberFormat.formatRange where supported.
 
 Visual parity artifacts include exact RGBA pixel counts and mean channel differences for every captured screenshot pair. Different image dimensions are reported separately instead of scaling or cropping the results. The browser decodes the captured PNGs; there is no separate runtime image-diff dependency. These metrics are diagnostic and do not claim that every visual state is identical.
+
+Upload, Table and Feedback renderers now use public Vue adapters and independent styles. DataFilters uses the public `@palmui/filters` expression model and styles; its existing date-picker-backed UI is transitional.

@@ -521,3 +521,19 @@ test('packaged Vue country flag loads in the production gallery',async({page})=>
   await expect(flag).toBeVisible()
   await expect.poll(()=>flag.evaluate(el=>(el as HTMLImageElement).complete&&(el as HTMLImageElement).naturalWidth>0)).toBe(true)
 })
+
+test('extracted upload, table and feedback demos use standalone Vue packages',async({page})=>{
+  for(const [id,pkg] of [
+    ['file-upload','upload'],['file-dropzone','upload'],['image-upload','upload'],
+    ['table','table'],['timeline','feedback'],['route-progress','feedback'],['tour','feedback'],
+    ['cookie-consent','feedback'],['setup-checklist','feedback'],['notification-bell','feedback'],['comment-subscription-button','feedback'],
+  ] as const){
+    await page.goto('/#'+id)
+    await expect(page.locator('.preview-example > *').first()).toBeAttached()
+    await page.getByRole('tab',{name:'Код',exact:true}).click()
+    await expect(page.locator('.playground-code')).toContainText('@palmui/vue-'+pkg)
+  }
+  await page.goto('/#data-filters')
+  await page.getByRole('tab',{name:'Код',exact:true}).click()
+  await expect(page.locator('.playground-code')).toContainText('@palmui/filters')
+})

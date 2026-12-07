@@ -869,6 +869,10 @@ const groups = computed(() => scopes
   const selectImports = [...imports].filter(name => selectNames.has(name))
   for (const name of selectImports) imports.delete(name)
   const componentPackages = {
+    "upload": ["FileUpload","FileDropzone","ImageUpload","type FileDropzoneProps","type FileUploadContext","type FileUploadItem","type FileUploadLabels","type FileUploadProps","type FileUploadRejection","type FileUploadRejectReason","type FileUploadStatus","type FileUploadTransport","type ImageUploadProps","type FileUploadEvents","type FileUploadSlots"],
+    "table": ["Table","type TableBulkActionsOptions","type TableBulkActionsSlot","type TableCellSlot","type TableColumn","type TableProps","type TableRowAction","type TableRowKey","type TableSort","type TableValue"],
+    "feedback": ["Timeline","Tour","CookieConsent","SetupChecklist","RouteProgress","NotificationBell","CommentSubscriptionButton","type TimelineEvent","type TimelineLabels","type TimelineProps","type TimelineStatus","type TimelineVariant","type TourProgress","type TourStep","type ConsentCategory","type ConsentSelection","type SetupChecklistItem"],
+
     "navigation": [
       "Tabs",
       "NavMenu",
@@ -930,6 +934,9 @@ const groups = computed(() => scopes
     ]
   }
   const componentImports: string[] = []
+  const filterImports = [...imports].filter(name => ["compileFilter","emptyFilter","filterOperators","parseFilter","serializeFilter","type FilterCombinator","type FilterExpression","type FilterGroup","type FilterNode","type FilterOperator","type FilterRule","type FilterScalar","type FilterValue","type FilterView"].includes(name))
+  for (const name of filterImports) imports.delete(name)
+  if (filterImports.length) componentImports.push(`import { ${filterImports.join(', ')} } from '@palmui/filters'\nimport '@palmui/filters/styles.css'\n`)
   for (const [family, names] of Object.entries(componentPackages)) {
     const group = [...imports].filter(name => names.includes(name))
     if (!group.length) continue
