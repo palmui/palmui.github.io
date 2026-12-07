@@ -5,7 +5,7 @@ import { nativeExample } from './nativeExample'
 import type { NativeExample } from './nativeExampleFactory'
 import type { PlaygroundValues, PropValue } from './types'
 const props = defineProps<{ id: string; values: PlaygroundValues }>()
-const emit = defineEmits<{ update: [key: string, value: PropValue] }>()
+const emit = defineEmits<{ update: [key: string, value: PropValue]; notify: [message: string] }>()
 const { t, language } = useGalleryPreferences()
 const container = useTemplateRef<HTMLDivElement>('container')
 let stop: WatchStopHandle | undefined, dispose: (() => void) | undefined
@@ -32,7 +32,7 @@ onMounted(() => {
     if(fromBinding)return
     if(dispose&&previous?.id===next.id&&current?.update){current.update(next.values,t,next.locale);return}
     dispose?.();dispose=undefined;current=undefined;host.replaceChildren()
-    const example=nativeExample(next.id,next.values,t,next.locale,update)
+    const example=nativeExample(next.id,next.values,t,next.locale,update,message=>emit('notify',message))
     dispose=example.mount(host);current=example
   },{immediate:true,flush:'post'})
 })

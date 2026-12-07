@@ -24,11 +24,15 @@ const pins = {
   table: 'd0a8c83856b0594c4049f8eae806ab5fef09235e',
   filters: 'ca653688958911c10664dca2ad2c4a7e3b827e13',
   feedback: '54d667af3043352135908365f487d37738622ed9',
-  vue: '9aae67286b682937ae9a7777175d6cce626c485a',
+  cards: '5234d92cb16587e9c70d1e39d0e860e0c3e265c5',
+  'date-picker': '517ccfe28ac87ef8823042c63d80fed5a7f53fdd',
+  booking: 'e076b4ef59f0dde14d810c63f8f24172f99bb76e',
+  'color-picker': 'c946633c4b1309cc4808c1255f42896a2044c15e',
+  vue: 'c7d08734f494ca3cf34250d16ec8a79607a1bb59',
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
-const archive = name => join(packed, (name === 'date-picker' ? 'shelamkoff-' : 'palmui-') + name + '-0.1.0.tgz')
+const archive = name => join(packed, name === 'date-picker-engine' ? 'shelamkoff-date-picker-0.1.0.tgz' : name === 'color-picker-engine' ? 'shelamkoff-color-picker-1.0.0.tgz' : 'palmui-' + name + '-0.1.0.tgz')
 function checkout(name) {
   const cwd = join(temp, name)
   mkdirSync(cwd)
@@ -73,12 +77,20 @@ try {
   install(table, ['core', 'tokens', 'styles', 'popover']); pack(table, 'table')
   const filters = checkout('filters')
   install(filters, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select']); pack(filters, 'filters')
-  // Use exactly the patched calendar artifact retained by the independent filter package.
-  copyFileSync(join(filters, 'vendor', 'date-picker-6de3c1e-range.tgz'), archive('date-picker'))
+  const cards = checkout('cards')
+  install(cards, ['tokens', 'styles']); pack(cards, 'cards')
+  const datePicker = checkout('date-picker')
+  install(datePicker, ['tokens', 'styles']); pack(datePicker, 'date-picker')
+  copyFileSync(join(datePicker, 'vendor', 'date-picker-6de3c1e-range.tgz'), archive('date-picker-engine'))
+  const booking = checkout('booking')
+  install(booking, ['core', 'tokens', 'styles', 'date-picker', 'date-picker-engine']); pack(booking, 'booking')
+  const colorPicker = checkout('color-picker')
+  install(colorPicker, ['core', 'tokens', 'styles', 'popover']); pack(colorPicker, 'color-picker')
+  copyFileSync(join(colorPicker, 'vendor', 'color-picker-51ed7d8.tgz'), archive('color-picker-engine'))
   const feedback = checkout('feedback')
   install(feedback, ['core', 'tokens', 'styles', 'modal']); pack(feedback, 'feedback')
   const vue = checkout('vue')
-  install(vue, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'table', 'feedback', 'filters', 'date-picker'])
+  install(vue, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'table', 'feedback', 'filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine'])
   run(npm, ['run', 'build'], vue)
   pack(vue, 'vue-core', '@palmui/vue-core')
   pack(vue, 'vue-modal', '@palmui/vue-modal')
@@ -94,7 +106,11 @@ try {
   pack(vue, 'vue-table', '@palmui/vue-table')
   pack(vue, 'vue-feedback', '@palmui/vue-feedback')
   pack(vue, 'vue-filters', '@palmui/vue-filters')
-  install(root, ['tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker'])
+  pack(vue, 'vue-cards', '@palmui/vue-cards')
+  pack(vue, 'vue-date-picker', '@palmui/vue-date-picker')
+  pack(vue, 'vue-booking', '@palmui/vue-booking')
+  pack(vue, 'vue-color-picker', '@palmui/vue-color-picker')
+  install(root, ['tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'vue-cards', 'vue-date-picker', 'vue-booking', 'vue-color-picker'])
   console.log('Palm UI gallery dependencies installed from pinned public commits.')
 } finally {
   rmSync(temp, { recursive: true, force: true, maxRetries: 3 })

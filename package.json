@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@shelamkoff/carousel": "file:vendor/carousel-ee56680-expand-loop.tgz",
-    "@shelamkoff/color-picker": "file:vendor/color-picker-51ed7d8.tgz",
+    "@shelamkoff/color-picker": "1.0.0",
     "@shelamkoff/date-picker": "0.1.0",
     "@shikijs/core": "4.6.0",
     "@shikijs/engine-javascript": "4.6.0",
@@ -62,7 +62,15 @@
     "@palmui/vue-upload": "^0.1.0",
     "@palmui/vue-table": "^0.1.0",
     "@palmui/vue-feedback": "^0.1.0",
-    "@palmui/vue-filters": "^0.1.0"
+    "@palmui/vue-filters": "^0.1.0",
+    "@palmui/cards": "^0.1.0",
+    "@palmui/vue-cards": "^0.1.0",
+    "@palmui/date-picker": "^0.1.0",
+    "@palmui/vue-date-picker": "^0.1.0",
+    "@palmui/booking": "^0.1.0",
+    "@palmui/vue-booking": "^0.1.0",
+    "@palmui/color-picker": "^0.1.0",
+    "@palmui/vue-color-picker": "^0.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",

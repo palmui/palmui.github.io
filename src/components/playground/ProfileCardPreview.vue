@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
-import { ProfileCard } from '@palmui/vue-primitives'
+import { ProfileCard } from '@palmui/vue-cards'
 import { profileCardPhoto, profileCardStats } from './profileCardExample'
 import { usePreviewValues } from './usePreviewValues'
 import type { PlaygroundValues, PropValue } from './types'

@@ -4,6 +4,9 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'profile-card',name:'verified',selector:'.palm-ui-profile-card, .palm-ui-profile-card .palm-ui-button' },
+  { id:'color-picker',name:'filled',selector:'.palm-ui-color-picker__trigger' },
+  { id:'time-slots',name:'grid',selector:'.palm-ui-time-slots__card' },
   { id:'cookie-consent',name:'settings-draft',selector:'.palm-ui-cookie-consent__settings[open] .palm-ui-dialog__panel, .palm-ui-cookie-consent__settings[open] .palm-ui-switch, .palm-ui-cookie-consent__settings[open] .palm-ui-dialog__footer .palm-ui-button',opened:'consent',capture:'.palm-ui-cookie-consent__settings[open] .palm-ui-dialog__panel',position:true },
   { id:'tour',name:'intro-bar',selector:'.palm-ui-tour[open] .palm-ui-tour__card, .palm-ui-tour[open] .palm-ui-tour__card .palm-ui-button, .palm-ui-tour[open] .palm-ui-progress',opened:'tour-intro',capture:'.palm-ui-tour[open] .palm-ui-tour__card',params:{progress:'bar'},position:true },
   { id:'tour',name:'anchored-dots',selector:'.palm-ui-tour[open] .palm-ui-tour__card, .palm-ui-tour[open] .palm-ui-tour__card .palm-ui-button, .palm-ui-tour[open] .palm-ui-tour__spotlight, .palm-ui-tour[open] .palm-ui-tour__dots',opened:'tour-anchor',capture:'.palm-ui-tour[open] .palm-ui-tour__card',params:{progress:'dots'},position:true },

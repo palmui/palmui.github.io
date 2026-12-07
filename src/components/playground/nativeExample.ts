@@ -1,3 +1,4 @@
+import { nativeCardColorSlotsExample } from './nativeCardColorSlotsExample'
 import { nativeConsentExample, nativeTourExample } from './nativeFeedbackDialogs'
 import { nativeTimelineExample, nativeChecklistExample } from './nativeFeedbackStructures'
 import { nativeLinkExample } from './nativeLinkExample'
@@ -35,7 +36,9 @@ function section(key: string, label: string, content: string, disabled: boolean,
 function chipButtons(options: readonly { label: string; disabled?: boolean | undefined }[], marked=false) {
   return options.map((o,i)=>`<button data-demo="choice-${i}" type="button" class="palm-ui-choice-chip"${attr('disabled',!!o.disabled)}><span class="palm-ui-choice-chip__label">${escape(o.label)}</span>${marked?choiceMark:''}</button>`).join('')
 }
-export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}) {
+export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}, notify: (message:string)=>void = () => {}) {
+  const extracted = nativeCardColorSlotsExample(id, values, t, locale, onUpdate, notify)
+  if (extracted) return extracted
   if (id === 'link') return nativeLinkExample(values, t)
   if (id === 'poll') return nativePollExample(values, t, locale)
   if (id === 'swap-panel') return nativeSwapExample(values, t, onUpdate)
