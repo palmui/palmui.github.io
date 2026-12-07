@@ -11,6 +11,5 @@ const unsupported: Record<string, readonly string[]> = {
   tooltip: ['api'],
   tabs: ['animateContent'],
   pagination: ['animated'],
-  'choice-chips': ['animate'],
 }
 export function nativeControlAvailable(id: string, key: string) { return !unsupported[id]?.includes(key) }

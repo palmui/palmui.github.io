@@ -44,3 +44,5 @@ Select, DropdownMenu, Popover and Tooltip now also have an independent Vanilla J
 Native NavMenu now supports container-responsive inline and modal Drawer layouts through the shared navigation and modal packages. Both TreeView renderers have optional lazy-loading and virtual-window demo scenarios. Their generated code includes AbortSignal handling and the virtual height configuration.
 
 The native forms playgrounds cover OTP, Email, Phone, Currency and Password, using caller-owned HTML markup and the same independent bindings as standalone examples. Native country/domain selection uses HTML select; email suggestions use datalist. Password text remains local to the preview and is not included in the generated code or URL. The native examples expose only supported inspector controls.
+
+Native interaction callbacks synchronize supported inspector values and URL parameters without rebuilding the active input, slider drag or focus target. External configuration changes still remount the demo. ChoiceChips uses the shared animation engine in both renderers.

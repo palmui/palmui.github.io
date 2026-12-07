@@ -402,3 +402,17 @@ test('TagInput uses the extracted Vue adapter and the shared suggestions model',
   await expect(page.locator('.playground-code')).toContainText('@palmui/forms/styles.css')
   await expect(page.locator('.playground-code')).not.toContainText('@/components/ui')
 })
+
+test('native inspector receives slider and disclosure updates without remounting the active controls',async({page})=>{
+  await page.goto('/?renderer=vanilla&variant=elastic&value=40#slider')
+  const preview=page.locator('.preview-example [data-renderer="vanilla"]'),input=preview.getByRole('slider')
+  await expect(input).toHaveValue('40');await input.evaluate(el=>el.dataset.identity='retained')
+  await input.focus();await page.keyboard.press('ArrowRight')
+  await expect(input).toHaveValue('41');await expect(input).toBeFocused();await expect(input).toHaveAttribute('data-identity','retained')
+  await expect.poll(()=>new URL(page.url()).searchParams.get('value')).toBe('41')
+  await page.goto('/?renderer=vanilla#collapsible')
+  const trigger=preview.getByRole('button').first()
+  await trigger.evaluate(el=>el.dataset.identity='retained');await trigger.click()
+  await expect(trigger).toHaveAttribute('aria-expanded','true');await expect(trigger).toHaveAttribute('data-identity','retained')
+  await expect.poll(()=>new URL(page.url()).searchParams.get('open')).toBe('true')
+})

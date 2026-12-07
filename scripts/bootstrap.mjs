@@ -16,11 +16,11 @@ const pins = {
   forms: '9488112fa6bc25c8f63bbf4315de29e17132efb2',
   popover: '23b37d0dcc48264bb6ff26dbb314039ee7de53ed',
   select: '6c9fc5473f2262ac791c923be36c8df3ff8180ae',
-  navigation: '9f40be141e018a0f802335102bda3a6ed06b544f',
-  disclosure: '51cf43db4f6a1c4070ce7af7906a314aa2b047e3',
-  choice: 'aeb1d1305e7f487e90644275adf043e9f9ed903d',
-  slider: '7e1021c4a59fbf4e0fefef2e0780836674446ce0',
-  vue: 'fc4f5d5de9c5bf57d61fce35a201c944355687a7',
+  navigation: '8f7e2619b058e383a2b04aa775833002ef67a475',
+  disclosure: '84ec8a63b014392aca47190f2689ee411bd543e9',
+  choice: 'eaea186697b314a7ccc6e0961a9c5157193182b6',
+  slider: '2bf03a2caef58427dda3b929b0b38836b3e66baf',
+  vue: 'dfc7696dc9405f574cbd7c6e71889736104cd1af',
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })

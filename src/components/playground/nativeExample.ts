@@ -14,7 +14,7 @@ import { categoryScrollerOptions, categoryScrollerLabels } from './categoryScrol
 import { tonePickerOptions } from './controls'
 import { treeDemoNodes, treeDemoNodesSource, createTreeDemoLoader, treeDemoLoaderSource, treeExampleLabels } from './structureExample'
 import { navMenuExample } from './navMenuExample'
-import type { PlaygroundValues } from './types'
+import type { PlaygroundValues, PropValue } from './types'
 
 function section(key: string, label: string, content: string, disabled: boolean, animate: boolean, indicator: string) {
   return `<div data-demo="${key}" class="palm-ui-collapsible"${attr('data-animate',animate)}><h3 class="palm-ui-disclosure__heading"><button data-demo="${key}-trigger" type="button" class="palm-ui-disclosure__trigger"${attr('disabled',disabled)}><span>${escape(label)}</span><span class="palm-ui-disclosure__indicator-frame" aria-hidden="true"><span class="palm-ui-disclosure__indicator palm-ui-disclosure__${indicator}">${indicator==='plus'?'+':'⌄'}</span></span></button></h3><div data-demo="${key}-panel" id="native-demo-${key}-panel" class="palm-ui-disclosure__panel"><div class="palm-ui-disclosure__clip"><div class="palm-ui-disclosure__content">${content}</div></div></div></div>`
@@ -22,7 +22,7 @@ function section(key: string, label: string, content: string, disabled: boolean,
 function chipButtons(options: readonly { label: string; disabled?: boolean | undefined }[]) {
   return options.map((o,i)=>`<button data-demo="choice-${i}" type="button" class="palm-ui-choice-chip"${attr('disabled',!!o.disabled)}><span class="palm-ui-choice-chip__label">${escape(o.label)}</span></button>`).join('')
 }
-export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string) {
+export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}) {
   const formExample = nativeFormsExample(id, values, t, locale)
   if (formExample) return formExample
   const str = (key: string, fallback='') => typeof values[key] === 'string' ? String(values[key]) : fallback
@@ -119,7 +119,7 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
     const options={open:flag('open')}
     return example('disclosure',['mountCollapsible'],markup,
       `const binding = mountCollapsible(el('section'), el('section-trigger'), el('section-panel'), ${json(options)})\n// binding.destroy() when unmounting`,
-      (_,el)=>mountCollapsible(el('section'),el<HTMLButtonElement>('section-trigger'),el('section-panel'),options).destroy)
+      (_,el)=>mountCollapsible(el('section'),el<HTMLButtonElement>('section-trigger'),el('section-panel'),{...options,onChange:open=>onUpdate('open',open)}).destroy)
   }
   if (id === 'accordion') {
     const data=localizedAccordionExample(values.example==='faq'?'faq':'sections',t)
@@ -139,7 +139,7 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
     const labels=categoryScrollerLabels(t)
     const edge=(side:'left'|'right',symbol:string)=>`<div class="palm-ui-category-scroller__edge palm-ui-category-scroller__edge--${side}"><button type="button" data-demo="${side}" class="palm-ui-button palm-ui-button--secondary palm-ui-category-scroller__arrow" aria-label="${escape(labels[side])}">${symbol}</button></div>`
     const markup=category?`<div class="palm-ui-category-scroller">${edge('left','‹')}<div data-demo="viewport" class="palm-ui-category-scroller__viewport" tabindex="-1"><div data-demo="track" class="palm-ui-category-scroller__track">${group}</div></div>${edge('right','›')}</div>`:group
-    const config={mode,value:category?'all':mode==='single'?'glide':['glide'],disabled}
+    const config={mode,value:category?'all':mode==='single'?'glide':['glide'],disabled,animate:!category&&flag('animate')}
     const setup=`const buttons = ${json(keys)}.map(({value,key}) => ({value,button:el(key)}))\nconst binding = mountChoiceChips(el('choices'), buttons, ${json(config)})`+(category?"\nconst scroller = mountCategoryScroller(el('viewport'), el('track'), el('left'), el('right'))\n// scroller.destroy(); binding.destroy() when unmounting":"\n// binding.destroy() when unmounting")
     return example('choice',category?['mountChoiceChips','mountCategoryScroller']:['mountChoiceChips'],markup,setup,(_,el)=>{
       const binding=mountChoiceChips(el('choices'),keys.map(({value,key})=>({value,button:el<HTMLButtonElement>(key)})),config)
@@ -152,25 +152,25 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
     const options=ratingOptions(variant),keys=options.map((o,i)=>({value:o.value,key:'choice-'+i}))
     const markup=`<div class="palm-ui-rating-picker" data-scale="${variant}"><span class="palm-ui-rating-picker__label">${label}</span><div data-demo="rating" class="palm-ui-choice-chips palm-ui-rating-picker__options" data-variant="solid" aria-label="${label}"${attr('data-bordered',flag('bordered'))}>${chipButtons(options)}</div>${variant==='nps'?`<div class="palm-ui-rating-picker__endpoints"><span>${escape(str('minLabel'))}</span><span>${escape(str('maxLabel'))}</span></div>`:''}</div>`
     const config={value:typeof values.value==='number'?values.value:null,disabled}
-    return example('choice',['mountRatingPicker'],markup,`const buttons = ${json(keys)}.map(({value,key}) => ({value,button:el(key)}))\nconst binding = mountRatingPicker(el('rating'), buttons, ${json(config)})\n// binding.destroy() when unmounting`,(_,el)=>mountRatingPicker(el('rating'),keys.map(({value,key})=>({value,button:el<HTMLButtonElement>(key)})),config).destroy)
+    return example('choice',['mountRatingPicker'],markup,`const buttons = ${json(keys)}.map(({value,key}) => ({value,button:el(key)}))\nconst binding = mountRatingPicker(el('rating'), buttons, ${json(config)})\n// binding.destroy() when unmounting`,(_,el)=>mountRatingPicker(el('rating'),keys.map(({value,key})=>({value,button:el<HTMLButtonElement>(key)})),{...config,onChange:value=>onUpdate('value',value)}).destroy)
   }
   if (id === 'tone-picker') {
     const options=tonePickerOptions(values),keys=options.map((o,i)=>({value:o.value,key:'choice-'+i}))
     const markup=`<div data-demo="tones" class="palm-ui-tone-picker" aria-label="${label}">${options.map((o,i)=>`<button data-demo="choice-${i}" type="button" class="palm-ui-tone-picker__option" aria-label="${escape(o.label)}"${attr('disabled',!!o.disabled)}><span class="palm-ui-tone-picker__swatch palm-ui-tone-picker__swatch--${escape(o.value??'default')}" aria-hidden="true"><span class="palm-ui-tone-picker__label">${escape(o.label)}</span></span></button>`).join('')}</div>`
     const config={value:str('value','accent'),disabled,readonly}
-    return example('choice',['mountRadioChoices'],markup,`const buttons = ${json(keys)}.map(({value,key}) => ({value,button:el(key)}))\nconst binding = mountRadioChoices(el('tones'), buttons, ${json(config)})\n// binding.destroy() when unmounting`,(_,el)=>mountRadioChoices(el('tones'),keys.map(({value,key})=>({value,button:el<HTMLButtonElement>(key)})),config).destroy)
+    return example('choice',['mountRadioChoices'],markup,`const buttons = ${json(keys)}.map(({value,key}) => ({value,button:el(key)}))\nconst binding = mountRadioChoices(el('tones'), buttons, ${json(config)})\n// binding.destroy() when unmounting`,(_,el)=>mountRadioChoices(el('tones'),keys.map(({value,key})=>({value,button:el<HTMLButtonElement>(key)})),{...config,onChange:value=>onUpdate('value',value??null)}).destroy)
   }
   if (id === 'tabs') {
     const data=[{value:'overview',label:str('first'),content:str('text')},{value:'settings',label:str('second'),content:t('Настройки проекта')},{value:'history',label:str('third'),content:t('История изменений')}]
     const markup=`<div data-demo="tabs" class="tabs-root palm-ui-tabs-size--${escape(str('size','md'))}"${attr('data-full-width',flag('fullWidth'))}><div class="palm-ui-tabs-scroll"><div data-demo="tablist" class="palm-ui-tabs" aria-label="${label}" data-variant="${escape(str('variant','underline'))}"><span class="palm-ui-tabs__indicator" aria-hidden="true"></span>${data.map((o,i)=>`<button type="button" data-demo="tab-${i}" id="native-tab-${i}" class="palm-ui-tab"${attr('disabled',i===2&&flag('disableLast'))}>${escape(o.label)}</button>`).join('')}</div></div>${data.map((o,i)=>`<div data-demo="panel-${i}" id="native-panel-${i}" class="palm-ui-tabpanel"><h2>${escape(o.label)}</h2><p>${escape(o.content)}</p></div>`).join('')}</div>`
     const keys=data.map((o,i)=>({value:o.value,tab:'tab-'+i,panel:'panel-'+i}))
     const initial=str('value','overview'),config={value:keys.some(o=>o.value===initial)?initial:'overview'}
-    return example('navigation',['mountTabs'],markup,`const items = ${json(keys)}.map(({value,tab,panel}) => ({value,tab:el(tab),panel:el(panel)}))\nconst binding = mountTabs(el('tabs'),el('tablist'),items,${json(config)})\n// binding.destroy() when unmounting`,(_,el)=>mountTabs(el('tabs'),el('tablist'),keys.map(({value,tab,panel})=>({value,tab:el<HTMLButtonElement>(tab),panel:el(panel)})),config).destroy)
+    return example('navigation',['mountTabs'],markup,`const items = ${json(keys)}.map(({value,tab,panel}) => ({value,tab:el(tab),panel:el(panel)}))\nconst binding = mountTabs(el('tabs'),el('tablist'),items,${json(config)})\n// binding.destroy() when unmounting`,(_,el)=>mountTabs(el('tabs'),el('tablist'),keys.map(({value,tab,panel})=>({value,tab:el<HTMLButtonElement>(tab),panel:el(panel)})),{...config,onChange:value=>onUpdate('value',value)}).destroy)
   }
   if (id === 'pagination') {
     const config={total:num('total',12),page:num('page',3),disabled,variant:values.variant==='compact'?'compact' as const:'numbered' as const,showPrevious:flag('showPrevious'),showNext:flag('showNext')}
     const labels={navigation:t('Страницы'),previous:t('Назад'),next:t('Далее')}
-    return example('navigation',['mountPagination'],'<nav data-demo="pagination"></nav>',`const binding = mountPagination(el('pagination'), ${json({...config,labels})})\n// binding.destroy() when unmounting`,(_,el)=>mountPagination(el('pagination'),{...config,labels}).destroy)
+    return example('navigation',['mountPagination'],'<nav data-demo="pagination"></nav>',`const binding = mountPagination(el('pagination'), ${json({...config,labels})})\n// binding.destroy() when unmounting`,(_,el)=>mountPagination(el('pagination'),{...config,labels,onChange:page=>onUpdate('page',page)}).destroy)
   }
   if (id === 'tree-view') {
     const nodes=treeDemoNodes(values,t),labels=treeExampleLabels(t)
@@ -193,7 +193,7 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
     if (values.variant==='elastic') {
       const markup=`<div data-demo="elastic" class="palm-ui-slider"><input data-demo="input" type="range" class="palm-ui-slider__input" aria-label="${label}"><div class="palm-ui-slider__surface" aria-hidden="true"><span class="palm-ui-slider__fill"></span><span class="palm-ui-slider__marks">${'<i></i>'.repeat(9)}</span><span class="palm-ui-slider__handle"></span><span class="palm-ui-slider__label">${label}</span><span class="palm-ui-slider__value"></span></div></div>`
       const options={...config,value}
-      return example('slider',['mountElasticSlider'],markup,`const binding = mountElasticSlider(el('elastic'),el('input'),${json(options)})\n// binding.destroy() when unmounting`,(_,el)=>mountElasticSlider(el('elastic'),el<HTMLInputElement>('input'),options).destroy)
+      return example('slider',['mountElasticSlider'],markup,`const binding = mountElasticSlider(el('elastic'),el('input'),${json(options)})\n// binding.destroy() when unmounting`,(_,el)=>mountElasticSlider(el('elastic'),el<HTMLInputElement>('input'),{...options,onInput:value=>onUpdate('value',value)}).destroy)
     }
     const grid=trackBounds(bounds.min,bounds.max,bounds.step),format=new Intl.NumberFormat(locale,{maximumFractionDigits:8})
     const initial=flag('range')?[value,num('endValue',92)]:[value]
@@ -202,7 +202,7 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
     const markLabels=flag('showMarkLabels')&&marks.length>0,showValue=str('showValue','auto')
     const markup=`<div data-demo="slider" class="palm-ui-slider-track" data-size="${escape(str('size','md'))}" data-tone="${escape(str('tone','accent'))}" data-value="${escape(showValue)}"${attr('data-mark-labels',markLabels)}><div class="palm-ui-slider-track__header"><span>${label}</span>${flag('showValueLabel')?'<span class="palm-ui-slider-track__summary"></span>':''}</div><div data-demo="axis" class="palm-ui-slider-track__axis"><div data-demo="rail" class="palm-ui-slider-track__rail"><span class="palm-ui-slider-track__fill"></span>${marks.map(v=>`<span data-slider-mark="${v}" class="palm-ui-slider-track__mark" aria-hidden="true"></span>${markLabels?`<button type="button" data-slider-mark="${v}" class="palm-ui-slider-track__mark-label">${escape(format.format(v))}</button>`:''}`).join('')}${initial.map((_,i)=>`<span data-demo="thumb-${i}" class="palm-ui-slider-track__thumb"><input data-demo="input-${i}" type="range" class="palm-ui-slider-track__native" aria-label="${label}${initial.length>1?' '+(i+1):''}"><span class="palm-ui-slider-track__knob" aria-hidden="true"></span>${showValue==='never'?'':'<span class="palm-ui-slider-track__bubble" aria-hidden="true"></span>'}</span>`).join('')}</div></div></div>`
     const keys=initial.map((_,i)=>i),formatCode=`value => new Intl.NumberFormat(${json(locale)}, {maximumFractionDigits:8}).format(value)`
-    return example('slider',['mountTrackSlider'],markup,`const thumbs = ${json(keys)}.map(i => ({element:el('thumb-'+i),input:el('input-'+i)}))\nconst binding = mountTrackSlider({root:el('slider'),axis:el('axis'),rail:el('rail'),thumbs},{...${json(options)},format:${formatCode}})\n// binding.destroy() when unmounting`,(_,el)=>mountTrackSlider({root:el('slider'),axis:el('axis'),rail:el('rail'),thumbs:keys.map(i=>({element:el('thumb-'+i),input:el<HTMLInputElement>('input-'+i)}))},{...options,format:v=>format.format(v)}).destroy)
+    return example('slider',['mountTrackSlider'],markup,`const thumbs = ${json(keys)}.map(i => ({element:el('thumb-'+i),input:el('input-'+i)}))\nconst binding = mountTrackSlider({root:el('slider'),axis:el('axis'),rail:el('rail'),thumbs},{...${json(options)},format:${formatCode}})\n// binding.destroy() when unmounting`,(_,el)=>mountTrackSlider({root:el('slider'),axis:el('axis'),rail:el('rail'),thumbs:keys.map(i=>({element:el('thumb-'+i),input:el<HTMLInputElement>('input-'+i)}))},{...options,format:v=>format.format(v),onInput:next=>{onUpdate('value',next[0]!);if(next.length>1)onUpdate('endValue',next.at(-1)!)}}).destroy)
   }
   if (id === 'top-menu') {
     const items=navMenuExample(str('layout'),str('listStyle'),{},t)
@@ -218,7 +218,7 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
     const setup=`const entries = ${json(keys)}.map(({value,index,panel}) => ({value,trigger:el('trigger-'+index),...(panel?{panel:el('panel-'+index),content:el('content-'+index)}:{})}))\nconst elements = {root:el('nav'),desktopHost:el('desktop'),content:el('nav-content'),toggle:el('toggle'),inlineHost:el('inline'),drawer:{dialog:el('drawer'),panel:el('drawer-panel'),host:el('drawer-host')}}\nconst binding = mountResponsiveNavMenu(elements,entries,{...${json(options)},track:el('track'),indicatorElement:el('indicator')${viewport?",anchor:el('bar')":''}})\n// binding.destroy() on unmount`
     return example('navigation',['mountResponsiveNavMenu'],markup,setup,(_,el)=>{
       const elements={root:el('nav'),desktopHost:el('desktop'),content:el('nav-content'),toggle:el<HTMLButtonElement>('toggle'),inlineHost:el('inline'),drawer:{dialog:el<HTMLDialogElement>('drawer'),panel:el('drawer-panel'),host:el('drawer-host')}}
-      return mountResponsiveNavMenu(elements,keys.map(({value,index,panel})=>({value,trigger:el('trigger-'+index),...(panel?{panel:el('panel-'+index),content:el('content-'+index)}:{})})),{...options,track:el('track'),indicatorElement:el('indicator'),...(viewport?{anchor:el('bar')}:{})}).destroy
+      return mountResponsiveNavMenu(elements,keys.map(({value,index,panel})=>({value,trigger:el('trigger-'+index),...(panel?{panel:el('panel-'+index),content:el('content-'+index)}:{})})),{...options,track:el('track'),indicatorElement:el('indicator'),...(viewport?{anchor:el('bar')}:{}),onValueChange:value=>onUpdate('value',value)}).destroy
     },['@palmui/modal/styles.css'])
   }
   throw new Error('No native example: '+id)
