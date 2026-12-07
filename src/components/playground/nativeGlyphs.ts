@@ -1,6 +1,9 @@
 // SVG path geometry from Tabler Icons v3.51.0 (MIT).
 // See THIRD_PARTY_NOTICES.md. Only constant, trusted outline paths are used.
 const paths = {
+  "slash": ["M9 20l6 -16"],
+  "point": ["M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"],
+  "dots": ["M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"],
   "arrow-right": ["M5 12l14 0","M13 18l6 -6","M13 6l6 6"],
   "download": ["M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2","M7 11l5 5l5 -5","M12 4l0 12"],
   "loader-2": ["M12 3a9 9 0 1 0 9 9"],
