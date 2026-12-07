@@ -25,10 +25,10 @@ const pins = {
   filters: 'ca653688958911c10664dca2ad2c4a7e3b827e13',
   feedback: '4e91e3e0a09c92f44c3ff07896a7e622205f84ac',
   cards: '5234d92cb16587e9c70d1e39d0e860e0c3e265c5',
-  'date-picker': '517ccfe28ac87ef8823042c63d80fed5a7f53fdd',
-  booking: 'e076b4ef59f0dde14d810c63f8f24172f99bb76e',
+  'date-picker': '211da32ec5e7e7451bb9942061f893085fe97270',
+  booking: '4329e5135f2cea633874f49ff59dae5a295ee058',
   'color-picker': 'c946633c4b1309cc4808c1255f42896a2044c15e',
-  carousel: '2685da91f3bfde7d946392e510707f3326d7b39e',
+  carousel: 'dea9fb46662d4fe349bf9b49de285d29dff1b94e',
   media: '6a186f11cf8fa057ea146b59d615f6321c4ed027',
   vue: 'c24c94bcd049b58ce96e78840e445effd4431ae3',
 }
@@ -82,10 +82,10 @@ try {
   const cards = checkout('cards')
   install(cards, ['tokens', 'styles']); pack(cards, 'cards')
   const datePicker = checkout('date-picker')
-  install(datePicker, ['tokens', 'styles']); pack(datePicker, 'date-picker')
+  install(datePicker, ['core', 'tokens', 'styles', 'popover']); pack(datePicker, 'date-picker')
   copyFileSync(join(datePicker, 'vendor', 'date-picker-6de3c1e-range.tgz'), archive('date-picker-engine'))
   const booking = checkout('booking')
-  install(booking, ['core', 'tokens', 'styles', 'date-picker', 'date-picker-engine']); pack(booking, 'booking')
+  install(booking, ['core', 'tokens', 'styles', 'popover', 'date-picker', 'date-picker-engine']); pack(booking, 'booking')
   const colorPicker = checkout('color-picker')
   install(colorPicker, ['core', 'tokens', 'styles', 'popover']); pack(colorPicker, 'color-picker')
   copyFileSync(join(colorPicker, 'vendor', 'color-picker-51ed7d8.tgz'), archive('color-picker-engine'))

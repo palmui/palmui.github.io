@@ -4,6 +4,11 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'date-picker',name:'editable-date',selector:'.palm-ui-date-picker__field .palm-ui-input',params:{format:'iso'},position:true },
+  { id:'time-picker',name:'editable-time',selector:'.palm-ui-date-picker__field .palm-ui-input',position:true },
+  { id:'period-picker',name:'editable-period',selector:'.palm-ui-date-picker__field .palm-ui-input',position:true },
+  { id:'appointment-booking',name:'week',selector:'.palm-ui-appointment-booking__days button, .palm-ui-time-slots__card, .palm-ui-appointment-booking__footer .palm-ui-button',position:true },
+  { id:'date-picker',name:'inline-calendar',selector:'.sdp-calendar__day',params:{view:'calendar',inline:'true',value:'2026-11-12'},position:true },
   { id:'image-color-reveal',name:'posters',selector:'.palm-ui-image-color-reveal',params:{animate:'false'},position:true },
   { id:'expanding-gallery',name:'horizontal',selector:'.palm-ui-expanding-gallery__panel',params:{animate:'false'},position:true },
   { id:'expanding-gallery',name:'vertical',selector:'.palm-ui-expanding-gallery__panel',params:{animate:'false',orientation:'vertical',value:'regatta'},position:true },

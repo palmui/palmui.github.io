@@ -1,3 +1,4 @@
+import { nativeCalendarBookingExample } from './nativeCalendarBookingExample'
 import { nativeCarouselExample } from './nativeCarouselExample'
 import { nativeCardColorSlotsExample } from './nativeCardColorSlotsExample'
 import { nativeImageColorRevealExample, nativeExpandingGalleryExample } from './nativeImageExamples'
@@ -39,6 +40,8 @@ function chipButtons(options: readonly { label: string; disabled?: boolean | und
   return options.map((o,i)=>`<button data-demo="choice-${i}" type="button" class="palm-ui-choice-chip"${attr('disabled',!!o.disabled)}><span class="palm-ui-choice-chip__label">${escape(o.label)}</span>${marked?choiceMark:''}</button>`).join('')
 }
 export function nativeExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}, notify: (message:string)=>void = () => {}) {
+  const calendarBooking = nativeCalendarBookingExample(id, values, t, locale, onUpdate)
+  if (calendarBooking) return calendarBooking
   const extracted = nativeCardColorSlotsExample(id, values, t, locale, onUpdate, notify)
   if (extracted) return extracted
   if (id === 'carousel') return nativeCarouselExample(values,t)
