@@ -5,13 +5,14 @@ import Timeline from '../ui/Timeline.vue'
 import TreeView from '../ui/TreeView.vue'
 import type { TimelineVariant } from '../ui/timeline.types'
 import type { TreeSelectionMode } from '../ui/tree-view.types'
-import { timelineExample, timelineExampleLabels, treeExample, treeExampleLabels } from './structureExample'
+import { timelineExample, timelineExampleLabels, treeDemoNodes, createTreeDemoLoader, treeExampleLabels } from './structureExample'
 import type { PlaygroundValues } from './types'
 
 const { id, values } = defineProps<{ id: string; values: PlaygroundValues }>()
 const { language, t } = useGalleryPreferences()
 const timeline = computed(() => values.empty ? [] : timelineExample(t))
-const tree = computed(() => values.empty ? [] : treeExample(t))
+const tree = computed(() => treeDemoNodes(values, t))
+const loader = computed(() => values.lazyLoad === true ? createTreeDemoLoader(t) : undefined)
 </script>
 
 <template>
@@ -21,5 +22,6 @@ const tree = computed(() => values.empty ? [] : treeExample(t))
     :locale="language" :labels="timelineExampleLabels(t)" />
   <TreeView v-else class="tree-view-preview" :items="tree" :label="t(String(values.label))"
     :selection-mode="values.selectionMode as TreeSelectionMode" :searchable="values.searchable === true"
+    :load-children="loader" :virtual="values.virtualized === true ? { height: 320 } : undefined"
     :labels="treeExampleLabels(t)" />
 </template>

@@ -94,6 +94,8 @@ function baseDefinition(id: string): PlaygroundDefinition {
         { value: 'multiple', label: 'Множественный' }, { value: 'none', label: 'Без выбора' },
       ] },
       { ...toggle('searchable', true, 'behavior'), label: 'Поиск по дереву' },
+      { ...toggle('lazyLoad', false, 'behavior'), label: 'Загрузка ветвей', prop: false },
+      { ...toggle('virtualized', false, 'behavior'), label: 'Виртуализация (250 файлов)', prop: false },
       { ...toggle('empty'), label: 'Пустой список', prop: false },
     ],
   }

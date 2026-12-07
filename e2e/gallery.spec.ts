@@ -204,7 +204,7 @@ test('compound field playgrounds import the independent forms adapter', async ({
 
 test('native families mount without Vue component instances and generate runnable native code', async ({page}) => {
   for (const [id,family,api] of [
-    ['tabs','navigation','mountTabs'],['pagination','navigation','mountPagination'],['tree-view','navigation','mountTreeView'],['top-menu','navigation','mountNavMenu'],
+    ['tabs','navigation','mountTabs'],['pagination','navigation','mountPagination'],['tree-view','navigation','mountTreeView'],['top-menu','navigation','mountResponsiveNavMenu'],
     ['collapsible','disclosure','mountCollapsible'],['accordion','disclosure','mountAccordion'],
     ['choice-chips','choice','mountChoiceChips'],['category-scroller','choice','mountCategoryScroller'],['rating-picker','choice','mountRatingPicker'],['tone-picker','choice','mountRadioChoices'],
     ['slider','slider','mountTrackSlider'],
@@ -265,4 +265,36 @@ test('native select, dropdown and popover are operable in the production gallery
   await preview.getByRole('button',{name:'Показать подсказку'}).focus()
   await expect(page.getByRole('tooltip')).toBeVisible()
   await page.keyboard.press('Escape');await expect(page.getByRole('tooltip')).toBeHidden()
+})
+
+test('native navigation supports a real mobile drawer and inline mode',async({page})=>{
+  await page.goto('/?renderer=vanilla&mobileBreakpoint=10000#top-menu')
+  const preview=page.locator('.preview-example [data-renderer="vanilla"]'),toggle=preview.locator('[data-demo="toggle"]')
+  await expect(toggle).toBeVisible();await toggle.click()
+  const drawer=preview.locator('dialog')
+  await expect(drawer).toBeVisible();expect(await drawer.evaluate(el=>el.matches(':modal'))).toBe(true)
+  await drawer.locator('[data-demo="trigger-0"]').click()
+  await expect(drawer.locator('[data-demo="panel-0"]')).toBeVisible()
+  await page.keyboard.press('Escape');await expect(drawer.locator('[data-demo="panel-0"]')).toBeHidden()
+  await page.keyboard.press('Escape');await expect(drawer).toBeHidden();await expect(toggle).toBeFocused()
+  await page.goto('/?renderer=vanilla&mobileBreakpoint=10000&modal=false#top-menu')
+  await toggle.click();await expect(preview.locator('[data-demo="inline"]')).toBeVisible()
+  await expect(preview.locator('dialog')).toBeHidden()
+  await page.keyboard.press('Escape');await expect(preview.locator('[data-demo="inline"]')).toBeHidden()
+})
+test('both tree renderers exercise lazy loading and virtual rows',async({page})=>{
+  for(const renderer of ['vue','vanilla']){
+    await page.goto('/?renderer='+renderer+'&lazyLoad=true&virtualized=true#tree-view')
+    const tree=page.locator('.preview-example [role="tree"]')
+    await expect(tree).toHaveAttribute('data-virtual')
+    expect(await tree.getByRole('treeitem').count()).toBeLessThan(40)
+    const branch=tree.getByRole('treeitem',{name:'Дополнительные файлы',exact:true})
+    await branch.focus();await page.keyboard.press('ArrowRight')
+    await expect(tree.getByRole('treeitem',{name:'Руководство',exact:true})).toBeAttached()
+    await branch.focus();await page.keyboard.press('End')
+    await expect(tree.getByRole('treeitem',{name:'Файл 250',exact:true})).toBeFocused()
+    await page.getByRole('tab',{name:'Код',exact:true}).click()
+    await expect(page.locator('.playground-code')).toContainText('loadChildren')
+    await expect(page.locator('.playground-code')).toContainText('320')
+  }
 })

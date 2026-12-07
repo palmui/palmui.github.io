@@ -26,7 +26,7 @@ import { profileCardPhoto, profileCardStats } from './profileCardExample'
 import { tableExampleColumnOptions, tableExampleRows } from './tableExample'
 import { localizedLinkPreviewLabels } from './linkExample'
 import { localizedTagInputLabels, tagInputItems } from './tagInputExample'
-import { timelineExample, timelineExampleLabels, treeExample, treeExampleLabels } from './structureExample'
+import { timelineExample, timelineExampleLabels, treeDemoNodesSource, treeDemoLoaderSource, treeExampleLabels } from './structureExample'
 import { pollExampleLabels, pollOptions, pollQuestion } from './pollExample'
 import { localizedFileUploadLabels } from './fileUploadExample'
 import { nativeOverlayOptions } from './overlayExample'
@@ -117,9 +117,12 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
     template = component('Timeline', ['variant', 'timePosition', 'groupByDay', 'stickyDays', 'loading'], `:items="items"${locale}`)
   } else if (definition.family === 'tree-view') {
     imports.add('type TreeNode')
-    declarations.push(`const items: TreeNode[] = ${js(values.empty ? [] : treeExample(t))}`)
-    if (language === 'en') declarations.push(`const labels = ${js(treeExampleLabels(t))}`)
-    template = component('TreeView', ['label', 'selectionMode', 'searchable'], language === 'en' ? ':items="items" :labels="labels"' : ':items="items"')
+    declarations.push(`const items: TreeNode[] = ${treeDemoNodesSource(values, t)}`)
+    const bindings = [':items="items"']
+    if (language === 'en') { declarations.push(`const labels = ${js(treeExampleLabels(t))}`); bindings.push(':labels="labels"') }
+    if (values.lazyLoad === true) { imports.add('type TreeLoadContext'); declarations.push(treeDemoLoaderSource(t, true)); bindings.push(':load-children="loadChildren"') }
+    if (values.virtualized === true) bindings.push(':virtual="{ height: 320 }"')
+    template = component('TreeView', ['label', 'selectionMode', 'searchable'], bindings.join(' '))
   } else if (definition.family === 'link') {
     declarations.push(`const label = ${js(str('text'))}`)
     const bindings = values.newTab === true ? ['target="_blank"'] : []
@@ -887,7 +890,8 @@ const groups = computed(() => scopes
       "type TreeNode",
       "type TreeViewProps",
       "type TreeViewLabels",
-      "type TreeSelectionMode"
+      "type TreeSelectionMode",
+    "type TreeLoadContext"
     ],
     "disclosure": [
       "Collapsible",

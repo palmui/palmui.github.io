@@ -2,7 +2,7 @@ import { mountSelect, type NativeSelectOptions, type NativeSelectOption, type As
 import { mountDropdownMenu, mountPopover, mountTooltip, type MenuOptions, type Alignment, type Placement, type TooltipOptions } from '@palmui/popover'
 import { selectExample } from './selectExample'
 import { dropdownExampleGroups } from './dropdownExample'
-import { mountTabs, mountPagination, mountTreeView, mountNavMenu, type TreeSelectionMode } from '@palmui/navigation'
+import { mountTabs, mountPagination, mountTreeView, mountResponsiveNavMenu, type TreeSelectionMode } from '@palmui/navigation'
 import { mountCollapsible, mountAccordion } from '@palmui/disclosure'
 import { mountChoiceChips, mountRadioChoices, mountRatingPicker, mountCategoryScroller, ratingOptions } from '@palmui/choice'
 import { mountElasticSlider, mountTrackSlider, sliderBounds, trackBounds, trackIndex, trackValue } from '@palmui/slider'
@@ -10,7 +10,7 @@ import { localizedAccordionExample } from './disclosureExample'
 import { choiceChipsExample } from './choiceChipsExample'
 import { categoryScrollerOptions, categoryScrollerLabels } from './categoryScrollerExample'
 import { tonePickerOptions } from './controls'
-import { treeExample, treeExampleLabels } from './structureExample'
+import { treeDemoNodes, treeDemoNodesSource, createTreeDemoLoader, treeDemoLoaderSource, treeExampleLabels } from './structureExample'
 import { navMenuExample } from './navMenuExample'
 import type { PlaygroundValues } from './types'
 
@@ -20,11 +20,12 @@ type Mount = (root: HTMLElement, el: Lookup) => Cleanup
 const escape = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!))
 const json = (value: unknown) => JSON.stringify(value)
 const attr = (name: string, value: boolean) => value ? ' ' + name : ''
-function example(family: string, imports: string[], markup: string, setup: string, mount: Mount) {
+function example(family: string, imports: string[], markup: string, setup: string, mount: Mount, extraCss: readonly string[] = []) {
   const source = [
     "import '@palmui/tokens/palm.css'",
     "import '@palmui/styles/index.css'",
     "import '@palmui/" + family + "/styles.css'",
+    ...extraCss.map(path => "import '" + path + "'"),
     "import { " + imports.join(', ') + " } from '@palmui/" + family + "'",
     '',
     '// HTML: <div id="palm-example"></div>',
@@ -195,17 +196,19 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
     return example('navigation',['mountPagination'],'<nav data-demo="pagination"></nav>',`const binding = mountPagination(el('pagination'), ${json({...config,labels})})\n// binding.destroy() when unmounting`,(_,el)=>mountPagination(el('pagination'),{...config,labels}).destroy)
   }
   if (id === 'tree-view') {
-    const nodes=flag('empty')?[]:treeExample(t),labels=treeExampleLabels(t)
+    const nodes=treeDemoNodes(values,t),labels=treeExampleLabels(t)
     const modes=['none','single','multiple','check'] as const
     const selectionMode:TreeSelectionMode=modes.find(v=>v===values.selectionMode)??'check'
-    const config={nodes,label:str('label'),selectionMode}
-    const searchable=flag('searchable'),markup=`<div class="palm-ui-tree">${searchable?`<input data-demo="search" class="palm-ui-input" type="search" aria-label="${escape(labels.search)}" placeholder="${escape(labels.search)}">`:''}<div data-demo="tree"></div>${nodes.length?'':`<p role="status">${escape(labels.empty)}</p>`}</div>`
-    return example('navigation',['mountTreeView'],markup,`const binding = mountTreeView(el('tree'), ${json(config)})`+(searchable?"\nconst search = el('search')\nconst onSearch = () => binding.setQuery(search.value)\nsearch.addEventListener('input', onSearch)\n// search.removeEventListener('input', onSearch); binding.destroy()":"\n// binding.destroy() when unmounting"),(_,el)=>{
-      const binding=mountTreeView(el('tree'),config),search=searchable?el<HTMLInputElement>('search'):undefined
+    const config={label:str('label'),selectionMode,loadingLabel:labels.loading,loadErrorLabel:labels.loadError,retryLabel:labels.retry,...(flag('virtualized')?{virtual:{height:320}}:{})}
+    const lazy=flag('lazyLoad'),searchable=flag('searchable'),markup=`<div class="palm-ui-tree">${searchable?`<input data-demo="search" class="palm-ui-input" type="search" aria-label="${escape(labels.search)}" placeholder="${escape(labels.search)}">`:''}<div data-demo="tree"></div>${nodes.length?'':`<p role="status">${escape(labels.empty)}</p>`}</div>`
+    const setup=`const nodes = ${treeDemoNodesSource(values,t)}\n`+(lazy?treeDemoLoaderSource(t)+'\n':'')+`const binding = mountTreeView(el('tree'), {...${json(config)},nodes${lazy?',loadChildren':''}})`
+      +(searchable?"\nconst search = el('search')\nconst onSearch = () => binding.setQuery(search.value)\nsearch.addEventListener('input', onSearch)\n// search.removeEventListener('input', onSearch); binding.destroy()":"\n// binding.destroy() when unmounting")
+    return example('navigation',['mountTreeView'],markup,setup,(_,el)=>{
+      const binding=mountTreeView(el('tree'),{...config,nodes,...(lazy?{loadChildren:createTreeDemoLoader(t)}:{})}),search=searchable?el<HTMLInputElement>('search'):undefined
       const onSearch=()=>binding.setQuery(search?.value??'')
       search?.addEventListener('input',onSearch)
       return ()=>{search?.removeEventListener('input',onSearch);binding.destroy()}
-    })
+    },['@palmui/forms/styles.css'])
   }
   if (id === 'slider') {
     const bounds=sliderBounds(num('min',16),num('max',120),num('step',1)),value=num('value',36)
@@ -228,9 +231,14 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
     const items=navMenuExample(str('layout'),str('listStyle'),{},t)
     // The demonstration uses action buttons to stay inside the current playground.
     const link=(item:{value:string;label:string;description?:string;disabled?:boolean})=>`<button type="button" class="palm-ui-nav-entry" data-nav-value="${escape(item.value)}"${attr('disabled',!!item.disabled)}><span class="palm-ui-nav-entry__copy"><span class="palm-ui-nav-entry__title">${escape(item.label)}</span>${item.description?`<span class="palm-ui-nav-entry__description">${escape(item.description)}</span>`:''}</span></button>`
-    const markup=`<nav data-demo="nav" class="palm-ui-nav-menu palm-ui-nav-menu--${escape(str('size','md'))}" aria-label="${label}" data-align="${escape(str('align','start'))}" data-indicator="underline-reveal"><div class="palm-ui-nav-menu__bar"><span class="palm-ui-nav-menu__brand">${escape(str('brand'))}</span><ul class="palm-ui-nav-menu__list">${items.map((item,i)=>`<li><button data-demo="trigger-${i}" id="native-nav-trigger-${i}" type="button" class="palm-ui-nav-menu__trigger">${escape(item.label)}${item.panel?' ⌄':''}</button>${item.panel?`<div data-demo="panel-${i}" id="native-nav-panel-${i}" class="palm-ui-nav-popover"><div data-demo="content-${i}" class="palm-ui-nav-content"><div class="palm-ui-nav-panel" data-layout="${escape(item.panel.layout??'list')}"><div class="palm-ui-nav-panel__groups">${item.panel.groups.map(group=>`<section class="palm-ui-nav-group"><header><h3>${escape(group.label)}</h3></header><ul class="palm-ui-nav-list" data-style="${escape(group.listStyle??'plain')}">${group.items.flatMap(entry=>entry.kind==='heading'||entry.kind==='separator'?[]:[`<li>${link(entry)}</li>`]).join('')}</ul></section>`).join('')}</div>${item.panel.featured?`<aside>${link(item.panel.featured)}</aside>`:''}</div></div></div>`:''}</li>`).join('')}</ul>${flag('showActions')?`<div class="palm-ui-nav-menu__actions"><button type="button" class="palm-ui-button palm-ui-button--primary">${escape(str('action'))}</button></div>`:''}</div></nav>`
-    const keys=items.map((o,i)=>({value:o.value,index:i,panel:!!o.panel})),options={delayDuration:num('delayDuration',150),skipDelayDuration:num('skipDelayDuration',300)}
-    return example('navigation',['mountNavMenu'],markup,`const entries = ${json(keys)}.map(({value,index,panel}) => ({value,trigger:el('trigger-'+index),...(panel?{panel:el('panel-'+index),content:el('content-'+index)}:{})}))\nconst binding = mountNavMenu(el('nav'),entries,${json(options)})\n// binding.setMode('inline') for a narrow layout; binding.destroy() on unmount`,(_,el)=>mountNavMenu(el('nav'),keys.map(({value,index,panel})=>({value,trigger:el('trigger-'+index),...(panel?{panel:el('panel-'+index),content:el('content-'+index)}:{})})),options).destroy)
+    const markup=`<nav data-demo="nav" class="palm-ui-nav-menu palm-ui-nav-menu--${escape(str('size','md'))}" aria-label="${label}" data-align="${escape(str('align','start'))}" data-indicator="underline-reveal"><div class="palm-ui-nav-menu__bar"><span class="palm-ui-nav-menu__brand">${escape(str('brand'))}</span><div data-demo="desktop" data-native-nav-host><div data-demo="nav-content"><ul class="palm-ui-nav-menu__list">${items.map((item,i)=>`<li><button data-demo="trigger-${i}" id="native-nav-trigger-${i}" type="button" class="palm-ui-nav-menu__trigger">${escape(item.label)}${item.panel?' ⌄':''}</button>${item.panel?`<div data-demo="panel-${i}" id="native-nav-panel-${i}" class="palm-ui-nav-popover"><div data-demo="content-${i}" class="palm-ui-nav-content"><div class="palm-ui-nav-panel" data-layout="${escape(item.panel.layout??'list')}"><div class="palm-ui-nav-panel__groups">${item.panel.groups.map(group=>`<section class="palm-ui-nav-group"><header><h3>${escape(group.label)}</h3></header><ul class="palm-ui-nav-list" data-style="${escape(group.listStyle??'plain')}">${group.items.flatMap(entry=>entry.kind==='heading'||entry.kind==='separator'?[]:[`<li>${link(entry)}</li>`]).join('')}</ul></section>`).join('')}</div>${item.panel.featured?`<aside>${link(item.panel.featured)}</aside>`:''}</div></div></div>`:''}</li>`).join('')}</ul>${flag('showActions')?`<div class="palm-ui-nav-menu__actions"><button type="button" class="palm-ui-button palm-ui-button--primary">${escape(str('action'))}</button></div>`:''}</div></div><button data-demo="toggle" type="button" class="palm-ui-nav-menu__toggle" aria-label="${escape(t('Открыть меню'))}" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><div data-demo="inline" id="native-nav-inline" class="palm-ui-nav-mobile-inline" hidden></div><dialog data-demo="drawer" id="native-nav-drawer" class="palm-ui-dialog palm-ui-dialog--drawer palm-ui-nav-mobile-drawer" data-side="right" aria-label="${escape(t('Меню навигации'))}"><section data-demo="drawer-panel" class="palm-ui-dialog__panel" tabindex="-1" style="--palm-drawer-size:100%"><header class="palm-ui-dialog__header"><h2 class="palm-ui-dialog__title">${escape(t('Меню навигации'))}</h2><button type="button" class="palm-ui-dialog__close" data-modal-close aria-label="${escape(t('Закрыть меню'))}">×</button></header><div data-demo="drawer-host" class="palm-ui-dialog__body"></div></section></dialog></nav>`
+    const keys=items.map((o,i)=>({value:o.value,index:i,panel:!!o.panel}))
+    const options={delayDuration:num('delayDuration',150),skipDelayDuration:num('skipDelayDuration',300),mobileBreakpoint:Math.max(0,num('mobileBreakpoint',600)),mobileMode:flag('modal')?'drawer' as const:'inline' as const,defaultMobileOpen:flag('defaultMobileOpen'),openLabel:t('Открыть меню'),closeLabel:t('Закрыть меню')}
+    const setup=`const entries = ${json(keys)}.map(({value,index,panel}) => ({value,trigger:el('trigger-'+index),...(panel?{panel:el('panel-'+index),content:el('content-'+index)}:{})}))\nconst elements = {root:el('nav'),desktopHost:el('desktop'),content:el('nav-content'),toggle:el('toggle'),inlineHost:el('inline'),drawer:{dialog:el('drawer'),panel:el('drawer-panel'),host:el('drawer-host')}}\nconst binding = mountResponsiveNavMenu(elements,entries,${json(options)})\n// binding.destroy() on unmount`
+    return example('navigation',['mountResponsiveNavMenu'],markup,setup,(_,el)=>{
+      const elements={root:el('nav'),desktopHost:el('desktop'),content:el('nav-content'),toggle:el<HTMLButtonElement>('toggle'),inlineHost:el('inline'),drawer:{dialog:el<HTMLDialogElement>('drawer'),panel:el('drawer-panel'),host:el('drawer-host')}}
+      return mountResponsiveNavMenu(elements,keys.map(({value,index,panel})=>({value,trigger:el('trigger-'+index),...(panel?{panel:el('panel-'+index),content:el('content-'+index)}:{})})),options).destroy
+    },['@palmui/modal/styles.css'])
   }
   throw new Error('No native example: '+id)
 }
