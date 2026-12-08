@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { IconArrowRight, IconArrowUpRight } from '@tabler/icons-vue'
+import { IconArrowUpRight } from '@tabler/icons-vue'
 import { catalog, firstComponentId } from '../../data/catalog'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
 
 defineProps<{ repository: string }>()
 const { t } = useGalleryPreferences()
-const packagesRepository = 'https://github.com/palmui'
 
 const componentGroups = [
   { title: 'Поля и формы', ids: ['fields', 'phone-input', 'select'] },
@@ -24,11 +23,6 @@ const componentGroups = [
       <div class="home-intro">
         <h1 id="home-title">{{ t('Компоненты для живых интерфейсов') }}</h1>
         <p>{{ t('Независимые UI-компоненты для Vanilla JavaScript и Vue 3, общие стили и дизайн-токены. Настраивайте компоненты в песочнице, изучайте их API и копируйте примеры для своего проекта.') }}</p>
-        <div class="home-actions">
-          <a href="#docs" class="site-text-link">{{ t('Документация') }} <IconArrowRight :size="18" aria-hidden="true" /></a>
-          <a :href="packagesRepository" class="site-text-link" target="_blank" rel="noreferrer">{{ t('Пакеты на GitHub') }} <IconArrowUpRight :size="16" aria-hidden="true" /></a>
-        </div>
-        <p class="home-catalog-size">{{ t('Позиций в каталоге') }}: {{ catalog.length }}</p>
       </div>
 
       <section class="home-discover" :aria-label="t('Подборка компонентов')">

@@ -1,5 +1,4 @@
 import { expect, test, type Locator } from '@playwright/test'
-import { catalog } from '../src/data/catalog'
 
 async function indicatorDistance(marker: Locator, trigger: Locator) {
   const [a, b] = await Promise.all([marker.boundingBox(), trigger.boundingBox()])
@@ -12,22 +11,23 @@ test('home introduces the public package architecture in both languages', async 
   const home = page.locator('.home-page')
   await expect(home.locator('#home-title')).toHaveText('Компоненты для живых интерфейсов')
   await expect(home.locator('.home-intro')).toContainText('Vanilla JavaScript')
-  await expect(home.locator('.home-catalog-size')).toHaveText('Позиций в каталоге: ' + catalog.length)
-  await expect(home.locator('.home-actions a[href="#docs"]')).toBeVisible()
-  await expect(home.locator('.home-actions a[href="https://github.com/palmui"]')).toBeVisible()
+  await expect(home.locator('.home-intro a')).toHaveCount(0)
+  await expect(home.locator('.home-intro')).not.toContainText('Позиций в каталоге')
+  await expect(home.locator('.home-discover a[href="#colors"]')).toBeVisible()
   await expect(home).not.toContainText('git clone')
   await expect(home.locator('.home-component-groups article')).toHaveCount(4)
   await expect(home.getByRole('heading', { name: 'Новые компоненты', exact: true })).toHaveCount(0)
   await page.evaluate(() => localStorage.setItem('palmui.gallery-preferences', JSON.stringify({ language: 'en', theme: 'midnight' })))
   await page.reload()
   await expect(home.locator('#home-title')).toHaveText('Components for interactive interfaces')
-  await expect(home.locator('.home-catalog-size')).toHaveText('Catalog entries: ' + catalog.length)
-  await expect(home.locator('.home-actions a[href="https://github.com/palmui"]')).toHaveText('Packages on GitHub')
+  await expect(home.locator('.home-intro a')).toHaveCount(0)
+  await expect(home.locator('.home-intro')).not.toContainText('Catalog entries')
   await expect(home.getByRole('heading', { name: 'New components', exact: true })).toHaveCount(0)
 })
 
 test('header pill follows adjacent links and clears on returning home', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'mobile', 'Mouse hover regression')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   const header = page.locator('.gallery-header .header-links')
   const first = header.locator('[data-nav-trigger="colors"]')
@@ -37,13 +37,27 @@ test('header pill follows adjacent links and clears on returning home', async ({
   await first.hover()
   await expect(marker).toBeVisible()
   await expect.poll(() => indicatorDistance(marker, first)).toBeLessThan(1.5)
+  expect(await marker.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(await page.locator('.gallery-header').evaluate(el => getComputedStyle(el).backgroundColor))
+  await marker.evaluate(el => {
+    el.addEventListener('transitionrun', event => {
+      if ((event as TransitionEvent).propertyName === 'transform') {
+        el.setAttribute('data-test-slides', String(Number(el.getAttribute('data-test-slides') ?? 0) + 1))
+      }
+    })
+  })
   const a = await first.boundingBox(), b = await second.boundingBox()
   expect(a).not.toBeNull()
   expect(b).not.toBeNull()
   expect(Math.abs(a!.x + a!.width - b!.x)).toBeLessThanOrEqual(1)
   await page.mouse.move(b!.x + b!.width / 2, b!.y + b!.height / 2, { steps: 12 })
   await expect(marker).toBeVisible()
+  await expect(marker).toHaveAttribute('data-test-slides', '1')
   await expect.poll(() => indicatorDistance(marker, second)).toBeLessThan(1.5)
+  await page.mouse.move(a!.x + a!.width / 2, a!.y + a!.height / 2, { steps: 12 })
+  await expect(marker).toHaveAttribute('data-test-slides', '2')
+  await expect.poll(() => indicatorDistance(marker, first)).toBeLessThan(1.5)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(marker).toHaveCSS('transition-duration', '0s')
   await second.click()
   await expect(page.locator('.docs-page')).toBeVisible()
   await expect(second).toHaveAttribute('aria-current', 'page')

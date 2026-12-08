@@ -30,14 +30,20 @@ pre { scrollbar-color: var(--palm-color-border-control) transparent; }
 .brand-area { display: flex; flex-shrink: 0; align-items: center; min-height: var(--palm-space-16); padding-inline: var(--gallery-nav-inset); }
 .wordmark { display: inline-flex; text-decoration: none; }
 .gallery-wordmark { display: block; flex: none; block-size: var(--palm-space-8); aspect-ratio: 748 / 280; color: var(--palm-color-text-primary); background: currentColor; mask: url('./assets/palm-ui-transparent-cutout.svg') center / contain no-repeat; }
-.header-links { --gallery-header-link-inset: var(--palm-space-3); }
+.header-links {
+  --gallery-header-link-inset: var(--palm-space-3);
+  --palm-nav-menu-hover: var(--palm-color-bg-hover);
+  --palm-nav-menu-motion-duration: 240ms;
+}
 .header-links .palm-ui-nav-menu__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'links actions'; column-gap: var(--palm-space-2); }
 .header-links .palm-ui-nav-menu__bar:has(> .palm-ui-nav-menu__brand) { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'brand links actions'; column-gap: clamp(var(--palm-space-4), 4vw, var(--palm-space-8)); }
 .header-links .palm-ui-nav-menu__brand { grid-area: brand; }
 .header-links .palm-ui-nav-menu__actions { grid-area: actions; gap: var(--palm-space-1); }
 .header-links .wordmark { display: flex; align-items: center; min-block-size: var(--palm-control-height-md); }
-/* Adjacent trigger hit areas keep the shared hover pill alive while crossing links. */
-.header-links .palm-ui-nav-menu__list { grid-area: links; justify-self: start; gap: 0; margin-inline-start: calc(-1 * var(--gallery-header-link-inset)); }
+/* Keep adjacent anchors flush, without the inline baseline gap that can clear
+   the shared indicator on the unselected home route. */
+.header-links .palm-ui-nav-menu__list { grid-area: links; justify-self: start; align-items: stretch; gap: 0; margin-inline-start: calc(-1 * var(--gallery-header-link-inset)); }
+.header-links .palm-ui-nav-menu__list > li:not(.palm-ui-nav-menu__indicator) { display: flex; }
 .header-links .palm-ui-nav-menu__trigger { padding-inline: var(--gallery-header-link-inset); }
 .header-links .palm-ui-nav-menu__trigger[aria-current] { color: var(--palm-color-text-primary); font-weight: var(--palm-font-weight-medium); }
 .header-repository { display: inline-flex; align-items: center; gap: var(--palm-space-2); min-height: var(--palm-control-height-sm); color: var(--palm-color-text-muted); text-decoration: none; font-size: var(--palm-font-size-sm); }

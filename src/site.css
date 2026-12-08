@@ -45,9 +45,6 @@
   letter-spacing: -.04em;
 }
 .home-intro p { max-inline-size: 48ch; font-size: var(--palm-font-size-base); }
-.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--palm-space-3) var(--palm-space-5); }
-.home-actions a { min-block-size: var(--palm-control-height-sm); }
-.home-intro .home-catalog-size { font-size: var(--palm-font-size-sm); }
 .home-discover { min-inline-size: 0; }
 .home-discover > .site-text-link { margin-block-start: var(--palm-space-4); }
 .home-component-groups {
