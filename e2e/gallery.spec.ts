@@ -301,7 +301,7 @@ test('both tree renderers exercise lazy loading and virtual rows',async({page})=
 
 test('native compound forms generate independent runnable examples',async({page})=>{
   for(const [id,api] of [
-    ['otp-input','mountOtpField'],['email-input','mountEmailInput'],['phone-input','mountPhoneInput'],['currency','mountCurrencyInput'],['password-input','mountPasswordInput'],
+    ['otp-input','mountOtpField'],['email-input','mountEmailInput'],['phone-input','mountPhoneInput'],['currency','mountCurrencyInput'],['password-input','mountPasswordField'],
   ]){
     await page.goto('/?renderer=vanilla#'+id)
     const preview=page.locator('.preview-example [data-renderer="vanilla"]')
@@ -329,7 +329,7 @@ test('native form playgrounds are operable, and password is never copied into UR
   await page.goto('/?renderer=vanilla&showStrength=false#password-input')
   const password='local-preview-password-123'
   await preview.locator('input[type=password]').fill(password)
-  await preview.locator('button[data-demo="toggle"]').click()
+  await preview.locator('button.palm-ui-password-input__toggle').click()
   await expect(preview.locator('input[data-demo="input"]')).toHaveAttribute('type','text')
   expect(page.url()).not.toContain(password)
   await page.getByRole('tab',{name:'Код',exact:true}).click()

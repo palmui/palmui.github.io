@@ -3,7 +3,6 @@ export function supportsNative(id: string) { return nativeIds.has(id) }
 const unsupported: Record<string, readonly string[]> = {
   'email-input': ['localPartAlign','showIcon'],
   'phone-input': ['countryDisplay','prefix'],
-  'password-input': ['variant','underlineOrigin','showIcon','counter'],
   select: ['maxTagRows','tagIcon'],
   'dropdown-menu': ['api'],
   tooltip: ['api'],

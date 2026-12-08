@@ -1,8 +1,8 @@
-import { mountEmailInput, mountPhoneInput, mountCurrencyInput, mountPasswordInput, createCurrencyFormat, phoneCountry, type PhoneCountry, type CurrencyBindingOptions, type PasswordStrengthState } from '@palmui/forms'
-import { example, escape, json, attr, type Lookup } from './nativeExampleFactory'
+import { mountEmailInput, mountPhoneInput, mountCurrencyInput, createCurrencyFormat, phoneCountry, type PhoneCountry, type CurrencyBindingOptions } from '@palmui/forms'
+import { example, escape, json, attr } from './nativeExampleFactory'
 import type { PlaygroundValues } from './types'
 
-const supported=new Set(['email-input','phone-input','currency','password-input'])
+const supported=new Set(['email-input','phone-input','currency'])
 
 export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:string)=>string,locale:string){
   if(!supported.has(id))return
@@ -54,42 +54,5 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
     return example('forms',['mountCurrencyInput'],markup,setup('mountCurrencyInput',opts,"input:el('input'), hidden:el('hidden')"+(steppers?", increment:el('increment'), decrement:el('decrement')":"")),(_,el)=>mountCurrencyInput({input:el<HTMLInputElement>('input'),hidden:el<HTMLInputElement>('hidden'),...opts,...(steppers?{increment:el<HTMLButtonElement>('increment'),decrement:el<HTMLButtonElement>('decrement')}:{})}).destroy)
   }
 
-  const toggle=flag('showToggle'),strength=flag('showStrength'),progress=values.strengthVariant==='progress'
-  const opts={strength,debounce:finite('strengthDebounce'),showLabel:t('Показать пароль'),hideLabel:t('Скрыть пароль')}
-  const labels={0:t('Очень слабый'),1:t('Слабый'),2:t('Средний'),3:t('Хороший'),4:t('Сильный'),idle:t('Введите пароль'),pending:t('Оцениваем…'),error:t('Оценка недоступна')}
-  const limit=flag('limitLength')?finite('maxlength'):undefined
-  const markup=root('palm-ui-password-input','<div class="palm-ui-input-group"><input'+editor+' class="palm-ui-input" type="password" name="password"'+placeholder+attrs+required+
-    (limit!==undefined&&limit>=0?' maxlength="'+Math.min(524288,Math.trunc(limit))+'"':'')+' autocomplete="'+escape(str('autocomplete','new-password'))+'">'+
-    (toggle?button('toggle',opts.showLabel,'◉','palm-ui-input-action palm-ui-password-input__toggle'):'')+'</div>'+
-    (strength?'<div data-demo="strength" class="palm-ui-password-strength"><div data-demo="meter" class="palm-ui-password-strength__'+(progress?'progress':'bars')+'">'+
-      (progress?'<span data-demo="fill" class="palm-ui-password-strength__fill" aria-hidden="true" style="transform:scaleX(0)"></span>':'<span aria-hidden="true"></span>'.repeat(4))+
-      '</div><span class="palm-ui-password-strength__description" aria-live="polite"><span>'+escape(t('Надёжность пароля'))+'</span><span data-demo="score" class="palm-ui-password-strength__value">'+escape(labels.idle)+'</span></span></div>':''))
-  function updateStrength(el:Lookup,state:PasswordStrengthState){
-    const value=state.score===null?labels[state.status==='ready'?'idle':state.status]:labels[state.score]
-    const meter=el('meter'),root=el('strength'),level=state.score===null?0:Math.max(1,state.score)
-    if(state.score===null){delete root.dataset.score;meter.removeAttribute('role');for(const name of ['aria-valuemin','aria-valuemax','aria-valuenow','aria-valuetext','aria-label'])meter.removeAttribute(name)}
-    else{root.dataset.score=String(state.score);meter.setAttribute('role','meter');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','4');meter.setAttribute('aria-valuenow',String(state.score));meter.setAttribute('aria-valuetext',value);meter.setAttribute('aria-label',t('Надёжность пароля'))}
-    root.dataset.status=state.status;meter.setAttribute('aria-busy',String(state.status==='pending'))
-    if(progress)el('fill').style.transform='scaleX('+level/4+')'
-    else [...meter.children].forEach((bar,i)=>bar.toggleAttribute('data-filled',i<level))
-    el('score').textContent=value
-  }
-  const renderSource=strength?[
-    'const labels = '+json(labels),
-    'const updateStrength = state => {',
-    "  const value = state.score === null ? labels[state.status === 'ready' ? 'idle' : state.status] : labels[state.score]",
-    "  const meter = el('meter'), root = el('strength'), level = state.score === null ? 0 : Math.max(1, state.score)",
-    "  if (state.score === null) { delete root.dataset.score; meter.removeAttribute('role'); for (const name of ['aria-valuemin','aria-valuemax','aria-valuenow','aria-valuetext','aria-label']) meter.removeAttribute(name) }",
-    "  else { root.dataset.score = String(state.score); meter.setAttribute('role','meter'); meter.setAttribute('aria-valuemin','0'); meter.setAttribute('aria-valuemax','4'); meter.setAttribute('aria-valuenow',String(state.score)); meter.setAttribute('aria-valuetext',value); meter.setAttribute('aria-label',"+json(t('Надёжность пароля'))+") }",
-    "  root.dataset.status = state.status; meter.setAttribute('aria-busy',String(state.status === 'pending'))",
-    progress?"  el('fill').style.transform = 'scaleX(' + level/4 + ')'":"  [...meter.children].forEach((bar,i) => bar.toggleAttribute('data-filled', i < level))",
-    "  el('score').textContent = value",
-    '}',
-  ].join('\n')+'\n':''
-  const source=renderSource+setup('mountPasswordInput',opts,"input:el('input')"+(toggle?", toggle:el('toggle')":"")+(strength?", onStrengthChange:updateStrength":""))+(flag('visible')?'\nbinding.setVisible(true)':'')
-  return example('forms',['mountPasswordInput'],markup,source,(_,el)=>{
-    const binding=mountPasswordInput({input:el<HTMLInputElement>('input'),...opts,...(toggle?{toggle:el<HTMLButtonElement>('toggle')}:{}) ,...(strength?{onStrengthChange:state=>updateStrength(el,state)}:{})})
-    binding.setVisible(flag('visible'))
-    return binding.destroy
-  })
+  throw new Error('Unsupported compound field: '+id)
 }

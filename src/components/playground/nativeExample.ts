@@ -1,3 +1,4 @@
+import { nativePasswordExample } from './nativePasswordExample'
 import { nativeOtpExample } from './nativeOtpExample'
 import { nativeSearchExample } from './nativeSearchExample'
 import { nativeCardExample } from './nativeCardExample'
@@ -54,6 +55,7 @@ export function nativeExample(id: string, values: PlaygroundValues, t: (s:string
   const video = nativeVideoExample(id, values, t, locale, onUpdate)
   if (video) return video
   if (id === 'search-input') return nativeSearchExample(values,t,onUpdate,navigate)
+  if (id === 'password-input') return nativePasswordExample(values,t,onUpdate)
   if (id === 'otp-input') return nativeOtpExample(values,t,onUpdate)
   const basic = nativeBasicFormsExample(id, values, t, onUpdate)
   if (basic) return basic

@@ -4,6 +4,8 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'password-input',name:'standard',selector:'.palm-ui-password-input .palm-ui-input, .palm-ui-password-input__toggle, .palm-ui-password-strength__bars',position:true },
+  { id:'password-input',name:'underline-progress',selector:'.palm-ui-password-input .palm-ui-input, .palm-ui-password-strength__progress, .palm-ui-field-counter',params:{variant:'underline',showIcon:'false',strengthVariant:'progress',limitLength:'true',maxlength:'16',counter:'progress'},position:true },
   { id:'otp-input',name:'filled-idle',selector:'.palm-ui-otp-input__slot',params:{value:'1234',length:'6',status:'idle'},position:true },
   { id:'otp-input',name:'masked-success',selector:'.palm-ui-otp-input__slot',params:{value:'123456',mask:'true',status:'success'},position:true },
   { id:'otp-input',name:'error',selector:'.palm-ui-otp-input__slot',params:{value:'9876',length:'4',status:'error'},position:true },
