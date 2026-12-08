@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 const integrations = [
   ['mention-input', 'MentionInput'],
   ['audio-player', 'AudioPlayer'],
-  ['notifications', 'Notifications'],
+  ['notifications', 'ToastNotifications'],
 ] as const
 
 test('integrations remain discoverable through the normal component catalog', async ({ page }) => {

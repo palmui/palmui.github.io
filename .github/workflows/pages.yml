@@ -125,7 +125,7 @@ jobs:
             for (const [id, title] of [
               ['mention-input', 'MentionInput'],
               ['audio-player', 'AudioPlayer'],
-              ['notifications', 'Notifications'],
+              ['notifications', 'ToastNotifications'],
             ]) {
               const documentation = await request('docs/components/' + id + '.md')
               const body = await documentation.text()
@@ -138,7 +138,7 @@ jobs:
             try {
               await verify()
               console.log('Verified deployed revision and JavaScript MIME: ' + revision)
-              console.log('Verified published MentionInput, AudioPlayer and Notifications documentation')
+              console.log('Verified published MentionInput, AudioPlayer and ToastNotifications documentation')
               break
             } catch (error) {
               if (attempt === 12) throw error
