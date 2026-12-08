@@ -32,6 +32,12 @@ const buttonEffect = (effects: readonly ButtonEffect[]): PropControl => ({
 const appearance = () => select('appearance', 'filled', ['subtle', 'filled', 'transparent', 'transparent-strong', 'borderless', 'borderless-raised'])
 const size = () => select('size', 'md', ['sm', 'md', 'lg'])
 const tone = (): PropControl => ({ key: 'tone', type: 'tone', group: 'appearance', initial: 'accent', options: choices(['white', 'accent', 'green', 'yellow', 'red', 'blue']) })
+// The standard primary color is distinct from an explicit accent tone in
+// several themes. Keep the existing accent default while allowing both.
+const buttonTone = (): PropControl => {
+  const field = tone()
+  return { ...field, options: [{ value: '', label: 'По умолчанию' }, ...(field.options ?? [])] }
+}
 const metadata = (label: string) => [text('label', label), text('hint', ''), text('placeholder', ''), text('error', '', 'state'), toggle('required'), toggle('readonly'), toggle('disabled')]
 const valueText = (initial: string): PropControl => text('value', initial, 'content', false)
 const valueNumber = (initial: number | null): PropControl => ({ ...number('value', initial, 'content'), prop: false })
@@ -595,9 +601,9 @@ function baseDefinition(id: string): PlaygroundDefinition {
   if (id === 'buttons') return { ...base, component: 'Button', family: 'button', note: 'Попробуйте варианты, цветовые роли и состояния кнопки.', controls: [
     text('text', 'Продолжить', 'content', false), select('icon', 'none', ['none', 'plus', 'arrow', 'download', 'both'], 'content', false),
     select('variant', 'primary', ['primary', 'secondary', 'outline', 'ghost', 'danger', 'text']), buttonEffect(buttonEffects),
-    { ...tone(), visibleWhen: { key: 'variant', value: 'primary' } }, size(), toggle('loading'), toggle('disabled'), toggle('fullWidth', false, 'appearance'),
+    { ...buttonTone(), visibleWhen: { key: 'variant', value: 'primary' } }, size(), toggle('loading'), toggle('disabled'), toggle('fullWidth', false, 'appearance'),
   ] }
-  if (id === 'icon-buttons') return { ...base, component: 'IconButton', family: 'button', note: 'Иконка передаётся через слот. Название действия обязательно для клавиатуры и скринридера.', docs: 'IconButton использует стили и поведение Button. Пропсы: label, variant, tone, effect, size, loading, disabled, type. Слот default содержит иконку. Размеры кнопки сохраняются при загрузке.', controls: [text('label', 'Добавить'), select('icon', 'plus', ['plus', 'search', 'close', 'settings', 'download'], 'content', false), select('variant', 'ghost', ['primary', 'secondary', 'outline', 'ghost', 'danger']), buttonEffect(iconButtonEffects), { ...tone(), visibleWhen: { key: 'variant', value: 'primary' } }, size(), toggle('loading'), toggle('disabled')] }
+  if (id === 'icon-buttons') return { ...base, component: 'IconButton', family: 'button', note: 'Иконка передаётся через слот. Название действия обязательно для клавиатуры и скринридера.', docs: 'IconButton использует стили и поведение Button. Пропсы: label, variant, tone, effect, size, loading, disabled, type. Слот default содержит иконку. Размеры кнопки сохраняются при загрузке.', controls: [text('label', 'Добавить'), select('icon', 'plus', ['plus', 'search', 'close', 'settings', 'download'], 'content', false), select('variant', 'ghost', ['primary', 'secondary', 'outline', 'ghost', 'danger']), buttonEffect(iconButtonEffects), { ...buttonTone(), visibleWhen: { key: 'variant', value: 'primary' } }, size(), toggle('loading'), toggle('disabled')] }
   if (id === 'fields') return {
     ...base, component: 'Input', family: 'input', note: '',
     docs: 'Input связывает строку через v-model. Field добавляет метку, подсказку и ошибку. Маска задаётся шаблоном mask, например 0000 0000. unmask хранит значение без разделителей. Ограничение длины задаёт maxlength, а Field может показывать счётчик текстом или с прогрессом. Вариант underline и направление underlineOrigin задаются на Field.',

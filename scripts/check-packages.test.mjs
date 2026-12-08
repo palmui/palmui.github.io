@@ -53,3 +53,35 @@ test('checks installed package identity and rejects nested duplicate owners',t=>
   put(join(forms,'node_modules',owner),manifest(owner))
   assert.throws(()=>checkInstalledPackages(root),/second installed copy/)
 })
+
+test('optional absent peers are allowed and optional edges do not create required cycles', () => {
+  const optional = {peerDependencies:{[family]:'*'},peerDependenciesMeta:{[family]:{optional:true}}}
+  assert.deepEqual(checkGraph(graph(manifest(owner,{},optional))).get(owner),[])
+  assert.doesNotThrow(()=>checkGraph(graph(manifest(owner,{},optional),manifest(family,{[owner]:'*'}))))
+  assert.throws(()=>checkGraph(graph(manifest(owner,{[family]:'*'},optional))),/undeclared package owner/)
+  assert.doesNotThrow(()=>checkGraph(graph(manifest(owner,{[family]:'*'},{optionalDependencies:{[family]:'*'}}))))
+})
+
+test('legacy entry fields must exist, and repeated wildcard substitutions must agree', t => {
+  const root=fixture(t)
+  writeFileSync(join(root,'index.js'),'')
+  assert.throws(()=>checkExports(root,manifest(owner,{},{main:'missing.js'})),/Missing export/)
+  assert.throws(()=>checkExports(root,manifest(owner,{},{types:'./missing.d.ts'})),/Missing export/)
+  mkdirSync(join(root,'themes','paper'),{recursive:true})
+  writeFileSync(join(root,'themes','paper','other.json'),'{}')
+  const data=manifest(owner,{},{exports:{'./themes/*':'./themes/*/*.json'}})
+  assert.throws(()=>checkExports(root,data),/Empty export pattern/)
+  writeFileSync(join(root,'themes','paper','paper.json'),'{}')
+  assert.equal(checkExports(root,data),1)
+})
+
+test('an absent optional peer is valid but a hidden nested optional owner is rejected',t=>{
+  const root=fixture(t)
+  const put=(dir,data)=>{mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'package.json'),JSON.stringify(data));writeFileSync(join(dir,'index.js'),'')}
+  put(root,{name:'gallery',dependencies:{[owner]:'*'}})
+  const core=join(root,'node_modules',owner)
+  put(core,manifest(owner,{},{peerDependencies:{[family]:'*'},peerDependenciesMeta:{[family]:{optional:true}}}))
+  assert.deepEqual(checkInstalledPackages(root),{packages:1,native:1,adapters:0,edges:0,exportTargets:1})
+  put(join(core,'node_modules',family),manifest(family))
+  assert.throws(()=>checkInstalledPackages(root),/undeclared owner/)
+})

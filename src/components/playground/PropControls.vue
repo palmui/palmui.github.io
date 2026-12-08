@@ -17,7 +17,7 @@ const { t } = useGalleryPreferences()
 const tones = new Set(DEFAULT_TONE_OPTIONS.map(option => option.value))
 const options = computed(() => new Map(props.controls.map(field => [field.key, field.options?.map(option => ({ ...option, label: t(option.label) })) ?? []])))
 const toneOptions = computed(() => new Map(props.controls.filter(field => field.type === 'tone').map(field => [field.key, field.options?.flatMap<TonePickerOption>(option => {
-  if (option.value === '') return [{ value: null, label: option.label }]
+  if (option.value === '') return [{ value: null, label: t(option.label) }]
   return tones.has(option.value as Tone) ? [{ value: option.value as Tone, label: option.label }] : []
 }) ?? []])))
 function toneValue(key: string): TonePickerValue { const value = props.values[key]; return typeof value === 'string' && tones.has(value as Tone) ? value as Tone : null }

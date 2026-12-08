@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { catalog } from '../src/data/catalog'
 import { supportsNative } from '../src/components/playground/nativeSupport'
+import { hasNativeExample } from '../src/components/playground/nativeExample'
 
 const foundations = new Set(['colors', 'typography'])
 const dedicatedModalRenderers = new Set(['overlays', 'drawer'])
@@ -9,6 +10,10 @@ const interactive = catalog.filter(item => !foundations.has(item.id))
 test('every interactive catalog entry declares a native renderer', () => {
   expect(new Set(catalog.map(item => item.id)).size).toBe(catalog.length)
   expect(interactive.filter(item => !supportsNative(item.id) && !dedicatedModalRenderers.has(item.id)).map(item => item.id)).toEqual([])
+  for (const item of interactive) {
+    if (!dedicatedModalRenderers.has(item.id)) expect(hasNativeExample(item.id), item.id + ' native factory').toBe(true)
+  }
+  for (const item of catalog) expect(hasNativeExample(item.id), item.id + ' native registry consistency').toBe(supportsNative(item.id))
 })
 
 for (let start = 0; start < interactive.length; start += 12) {

@@ -104,3 +104,15 @@ Cards, Date Picker, Booking, Color Picker and Carousel use their independent pac
 ## Installed package audit
 
 After `npm run bootstrap`, run `npm run check:packages` to validate the installed Palm UI archives. The audit rejects Vue runtime dependencies in framework-independent manifests, missing Palm UI owners, dependency cycles, missing export targets (including type declarations and wildcard exports), and duplicate installed Palm UI copies. Synthetic fixtures test negative cases. The production build runs this check before TypeScript and Vite. Dev dependencies and external-package internals are intentionally outside this graph check.
+
+## Component coverage
+
+The catalog includes MentionInput, AudioPlayer and Notifications with independent engine bindings and both renderers. Public Vue component exports are checked against the actual installed package entry points in `e2e/public-component-coverage.spec.ts`. Compositional exports (Field, CalendarDatePicker, NavMenuPanel, ModalProvider, the Breadcrumb parts and Select parts) are searchable under the corresponding parent playground; they do not require duplicated standalone pages. The native registry and catalog are cross-checked, and the engine tests verify both renderers, public source imports and documentation. These checks complement the existing catalog visual/interaction tests.
+
+The installed package audit distinguishes required dependency cycles from optional integration edges. An absent optional peer is allowed, but any installed internal peer must resolve to the pinned gallery owner. The audit validates legacy entry fields and repeated wildcard substitutions. Published Markdown is compared against the actual source contents. Plyr is owned by @palmui/media, not by the gallery.
+
+### Button hover and motion audit
+
+The shared CSS package exercises every public Button and IconButton effect in Chromium, including interrupted disabled/aria-disabled transitions, original edge hit areas, reduced-motion across eight themes, touch and forced colors. The gallery compares actual Vue and Vanilla buttons through resting, hover-entry, midpoint, settled, exit and keyboard-focus states. Captured frames use real pointer input and deterministic animation sampling. CSS and geometry parity are asserted; RGBA differences are recorded diagnostically. The same exported effect lists drive the audit, so newly added presets cannot silently escape it.
+
+The expanded shared-style variant matrix covers all 406 supported combinations of appearance and effect in each token theme (3,248 combinations total), checking semantic foreground and resting surface, border preservation, effect color, contrast, geometry and real pointer hover. Button documentation distinguishes recommended pairings from API restrictions.

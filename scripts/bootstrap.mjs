@@ -10,7 +10,7 @@ const packed = join(temp, 'packages')
 mkdirSync(packed)
 const pins = {
   tokens: '1cf81476c9bd078bc2ac2c74eced886d48d061e4',
-  styles: '8cc8fc3566659b084dfab461d8363f6877319a67',
+  styles: '0a904f1cae5b19bca27d88a26e79bd845a87d99f',
   core: '0b5cd3c0a6394499a715700f7dd76bf912f3b159',
   modal: 'c858359731a818ccd8a9f92284818d9f03c95158',
   forms: 'eeb1196970c28c91f7eb6c4949e2afed68b7856d',

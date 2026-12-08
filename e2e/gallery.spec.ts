@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { catalog } from '../src/data/catalog'
 
 test('root hosts the original navigation and component collection', async ({ page }) => {
@@ -31,7 +31,7 @@ test('documentation and all Markdown API sources are published at root', async (
   for (const url of links) {
     const response = await request.get(url)
     expect(response.ok(), url).toBe(true)
-    expect(await response.text(), url).toMatch(/^#|^---/)
+    expect(await response.text(), url).toBe(readFileSync(new URL('..' + url, import.meta.url), 'utf8'))
   }
 })
 test('modal and drawer routes use the independent adapter and native dialog', async ({ page }) => {
