@@ -97,6 +97,22 @@ export function checkInstalledPackages(root) {
   const locations = new Map(names.map(name => [name, resolveManifest(root, name, root)]))
   const manifests = new Map(names.map(name => [name, read(locations.get(name))]))
   const edges = checkGraph(manifests)
+  // The private gallery pins the reviewed runtime versions. Published
+  // component manifests can use compatible SemVer ranges.
+  const external = new Map(Object.entries(gallery.dependencies ?? {}).filter(([name]) => !local(name)))
+  for (const [name, expected] of external) {
+    const installed = read(resolveManifest(root, name, root))
+    assert.equal(installed.name, name, 'Unexpected external dependency identity: ' + name)
+    assert.equal(installed.version, expected, 'Unexpected external dependency version: ' + name)
+  }
+  for (const [name, manifest] of manifests) {
+    const folder = dirname(locations.get(name))
+    for (const dep of dependencies(manifest).filter(dep => external.has(dep))) {
+      const installed = read(resolveManifest(folder, dep, root))
+      assert.equal(installed.name, dep, name + ' resolves unexpected external dependency identity: ' + dep)
+      assert.equal(installed.version, external.get(dep), name + ' resolves a different external dependency version: ' + dep)
+    }
+  }
   let exportsCount = 0, edgesCount = 0
   for (const [name, manifest] of manifests) {
     const folder = dirname(locations.get(name))

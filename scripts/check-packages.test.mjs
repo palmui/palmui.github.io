@@ -53,3 +53,23 @@ test('checks installed package identity and rejects nested duplicate owners',t=>
   put(join(forms,'node_modules',owner),manifest(owner))
   assert.throws(()=>checkInstalledPackages(root),/second installed copy/)
 })
+
+test('rejects outdated external engines at the root and in nested packages', t => {
+  const root = fixture(t)
+  const engine = '@example/engine'
+  const put = (dir, data) => {
+    mkdirSync(dir, {recursive:true})
+    writeFileSync(join(dir,'package.json'), JSON.stringify(data))
+    writeFileSync(join(dir,'index.js'), '')
+  }
+  put(root,{name:'gallery',dependencies:{[owner]:'^0.1.0',[engine]:'2.0.0'}})
+  const core = join(root,'node_modules',owner)
+  const installed = join(root,'node_modules',engine)
+  put(core,manifest(owner,{[engine]:'^2.0.0'}))
+  put(installed,manifest(engine,{}, {version:'1.0.0'}))
+  assert.throws(()=>checkInstalledPackages(root),/Unexpected external dependency version/)
+  put(installed,manifest(engine,{}, {version:'2.0.0'}))
+  assert.doesNotThrow(()=>checkInstalledPackages(root))
+  put(join(core,'node_modules',engine),manifest(engine,{}, {version:'1.0.0'}))
+  assert.throws(()=>checkInstalledPackages(root),/different external dependency version/)
+})
