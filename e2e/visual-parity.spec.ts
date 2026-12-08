@@ -33,7 +33,7 @@ const cases: Scenario[] = [
   { id:'breadcrumb',name:'collapsed-slash',selector:'.palm-ui-breadcrumb-link, .palm-ui-breadcrumb-separator, .palm-ui-breadcrumb-ellipsis',params:{variant:'collapsed',separator:'slash'},position:true },
   { id:'breadcrumb',name:'dropdown-dot',selector:'.palm-ui-breadcrumb-link, .palm-ui-breadcrumb-separator, .palm-ui-breadcrumb-disclosure',params:{variant:'dropdown',separator:'dot'},position:true },
   { id:'buttons',name:'primary-leading-trailing',selector:'.palm-ui-button, .palm-ui-button__content',params:{icon:'both',tone:'green'},position:true },
-  { id:'buttons',name:'text-underline',selector:'.palm-ui-button, .palm-ui-button__label',params:{variant:'text',effect:'underline-center'},position:true },
+  { id:'buttons',name:'text-underline',selector:'.palm-ui-button, .palm-ui-button__label',params:{variant:'text',effect:'underline-from-center'},position:true },
   { id:'buttons',name:'full-width-loading',selector:'.palm-ui-button',params:{fullWidth:'true',loading:'true'},position:true },
   { id:'icon-buttons',name:'outline-sm',selector:'.palm-ui-button',params:{variant:'outline',size:'sm',icon:'search'},position:true },
   { id:'icon-buttons',name:'loading-lg',selector:'.palm-ui-button',params:{size:'lg',loading:'true'},position:true },

@@ -159,7 +159,7 @@ export const english: Readonly<Record<string, string>> = {
   'Вертикальная заливка из центра': 'Vertical fill from center',
   'Подъём с мягкой тенью': 'Lift with soft shadow',
   'Свечение': 'Glow',
-  'Прорисовка контура': 'Outline reveal',
+  'Раскрытие контура слева направо': 'Outline wipe from left to right',
   'Пульсация тени': 'Shadow pulse',
   'Подъём с жёсткой тенью': 'Lift with hard shadow',
   'Нажатие с жёсткой тенью': 'Press with hard shadow',

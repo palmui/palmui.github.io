@@ -26,7 +26,7 @@ SOFTWARE.
 
 ## Date picker
 
-The gallery uses the MIT-licensed @shelamkoff/date-picker 0.1.0 archive retained in `palmui/date-picker/vendor/date-picker-6de3c1e-range.tgz` (Git blob `4cf9db7261616c494bb2875019b239bc6f96172f`). The archive includes source and its original MIT license; it is installed from the pinned date-picker repository by bootstrap. A byte-identical fixture remains in the filters package for its own tests. See the date-picker repository's THIRD_PARTY_NOTICES.md for provenance.
+The gallery uses the unified MIT-licensed `@shelamkoff/date-picker@0.2.0` engine, built once from the verified [upstream source revision](https://github.com/Shelamkoff/date-picker/commit/cd4978e7c802db3da8f89357493608b30a1c2109). The old modified fixtures have been removed from the independent Palm DatePicker and Filters repositories.
 
 ## Carousel and color picker
 

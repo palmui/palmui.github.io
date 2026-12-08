@@ -97,8 +97,8 @@ export function checkInstalledPackages(root) {
   const locations = new Map(names.map(name => [name, resolveManifest(root, name, root)]))
   const manifests = new Map(names.map(name => [name, read(locations.get(name))]))
   const edges = checkGraph(manifests)
-  // Gallery versions are an exact runtime baseline, independent of the public
-  // libraries' compatible SemVer ranges. Catch stale nested engine copies too.
+  // The private gallery pins the reviewed runtime versions. Published
+  // component manifests can use compatible SemVer ranges.
   const external = new Map(Object.entries(gallery.dependencies ?? {}).filter(([name]) => !local(name)))
   for (const [name, expected] of external) {
     const installed = read(resolveManifest(root, name, root))

@@ -96,7 +96,7 @@ export function resolvePlaygroundRoute(url: URL) {
   if (url.hash === '#select' && params.get('variant') === 'alternative') params.set('variant', 'typeahead')
   if (url.hash === '#spinner' && params.get('variant') === 'youtube') params.set('variant', 'sweeping-arc')
   if (url.hash === '#buttons' || url.hash === '#icon-buttons') {
-    const legacyEffects = new Map([['bloom', 'scale-fill'], ['volt', 'inset-to-outline'], ['phenomenon', 'radial-fill'], ['brutalist', 'shadow-press'], ['shadow-grow', 'soft-shadow-lift'], ['hard-shadow', 'hard-shadow-lift'], ['pulse', 'shadow-pulse']])
+    const legacyEffects = new Map([['bloom', 'scale-fill'], ['volt', 'inset-to-outline'], ['phenomenon', 'radial-fill'], ['brutalist', 'shadow-press'], ['shadow-grow', 'soft-shadow-lift'], ['hard-shadow', 'hard-shadow-lift'], ['pulse', 'shadow-pulse'], ['fill-x', 'fill-center-x'], ['fill-y', 'fill-center-y'], ['underline-left', 'underline-from-left'], ['underline-right', 'underline-from-right'], ['underline-center', 'underline-from-center'], ['border-draw', 'border-wipe-right']])
     const canonical = legacyEffects.get(params.get('effect') ?? '')
     if (canonical) params.set('effect', canonical)
   }

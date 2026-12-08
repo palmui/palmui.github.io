@@ -19,12 +19,12 @@ const select = (key: string, initial: string, values: readonly string[], group: 
 const buttonEffectLabels: Record<ButtonEffect, string> = {
   none: 'Без эффекта', 'scale-fill': 'Масштабирование заливки из центра', 'inset-to-outline': 'Подложка в контур', 'radial-fill': 'Радиальная заливка',
   'fill-up': 'Заливка снизу вверх', 'fill-down': 'Заливка сверху вниз', 'fill-left': 'Заливка справа налево',
-  'fill-right': 'Заливка слева направо', 'fill-x': 'Горизонтальная заливка из центра', 'fill-y': 'Вертикальная заливка из центра',
-  'soft-shadow-lift': 'Подъём с мягкой тенью', glow: 'Свечение', 'border-draw': 'Прорисовка контура',
+  'fill-right': 'Заливка слева направо', 'fill-center-x': 'Горизонтальная заливка из центра', 'fill-center-y': 'Вертикальная заливка из центра',
+  'soft-shadow-lift': 'Подъём с мягкой тенью', glow: 'Свечение', 'border-wipe-right': 'Раскрытие контура слева направо',
   'shadow-pulse': 'Пульсация тени', 'hard-shadow-lift': 'Подъём с жёсткой тенью', 'shadow-press': 'Нажатие с жёсткой тенью',
   'shadow-slide': 'Сдвиг с тенью', 'ring-pulse': 'Расходящееся кольцо',
-  'underline-left': 'Подчёркивание слева направо', 'underline-right': 'Подчёркивание справа налево',
-  'underline-center': 'Подчёркивание из центра',
+  'underline-from-left': 'Подчёркивание слева направо', 'underline-from-right': 'Подчёркивание справа налево',
+  'underline-from-center': 'Подчёркивание из центра',
 }
 const buttonEffect = (effects: readonly ButtonEffect[]): PropControl => ({
   ...select('effect', 'none', []), label: 'Эффект', options: effects.map(value => ({ value, label: buttonEffectLabels[value] })),
@@ -57,7 +57,7 @@ function baseDefinition(id: string): PlaygroundDefinition {
     controls: [select('layout', 'playlist', ['compact', 'standard', 'playlist'], 'layout'), select('timeline', 'waveform', ['waveform', 'progress'], 'appearance')],
   }
   if (id === 'notifications') return {
-    ...base, component: 'Notifications', family: 'notifications',
+    ...base, component: 'ToastNotifications', family: 'notifications',
     note: 'Покажите уведомления нескольких типов, измените позицию или очистите очередь.',
     docs: 'Notifys управляет очередью, закрытием, прогрессом и временем жизни. Адаптер Palm UI выводит сообщение безопасным текстом.',
     controls: [select('tone', 'success', ['simple', 'success', 'info', 'warning', 'error'], 'appearance', false), text('message', 'Изменения сохранены', 'content'), select('position', 'bottom-right', ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'], 'layout'), number('duration', 4000), toggle('showProgress', true, 'behavior'), toggle('pauseOnHover', true, 'behavior'), toggle('expand', false, 'appearance'), {...text('title', 'Всё готово'), visibleWhen: {key:'expand', value:true}}],
@@ -649,7 +649,7 @@ function baseDefinition(id: string): PlaygroundDefinition {
   if (id === 'breadcrumb') return { ...base, component: 'Breadcrumb', family: 'breadcrumb', note: 'Путь из ссылок, заменяемых разделителей и текущей страницы.', docs: 'Составной API: Breadcrumb, List, Item, Link, Page, Separator и Ellipsis. Для RouterLink передайте компонент в as у BreadcrumbLink. Текущий пункт — текст с aria-current="page". Направление LTR; меню является отдельной композицией.', controls: [text('home', 'Главная', 'content', false), text('section', 'Компоненты', 'content', false), text('page', 'Breadcrumb', 'content', false), text('label', 'Хлебные крошки'), select('variant', 'basic', ['basic', 'collapsed', 'dropdown'], 'appearance', false), select('separator', 'chevron', ['chevron', 'slash', 'dot'], 'appearance', false)] }
   if (id === 'tabs') return { ...base, component: 'Tabs', family: 'misc', docs: 'Четыре варианта: underline, pill, segmented и segmented-flush без внешней рамки и внутреннего зазора. Один индикатор плавно меняет положение и ширину. Стрелки, Home и End переключают вкладки с пропуском недоступных.', controls: [valueText('overview'), text('label', 'Вкладки проекта'), text('first', 'Обзор', 'content', false), text('second', 'Настройки', 'content', false), text('third', 'История', 'content', false), text('text', 'Всё важное о вашем проекте.', 'content', false), select('variant', 'underline', ['underline', 'pill', 'segmented', 'segmented-flush']), size(), toggle('fullWidth', false, 'appearance'), toggle('animateContent', true, 'behavior'), toggle('disableLast', false, 'state')] }
   if (id === 'top-menu') return { ...base, component: 'NavMenu', family: 'navigation', docs: 'Навигация с общей или отдельными панелями, мегаменю, группами и внешними ссылками. На узком контейнере — мобильное меню с раскрывающимися разделами. Содержимое расширяется типизированными слотами.', note: 'Откройте раздел мышью или стрелкой вниз. Escape закрывает панель и возвращает фокус.', controls: [text('brand','palm.','content',false),text('action','Начать','content',false),text('label','Основная навигация'),valueText('inputs'),text('currentPath',''),select('indicator','pill',['pill','underline','underline-reveal','none']),{...select('underlineOrigin','center',['left','center','right']),visibleWhen:{key:'indicator',value:'underline-reveal'}},select('size','md',['sm','md']),select('align','start',['start','center','end']),{...select('layout','featured',['list','grid','featured'],'content',false),help:'Оформление панели «Продукт».'},select('listStyle','icons',['plain','icons','cards','bulleted','numbered'],'content',false),toggle('viewport',true,'appearance'),toggle('showActions',true,'content'),toggle('defaultMobileOpen',false,'state'),toggle('modal',true,'behavior'),number('mobileBreakpoint',600),number('delayDuration',150),number('skipDelayDuration',300)] }
-  return { ...base, component: id === 'colors' ? 'Color tokens' : 'Typography', family: 'foundation', note: id === 'colors' ? 'Нажмите на цвет, чтобы скопировать CSS-переменную.' : 'Шкала типографики и токены текста Palm UI.', controls: [] }
+  return { ...base, component: id === 'colors' ? 'Color system' : 'Typography', family: 'foundation', note: id === 'colors' ? 'Нажмите на цвет, чтобы скопировать CSS-переменную.' : 'Шкала типографики и токены текста Palm UI.', controls: [] }
 }
 
 export function definitionFor(id: string): PlaygroundDefinition {

@@ -22,17 +22,17 @@ for (const renderer of ['vue', 'vanilla']) {
     })
   }
   test('underline effect follows text variant in ' + renderer, async ({ page }) => {
-    await page.goto('/?renderer=' + renderer + '&variant=text&effect=underline-center#buttons')
+    await page.goto('/?renderer=' + renderer + '&variant=text&effect=underline-from-center#buttons')
     const button = page.locator('.preview-example').getByRole('button')
-    await expect(button).toHaveAttribute('data-effect', 'underline-center')
+    await expect(button).toHaveAttribute('data-effect', 'underline-from-center')
     await expect(button.locator('.palm-ui-button__label')).toBeVisible()
-    await page.goto('/?renderer=' + renderer + '&variant=primary&effect=underline-center#buttons')
-    await expect(button).not.toHaveAttribute('data-effect', 'underline-center')
+    await page.goto('/?renderer=' + renderer + '&variant=primary&effect=underline-from-center#buttons')
+    await expect(button).not.toHaveAttribute('data-effect', 'underline-from-center')
   })
 }
 
 for (const renderer of ['vue', 'vanilla']) {
-  for (const effect of ['inset-to-outline', 'radial-fill', 'shadow-press', 'scale-fill', 'soft-shadow-lift', 'hard-shadow-lift', 'shadow-pulse']) {
+  for (const effect of ['inset-to-outline', 'radial-fill', 'shadow-press', 'scale-fill', 'soft-shadow-lift', 'hard-shadow-lift', 'shadow-pulse', 'fill-center-x', 'fill-center-y', 'border-wipe-right']) {
     test(effect + ' is a public button effect in ' + renderer, async ({ page }) => {
       await page.goto('/?renderer=' + renderer + '&effect=' + effect + '#buttons')
       await expect(page.locator('.preview-example').getByRole('button')).toHaveAttribute('data-effect', effect)

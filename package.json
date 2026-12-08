@@ -23,7 +23,7 @@
   "dependencies": {
     "@shelamkoff/carousel": "2.0.0",
     "@shelamkoff/color-picker": "1.1.0",
-    "@shelamkoff/date-picker": "0.1.0",
+    "@shelamkoff/date-picker": "0.2.0",
     "@shikijs/core": "4.6.0",
     "@shikijs/engine-javascript": "4.6.0",
     "@shikijs/langs": "4.6.0",
