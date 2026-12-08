@@ -2,6 +2,20 @@ import { test, expect, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { comparePixels, type PixelParity } from './pixel-parity'
 
+// Previous successful Chromium and Firefox/WebKit runs (48171499991,
+// 48182784123) contain 476 comparisons per engine. All captured images
+// have equal dimensions. Only these cases had nonzero pixel differences.
+// These measured regression ceilings are characterization, not independent
+// design approval. Do not increase them to make a failing test green.
+const characterizedPixelDifferences: Record<string, Partial<Record<'chromium' | 'firefox' | 'webkit', number>>> = {
+  'cookie-consent/settings-draft': { chromium: 0.011961421268666114, firefox: 0.013220518244315176, webkit: 0.011961421268666114 },
+  'notification-bell/unread': { chromium: 0.029819995662546082, firefox: 0.03253090435914119, webkit: 0.029819995662546082 },
+  'notification-bell/overflow-sm': { chromium: 0.036284470246734396, firefox: 0.039308176100628936, webkit: 0.036284470246734396 },
+  'table/staff-table': { chromium: 0.00035450935904707883 },
+  'tone-picker/all': { chromium: 0.7813988946064417 },
+  'top-menu/desktop': { webkit: 0.004111842105263158 },
+}
+
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
   { id:'password-input',name:'standard',selector:'.palm-ui-password-input .palm-ui-input, .palm-ui-password-input__toggle, .palm-ui-password-strength__bars',position:true },
@@ -199,7 +213,7 @@ async function openScenario(page:Page,scenario:Scenario){
 }
 function params(s:Scenario,renderer:string){return new URLSearchParams({renderer,...s.params}).toString()}
 for(const scenario of cases){
-  test(`visual parity ${scenario.id} / ${scenario.name}`,async({page,context},testInfo)=>{
+  test(`visual parity ${scenario.id} / ${scenario.name}`,async({page,context,browserName},testInfo)=>{
     test.setTimeout(120000)
     if(scenario.id.startsWith('video-')) await context.route('https://i.ytimg.com/**', route => route.fulfill({ contentType:'image/svg+xml', body:'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><rect width="480" height="270" fill="#334155"/></svg>' }))
     const vanilla=await context.newPage()
@@ -235,7 +249,7 @@ for(const scenario of cases){
         const result = {profile,vue,native,differences,pixels:null as PixelParity|null}
         rows.push(result)
         // A geometry/style difference is recorded rather than hidden behind a screenshot threshold.
-        // Report all differences; the hard gate is missing controls or document overflow.
+        // Geometry/style parity is a separate gate; compare captured pixels below.
         expect.soft(vue.controls.length,`${scenario.id} ${profile.theme} Vue controls`).toBeGreaterThan(0)
         expect.soft(native.controls.length,`${scenario.id} ${profile.theme} Vanilla controls`).toBeGreaterThan(0)
         expect.soft(vue.documentOverflow,`${scenario.id} ${profile.theme} Vue document overflow`).toBeLessThanOrEqual(1)
@@ -249,6 +263,10 @@ for(const scenario of cases){
             vanilla.locator(scenario.capture??preview).screenshot({path:testInfo.outputPath(name+'-vanilla.png'),animations:'disabled',caret:'hide'}),
           ])
           result.pixels=await comparePixels(page,vuePng,nativePng)
+          const limit=characterizedPixelDifferences[scenario.id+'/'+scenario.name]?.[browserName]??0
+          const label=scenario.id+'/'+scenario.name+' '+profile.theme+' '+browserName
+          expect.soft(result.pixels.comparable,label+' equal screenshot dimensions').toBe(true)
+          expect.soft(result.pixels.mismatchPercent??Infinity,label+' pixel regression (%)').toBeLessThanOrEqual(limit)
           console.log('PARITY_PIXELS '+JSON.stringify({id:scenario.id,variant:scenario.name,project:testInfo.project.name,profile,...result.pixels}))
         }
       }
