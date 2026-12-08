@@ -1007,7 +1007,6 @@ export const english: Readonly<Record<string, string>> = {
   "Audio сохраняет состояние воспроизведения и плейлист независимо от представления. Palm UI связывает его CSS-переменные с активной темой.": "Audio owns playback state and the playlist independently of the view. Palm UI maps its CSS variables to the active theme.",
   "Notifys управляет очередью, закрытием, прогрессом и временем жизни. Адаптер Palm UI выводит сообщение безопасным текстом.": "Notifys manages the queue, dismissal, progress and lifetime. Palm UI renders messages as safe text.",
   "Упоминание пользователя": "Mention input",
-  "Очистить поле": "Clear field",
   "Выбранный пользователь": "Selected user",
   "Показать уведомление": "Show notification",
   "Очистить уведомления": "Clear notifications",

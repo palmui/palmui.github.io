@@ -18,8 +18,8 @@ function clear() { mention.value?.clear(); selected.value = '' }
 
 <template>
   <div class="palm-engine-demo">
-    <textarea v-if="mode === 'textarea'" :key="revision" ref="editor" rows="4" class="palm-ui-input palm-engine-editor" :aria-label="t('Упоминание пользователя')" />
-    <div v-else :key="revision" ref="editor" contenteditable="true" role="textbox" aria-multiline="true" class="palm-ui-input palm-engine-editor palm-ui-mention-editor" :aria-label="t('Упоминание пользователя')" />
+    <textarea v-if="mode === 'textarea'" :key="'textarea:' + revision" ref="editor" rows="4" class="palm-ui-input palm-engine-editor" :aria-label="t('Упоминание пользователя')" />
+    <div v-else :key="'contenteditable:' + revision" ref="editor" contenteditable="true" role="textbox" aria-multiline="true" class="palm-ui-input palm-engine-editor palm-ui-mention-editor" :aria-label="t('Упоминание пользователя')" />
     <output aria-live="polite">{{ t('Выбранный пользователь') }}: {{ selected || '—' }}</output>
     <div class="palm-engine-actions"><button type="button" class="palm-ui-button palm-ui-button--secondary" @click="clear">{{ t('Очистить поле') }}</button></div>
   </div>
