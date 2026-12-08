@@ -82,6 +82,16 @@ function nativeOverlayCode(id: string, values: PlaygroundValues, t: (message: st
   ].join('\n')
 }
 
+/** Keep shared CSS first and avoid repeated side-effect imports in copied SFCs. */
+function standaloneStyles(script: string, required: readonly string[]): string {
+  const styles = new Set(required)
+  const rest = script.replace(/^import ['"]([^'"]+\.css)['"];?\s*$/gm, (_, path: string) => {
+    styles.add(path)
+    return ''
+  })
+  return [...styles].map(path => "import '" + path + "'").join('\n') + '\n' + rest.trimStart()
+}
+
 /** Export a small, standalone example, not the playground implementation. */
 export function exampleCode(definition: PlaygroundDefinition, values: PlaygroundValues, t: (message: string) => string = message => message, language: GalleryLanguage = 'ru', previewRadius?: PreviewEnvironment['radius']): string {
   if (definition.family === 'overlay' && values.renderer === 'vanilla') return nativeOverlayCode(definition.id, values, t)
@@ -943,6 +953,12 @@ const groups = computed(() => scopes
     ]
   }
   const componentImports: string[] = []
+  const requiredStyles = new Set(['@palmui/tokens/palm.css', '@palmui/styles/index.css'])
+  const addStyle = (family: string) => requiredStyles.add('@palmui/' + family + '/styles.css')
+  if (modalImports.length) addStyle('modal')
+  if (formsImports.length) addStyle('forms')
+  if (selectImports.length || formsImports.some(name => ['PhoneInput', 'SearchInput'].includes(name))) addStyle('select')
+  if (popoverImports.length || formsImports.some(name => ['PhoneInput', 'SearchInput', 'EmailInput'].includes(name))) addStyle('popover')
   const filterImports = [...imports].filter(name => ["compileFilter","emptyFilter","filterOperators","parseFilter","serializeFilter","type FilterCombinator","type FilterExpression","type FilterGroup","type FilterNode","type FilterOperator","type FilterRule","type FilterScalar","type FilterValue","type FilterView"].includes(name))
   for (const name of filterImports) imports.delete(name)
   if (filterImports.length) componentImports.push(`import { ${filterImports.join(', ')} } from '@palmui/filters'\n`)
@@ -950,12 +966,18 @@ const groups = computed(() => scopes
     const group = [...imports].filter(name => names.includes(name))
     if (!group.length) continue
     for (const name of group) imports.delete(name)
+    // A component may compose controls from another family internally.
+    if (['date-picker', 'booking', 'color-picker', 'navigation', 'filters'].includes(family)) addStyle('forms')
+    if (['navigation', 'table', 'filters'].includes(family)) addStyle('popover')
+    if (family === 'filters') addStyle('select')
+    if (family === 'navigation' && group.includes('NavMenu') || family === 'feedback' && group.some(name => ['Tour', 'CookieConsent'].includes(name))) addStyle('modal')
     componentImports.push(`import { ${group.join(', ')} } from '@palmui/vue-${family}'\nimport '@palmui/${family}/styles.css'\n`)
     if (family === 'media' && group.includes('VideoCard')) componentImports.push("import '@palmui/modal/styles.css'\n")
     if (family === 'booking' && group.includes('AppointmentBooking')) componentImports.push("import '@palmui/date-picker/styles.css'\n")
     if (family === 'date-picker' || family === 'color-picker' || family === 'booking' && group.includes('AppointmentBooking')) componentImports.push("import '@palmui/popover/dropdown-menu.css'\n")
   }
-  const script = `${vue.size ? `import { ${[...vue].join(', ')} } from 'vue'\n` : ''}${extraImports}${imports.size ? `import { ${[...imports].join(', ')} } from '@/components/ui'\n` : ''}${modalImports.length ? `import { ${modalImports.join(', ')} } from '@palmui/vue-modal'\n` : ''}${primitiveImports.length ? `import { ${primitiveImports.join(', ')} } from '@palmui/vue-primitives'\n` : ''}${formsImports.length ? `import { ${formsImports.join(', ')} } from '@palmui/vue-forms'\n` : ''}${popoverImports.length ? `import { ${popoverImports.join(', ')} } from '@palmui/vue-popover'\n${popoverImports.includes('Link') ? "import '@palmui/popover/link-preview.css'\n" : ''}` : ''}${selectImports.length ? `import { ${selectImports.join(', ')} } from '@palmui/vue-select'\n` : ''}${componentImports.join('')}${declarations.length ? `\n${declarations.join('\n')}\n` : ''}`
+  const scriptWithoutStyles = `${vue.size ? `import { ${[...vue].join(', ')} } from 'vue'\n` : ''}${extraImports}${imports.size ? `import { ${[...imports].join(', ')} } from '@/components/ui'\n` : ''}${modalImports.length ? `import { ${modalImports.join(', ')} } from '@palmui/vue-modal'\n` : ''}${primitiveImports.length ? `import { ${primitiveImports.join(', ')} } from '@palmui/vue-primitives'\n` : ''}${formsImports.length ? `import { ${formsImports.join(', ')} } from '@palmui/vue-forms'\n` : ''}${popoverImports.length ? `import { ${popoverImports.join(', ')} } from '@palmui/vue-popover'\n${popoverImports.includes('Link') ? "import '@palmui/popover/link-preview.css'\n" : ''}` : ''}${selectImports.length ? `import { ${selectImports.join(', ')} } from '@palmui/vue-select'\n` : ''}${componentImports.join('')}${declarations.length ? `\n${declarations.join('\n')}\n` : ''}`
+  const script = standaloneStyles(scriptWithoutStyles, [...requiredStyles])
   const style = extraStyles ? `\n\n<style>\n${extraStyles}\n</style>` : ''
   return `<script setup lang="ts">\n${script}</script>\n\n<template>\n${template.split('\n').map(line => `  ${line}`).join('\n')}\n</template>${style}`
 }
