@@ -37,3 +37,58 @@ jobs:
           path: artifacts/dependency-audit.json
           retention-days: 30
           if-no-files-found: warn
+  transitive:
+    name: Audit resolved transitive dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install exact gallery snapshot and retain resolved lockfile
+        id: bootstrap
+        run: |
+          npm run bootstrap -- --audit-lock
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          const read = path => JSON.parse(readFileSync(path, 'utf8'))
+          const lock = read('package-lock.json')
+          assert.ok(lock.lockfileVersion >= 2 && lock.packages?.[''], 'Missing resolved lockfile')
+          const manifest = read('package.json')
+          for (const name of Object.keys(manifest.dependencies)) {
+            const path = 'node_modules/' + name
+            assert.ok(lock.packages[path]?.version, 'Missing locked dependency: ' + name)
+            assert.equal(read(path + '/package.json').version, lock.packages[path].version, 'Installed version mismatch: ' + name)
+          }
+          NODE
+      - name: Audit runtime dependency tree
+        if: ${{ !cancelled() && steps.bootstrap.outcome == 'success' }}
+        run: |
+          mkdir -p artifacts
+          status=0
+          npm audit --omit=dev --json --audit-level=high --registry=https://registry.npmjs.org/ > artifacts/npm-audit-runtime.json || status=$?
+          node -e 'const r=require("./artifacts/npm-audit-runtime.json"); if(r.error || r.auditReportVersion!==2 || !r.metadata?.dependencies?.total) process.exit(1); console.log(JSON.stringify(r.metadata))'
+          exit "$status"
+      - name: Audit complete dependency tree (including development)
+        if: ${{ !cancelled() && steps.bootstrap.outcome == 'success' }}
+        run: |
+          mkdir -p artifacts
+          status=0
+          npm audit --include=dev --json --audit-level=high --registry=https://registry.npmjs.org/ > artifacts/npm-audit-full.json || status=$?
+          node -e 'const r=require("./artifacts/npm-audit-full.json"); if(r.error || r.auditReportVersion!==2 || !r.metadata?.dependencies?.total) process.exit(1); console.log(JSON.stringify(r.metadata))'
+          exit "$status"
+      - name: Retain audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: transitive-dependency-audit
+          path: |
+            artifacts/npm-audit-runtime.json
+            artifacts/npm-audit-full.json
+            package-lock.json
+          retention-days: 30
+          if-no-files-found: warn

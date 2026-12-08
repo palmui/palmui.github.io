@@ -62,8 +62,10 @@ function checkout(name) {
   if (execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim() !== revision) throw new Error('Unexpected dependency revision: ' + name)
   return cwd
 }
-function install(cwd, names = []) {
-  run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...(names.length ? ['--no-save', ...names.map(archive)] : [])], cwd)
+// Audit mode is for disposable CI checkouts: retain the exact resolved root lockfile.
+const auditLock = process.argv.includes('--audit-lock')
+function install(cwd, names = [], saveLock = false) {
+  run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...(names.length ? [...(saveLock ? ['--save', '--package-lock'] : ['--no-save']), ...names.map(archive)] : [])], cwd)
 }
 function pack(cwd, name, workspace) {
   run(npm, ['pack', '--pack-destination', packed, ...(workspace ? ['--workspace', workspace] : [])], cwd)
@@ -149,7 +151,7 @@ try {
     mkdirSync(join(source, 'dist'), { recursive: true })
     pack(source, name)
   }
-  install(root, ['mention-engine', 'audio-engine', 'notifications-engine', 'tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'vue-cards', 'vue-date-picker', 'vue-booking', 'vue-color-picker', 'carousel', 'carousel-engine', 'vue-carousel', 'media', 'vue-media'])
+  install(root, ['mention-engine', 'audio-engine', 'notifications-engine', 'tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'vue-cards', 'vue-date-picker', 'vue-booking', 'vue-color-picker', 'carousel', 'carousel-engine', 'vue-carousel', 'media', 'vue-media'], auditLock)
   console.log('Palm UI gallery dependencies installed from pinned public commits and exact npm releases.')
 } finally {
   rmSync(temp, { recursive: true, force: true, maxRetries: 3 })
