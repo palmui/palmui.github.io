@@ -183,8 +183,8 @@ function baseDefinition(id: string): PlaygroundDefinition {
       ],
     }
   }
-  if (id === 'time-slots') return {
-    ...base, component: 'TimeSlots', family: 'booking', note: '',
+  if (id === 'time-slot-picker') return {
+    ...base, component: 'TimeSlotPicker', family: 'booking', note: '',
     docs: 'Передайте список slots с уникальными id и подписями label. v-model хранит ID выбранного слота. Недоступные слоты задаются через disabled. Слот slot изменяет содержимое карточки.',
     controls: [valueText('09:30'), text('label', 'Время записи'),
       { ...select('variant', 'soft', []), label: 'Стиль выбора', options: [

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue'
 import AppointmentBooking from '../ui/AppointmentBooking.vue'
-import TimeSlots from '../ui/TimeSlots.vue'
+import TimeSlotPicker from '../ui/TimeSlotPicker.vue'
 import type { AppointmentRequest, AppointmentSelection } from '../ui'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
 import { exampleDate, exampleDays, exampleSlots } from './bookingExample'
@@ -20,7 +20,7 @@ watch(selection, () => { result.value = undefined })
 
 <template>
   <div class="input-preview" :class="{ 'booking-preview': id === 'appointment-booking' }">
-    <TimeSlots v-if="id === 'time-slots'" :model-value="text('value') || null" :slots="exampleSlots" :label="text('label')"
+    <TimeSlotPicker v-if="id === 'time-slot-picker'" :model-value="text('value') || null" :slots="exampleSlots" :label="text('label')"
       :variant="choice('variant', ['soft', 'solid'], 'soft')"
       :layout="choice('layout', ['grid', 'list'], 'grid')" :columns="number('columns')" :disabled="flag('disabled')" :required="flag('required')"
       :empty-label="t('Нет доступных слотов')" :unavailable-label="t('Недоступно')" @update:model-value="setModel" />

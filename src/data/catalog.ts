@@ -24,7 +24,7 @@ export const catalogGroups: readonly { title: string; items: readonly CatalogIte
       { id: 'date-picker', title: 'DatePicker', description: 'Календарь и колёса для даты, времени, диапазона и нескольких дат.', keywords: 'date picker calendar wheel time range multiple календарь дата время колесо диапазон' },
       { id: 'time-picker', title: 'TimePicker', description: 'Поле времени с отдельными колёсами часов и минут.', keywords: 'time picker время часы минуты wheel' },
       { id: 'period-picker', title: 'PeriodPicker', description: 'Выбор месяца или года с сеткой или колёсами.', keywords: 'period month year picker месяц год период' },
-      { id: 'time-slots', title: 'TimeSlots', description: 'Выбор времени из набора слотов.', keywords: 'time slots radio расписание время слот' },
+      { id: 'time-slot-picker', title: 'TimeSlotPicker', description: 'Выбор времени из набора слотов.', keywords: 'time slot picker radio расписание выбор времени слот' },
       { id: 'appointment-booking', title: 'AppointmentBooking', description: 'Запись с выбором даты и времени.', keywords: 'appointment booking запись календарь неделя месяц слоты' },
       { id: 'fields', title: 'Input', description: 'Текстовое поле с меткой, слотами, маской, ограничением длины и вариантом с подчёркиванием.', keywords: 'поля формы input textarea mask маска underline счётчик длина validation' },
       { id: 'input-group', title: 'InputGroup', description: 'Поле, дополнения и кнопки в одной рамке.', keywords: 'input group составное поле слот префикс суффикс иконка select' },

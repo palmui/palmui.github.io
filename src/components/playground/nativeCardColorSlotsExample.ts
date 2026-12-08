@@ -1,6 +1,6 @@
 import { mountProfileCard, type NativeProfileCardOptions } from '@palmui/cards'
 import { mountColorPicker, type NativeColorPickerOptions } from '@palmui/color-picker'
-import { mountTimeSlots, type NativeTimeSlotsOptions } from '@palmui/booking'
+import { mountTimeSlotPicker, type NativeTimeSlotPickerOptions } from '@palmui/booking'
 import { example, json, type NativeExample } from './nativeExampleFactory'
 import { profileCardPhoto, profileCardStats } from './profileCardExample'
 import { exampleSlots } from './bookingExample'
@@ -37,16 +37,16 @@ export function nativeCardColorSlotsExample(id: string, values: PlaygroundValues
     const result=example('color-picker',['mountColorPicker'],'<div class="input-preview" data-demo="field"></div>', 'const binding = mountColorPicker(el("field"), '+json(initial)+')\n// binding.destroy() when the preview is disposed',(_root,el)=>{binding=mountColorPicker(el('field'),initial);return ()=>{binding?.destroy();binding=undefined}},['@palmui/popover/dropdown-menu.css'])
     return {...result,update(v,tr,lang){binding?.update(options(v,tr,lang))}}
   }
-  if (id === 'time-slots') {
-    const options=(v:PlaygroundValues,tr:Translate):NativeTimeSlotsOptions=>({
+  if (id === 'time-slot-picker') {
+    const options=(v:PlaygroundValues,tr:Translate):NativeTimeSlotPickerOptions=>({
       slots:exampleSlots,value:str(v,'value')||null,label:str(v,'label'),variant:choice(v,'variant',['soft','solid'],'soft'),
       layout:choice(v,'layout',['grid','list'],'grid'),columns:typeof v.columns==='number'?v.columns:3,
       disabled:flag(v,'disabled'),required:flag(v,'required'),emptyLabel:tr('Нет доступных слотов'),unavailableLabel:tr('Недоступно'),
       onChange:value=>onUpdate('value',value),
     })
-    let binding:ReturnType<typeof mountTimeSlots>|undefined
+    let binding:ReturnType<typeof mountTimeSlotPicker>|undefined
     const initial=options(values,t)
-    const result=example('booking',['mountTimeSlots'],'<div class="input-preview" data-demo="field"></div>', 'const binding = mountTimeSlots(el("field"), '+json(initial)+')\n// binding.destroy() when the preview is disposed',(_root,el)=>{binding=mountTimeSlots(el('field'),initial);return ()=>{binding?.destroy();binding=undefined}})
+    const result=example('booking',['mountTimeSlotPicker'],'<div class="input-preview" data-demo="field"></div>', 'const binding = mountTimeSlotPicker(el("field"), '+json(initial)+')\n// binding.destroy() when the preview is disposed',(_root,el)=>{binding=mountTimeSlotPicker(el('field'),initial);return ()=>{binding?.destroy();binding=undefined}})
     return {...result,update(v,tr){binding?.update(options(v,tr))}}
   }
 }

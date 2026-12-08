@@ -186,9 +186,9 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
     template = component(definition.component, ['label', 'format', 'appearance', 'size'], 'v-model="value" :options="options"')
   } else if (definition.family === 'booking') {
     vue.add('shallowRef')
-    if (id === 'time-slots') {
+    if (id === 'time-slot-picker') {
       declarations.push(`const value = shallowRef<string | null>(${js(str('value') || null)})`, `const slots = ${js(exampleSlots)}`)
-      template = component('TimeSlots', ['label', 'variant', 'layout', 'columns', 'disabled', 'required'],
+      template = component('TimeSlotPicker', ['label', 'variant', 'layout', 'columns', 'disabled', 'required'],
         `v-model="value" :slots="slots" empty-label="${html(t('Нет доступных слотов'))}" unavailable-label="${html(t('Недоступно'))}"`)
     } else {
       imports.add('type AppointmentRequest')
@@ -896,7 +896,7 @@ const groups = computed(() => scopes
     'cards': ['ProfileCard','type ProfileCardStat','type ProfileCardProps'],
     'color-picker': ['ColorPicker','type ColorPickerProps'],
     'date-picker': ['DatePicker','CalendarDatePicker','TimePicker','PeriodPicker','type DatePickerOptions','type DatePickerProps','type DatePickerValue','type CalendarDatePickerProps','type CalendarPickerOptions','type TimePickerOptions','type TimePickerProps','type PeriodPickerOptions','type PeriodPickerProps','type DateRangePreset','type CalendarRange','type CalendarSelectionMode','type CalendarSelectionValue'],
-    'booking': ['TimeSlots','AppointmentBooking','type TimeSlot','type TimeSlotsProps','type BookingDay','type AppointmentSelection','type AppointmentRequest','type AppointmentBookingLabels'],
+    'booking': ['TimeSlotPicker','AppointmentBooking','type TimeSlot','type TimeSlotPickerProps','type BookingDay','type AppointmentSelection','type AppointmentRequest','type AppointmentBookingLabels'],
     "filters": ["DataFilters","type DataFiltersProps","type DataFiltersLabels","type FilterField","type FilterOption","type FilterValueSlot"],
     "upload": ["FileUpload","FileDropzone","ImageUpload","type FileDropzoneProps","type FileUploadContext","type FileUploadItem","type FileUploadLabels","type FileUploadProps","type FileUploadRejection","type FileUploadRejectReason","type FileUploadStatus","type FileUploadTransport","type ImageUploadProps","type FileUploadEvents","type FileUploadSlots"],
     "table": ["Table","type TableBulkActionsOptions","type TableBulkActionsSlot","type TableCellSlot","type TableColumn","type TableProps","type TableRowAction","type TableRowKey","type TableSort","type TableValue"],

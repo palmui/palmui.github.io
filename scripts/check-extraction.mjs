@@ -35,7 +35,7 @@ const contracts = {
   "src/components/ui/video-embed/source.ts": "export { resolveVideoSource, formatVideoDuration } from '@palmui/media'\nexport type { VideoSource } from '@palmui/media'",
   "src/components/ui/steppers/types.ts": "export type { StepperStyle, StepperAppearance, StepperOptions } from '@palmui/vue-forms'",
   "src/components/ui/date-picker/types.ts": "export type { DateRangePreset, CalendarPickerOptions, DateTimePickerOptions, DatePickerOptions, DatePickerValue, TimePickerOptions, PeriodPickerOptions, PickerFieldProps, DatePickerProps, DateTimePickerProps, CalendarDatePickerProps, TimePickerProps, PeriodPickerProps } from '@palmui/date-picker'",
-  "src/components/ui/booking.types.ts": "export type { TimeSlot, TimeSlotsProps, BookingDay, AppointmentSelection, AppointmentRequest, AppointmentBookingLabels, AppointmentBookingProps } from '@palmui/booking'",
+  "src/components/ui/booking.types.ts": "export type { TimeSlot, TimeSlotPickerProps, BookingDay, AppointmentSelection, AppointmentRequest, AppointmentBookingLabels, AppointmentBookingProps } from '@palmui/booking'",
   "src/components/ui/color-picker.types.ts": "export type { ColorPickerProps } from '@palmui/color-picker'",
   "src/components/ui/carousel.ts": "export { CAROUSEL_TRANSITIONS } from '@palmui/carousel'\nexport type { CarouselArrowPosition, CarouselAutoplayMode, CarouselIndicator, CarouselItem, CarouselProps } from '@palmui/carousel'",
   "src/components/ui/profile-card.types.ts": "export type { ProfileCardProps, ProfileCardStat } from '@palmui/cards'"

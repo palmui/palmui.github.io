@@ -20,3 +20,13 @@ for(const renderer of ['vue','vanilla']){
    await expect(preview.locator('.booking-preview__result')).toContainText('2026-11-16 · 09:30')
  })
 }
+
+for(const renderer of ['vue','vanilla']) {
+ test('canonical time slot picker and legacy bookmark in '+renderer,async({page})=>{
+   await page.goto('/?renderer='+renderer+'#time-slots')
+   const picker=page.locator('.preview-example .palm-ui-time-slot-picker')
+   await expect(picker).toBeVisible()
+   await expect(picker.getByRole('radio').first()).toBeVisible()
+   await expect(page).toHaveURL(/#time-slot-picker$/)
+ })
+}

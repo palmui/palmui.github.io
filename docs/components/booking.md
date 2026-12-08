@@ -1,13 +1,13 @@
-# TimeSlots и AppointmentBooking
+# TimeSlotPicker и AppointmentBooking
 
 Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/booking/styles.css`. Для `AppointmentBooking` также нужны `@palmui/date-picker/styles.css` и `@palmui/popover/dropdown-menu.css`.
 
-`TimeSlots` показывает доступное время сеткой или списком. Нативные радиокнопки поддерживают выбор стрелками и пропускают недоступные варианты. Передайте `name`, чтобы выбранный ID отправлялся с формой.
+`TimeSlotPicker` показывает доступное время сеткой или списком. Нативные радиокнопки поддерживают выбор стрелками и пропускают недоступные варианты. Передайте `name`, чтобы выбранный ID отправлялся с формой.
 
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { TimeSlots } from '@palmui/vue-booking'
+import { TimeSlotPicker } from '@palmui/vue-booking'
 
 const selected = ref<string | null>(null)
 const slots = [
@@ -18,7 +18,7 @@ const slots = [
 </script>
 
 <template>
-  <TimeSlots v-model="selected" :slots="slots" name="time" :columns="3" required />
+  <TimeSlotPicker v-model="selected" :slots="slots" name="time" :columns="3" required />
 </template>
 ```
 
@@ -30,7 +30,7 @@ const slots = [
 
 ## AppointmentBooking
 
-`AppointmentBooking` объединяет недельную ленту, месячный календарь и `TimeSlots`. Передайте `days` с датами в формате `YYYY-MM-DD` и списком слотов на каждую дату. Даты, для которых нет доступного времени, недоступны для выбора в обоих режимах. При выборе другой даты ID ранее выбранного слота сбрасывается.
+`AppointmentBooking` объединяет недельную ленту, месячный календарь и `TimeSlotPicker`. Передайте `days` с датами в формате `YYYY-MM-DD` и списком слотов на каждую дату. Даты, для которых нет доступного времени, недоступны для выбора в обоих режимах. При выборе другой даты ID ранее выбранного слота сбрасывается.
 
 ```vue
 <script setup lang="ts">
@@ -74,4 +74,4 @@ const booking = mountAppointmentBooking(document.querySelector('#booking'), {
 // booking.destroy()
 ```
 
-Для самостоятельных слотов используйте `mountTimeSlots`. Программные обновления не отправляют пользовательские события; подтверждение лишь возвращает запрос приложению и не бронирует время автоматически.
+Для самостоятельных слотов используйте `mountTimeSlotPicker`. Программные обновления не отправляют пользовательские события; подтверждение лишь возвращает запрос приложению и не бронирует время автоматически.
