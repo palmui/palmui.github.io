@@ -22,7 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         browser: [firefox, webkit]
-    runs-on: ubuntu-latest
+    # Match the Linux audio-engine compatibility baseline; ubuntu-latest
+    # moved to 26.04, where the mirror stalled the Firefox dependency setup.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -33,10 +35,13 @@ jobs:
           node-version: '24'
       - run: npm run bootstrap
       - run: npm run build
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Install browser and OS dependencies
+        timeout-minutes: 12
+        run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Configure a virtual audio output for native media playback
+        timeout-minutes: 6
         run: |
-          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          sudo apt-get -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=2 install -y --no-install-recommends pulseaudio pulseaudio-utils
           if ! pactl info >/dev/null 2>&1; then
             pulseaudio --start --exit-idle-time=-1
           fi
@@ -46,8 +51,9 @@ jobs:
           pactl list short sinks
       - name: Verify the WebKit GStreamer audio sink
         if: matrix.browser == 'webkit'
+        timeout-minutes: 6
         run: |
-          sudo apt-get install -y --no-install-recommends gstreamer1.0-tools gstreamer1.0-pulseaudio
+          sudo apt-get -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=2 install -y --no-install-recommends gstreamer1.0-tools gstreamer1.0-pulseaudio
           gst-launch-1.0 -q audiotestsrc num-buffers=20 ! audioconvert ! audioresample ! pulsesink device=palmui_ci
       - run: npm run test:cross-browser -- --project=${{ matrix.browser }}-desktop --project=${{ matrix.browser }}-narrow
       - uses: actions/upload-artifact@v4
