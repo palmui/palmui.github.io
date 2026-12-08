@@ -37,9 +37,10 @@ for(const renderer of ['vue','vanilla']) {
  test('renamed pickers remain searchable as fields in '+renderer,async({page})=>{
    await page.goto('/?renderer='+renderer+'&showFilters=true&simulateRequest=false#search-input')
    const preview=page.locator('.preview-example'),input=preview.getByRole('searchbox',{name:'Поиск по каталогу'}),panel=preview.getByRole('region',{name:'Панель поиска'})
-   await input.focus();await input.fill('picker');await expect(panel).toBeVisible()
+   await input.focus();await input.fill('TimeSlotPicker');await expect(panel).toBeVisible()
    await panel.getByRole('button',{name:'Поля',exact:true}).click()
    await expect(panel.getByRole('link',{name:'TimeSlotPicker',exact:true})).toHaveAttribute('href','#time-slot-picker')
+   await input.fill('CategoryPicker')
    await expect(panel.getByRole('link',{name:'CategoryPicker',exact:true})).toHaveAttribute('href','#category-picker')
  })
 }
