@@ -30,7 +30,7 @@ const pins = {
   'color-picker': '34f5a5f093760e2f9ed7703cc20995bc37d4468f',
   carousel: 'fdf74fb3ef57cc46063eafd0d736604529900c2d',
   media: '80e232deadffcce6dba1ca7395474c803ef08b78',
-  vue: '9a17638bc8b3f4702a6a1ebdc94a3d185d5a322d',
+  vue: '68c167801f197b06d1a33f09c626bf64a7c168b4',
 }
 const upstream = {
   'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },

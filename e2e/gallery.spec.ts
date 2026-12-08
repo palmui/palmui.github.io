@@ -803,3 +803,15 @@ for (const renderer of ['vue', 'vanilla']) {
     await expect(select).toHaveAttribute('data-variant', 'typeahead')
   })
 }
+
+for (const renderer of ['vue', 'vanilla']) {
+  test('legacy category route resolves to CategoryPicker in ' + renderer, async ({ page }) => {
+    await page.goto('/?renderer=' + renderer + '&example=short#category-scroller')
+    const picker = page.locator('.preview-example .palm-ui-category-picker')
+    await expect(picker).toBeVisible()
+    await expect(picker.getByRole('radio')).toHaveCount(2)
+    await expect(page).toHaveURL(/#category-picker$/)
+    await picker.getByRole('radio').last().click()
+    await expect(picker.getByRole('radio').last()).toHaveAttribute('aria-checked', 'true')
+  })
+}

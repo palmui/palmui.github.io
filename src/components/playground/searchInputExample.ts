@@ -25,7 +25,7 @@ export interface SearchExampleResult {
   initials?: string
 }
 
-const fieldIds = new Set(['fields', 'input-group', 'search-input', 'numbers', 'currency', 'phone-input', 'country-select', 'time-zone-select', 'email-input', 'password-input', 'otp-input', 'select', 'date-picker', 'time-picker', 'period-picker', 'color-picker', 'time-slots', 'appointment-booking'])
+const fieldIds = new Set(['fields', 'input-group', 'search-input', 'numbers', 'currency', 'phone-input', 'country-select', 'time-zone-select', 'email-input', 'password-input', 'otp-input', 'select', 'date-picker', 'time-picker', 'period-picker', 'color-picker', 'category-picker', 'time-slot-picker', 'appointment-booking'])
 const navigationIds = new Set(['breadcrumb', 'tabs', 'top-menu', 'dropdown-menu'])
 
 export const searchCatalog: readonly SearchExampleResult[] = catalog.map(({ id, title, keywords }) => ({
