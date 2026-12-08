@@ -90,7 +90,7 @@ export function nativeBasicFormsExample(id:string,values:PlaygroundValues,t:Tran
      'const end = '+(end==='none'?'null':end==='clear'?'node("button","palm-ui-input-group__action",'+json(icons.clear)+')':'node("span","palm-ui-input-group__addon",":443")'),
      'group.setSegments(start,end)',
      ...(end==='clear'?['end.type="button";end.setAttribute("aria-label",'+json(t('Очистить'))+');end.disabled='+json(Boolean(initial.disabled||initial.readonly))+';end.addEventListener("click",()=>{group.update({value:""});group.focus()})']:[]),
-     ...(start==='select'?['const select = mountSelect(start, {options:[{value:"https://",label:"https://"},{value:"http://",label:"http://"}],modelValue:"https://",searchable:false,clearable:false,toggleSelect:false,disabled:'+json(Boolean(initial.disabled||initial.readonly))+'});start.querySelector("[role=combobox]")?.setAttribute("aria-label",'+json(t('Протокол'))+')','// select.destroy() before group.destroy()']:[]),
+     ...(start==='select'?['start.remove();const select = mountSelect(group.start, {options:[{value:"https://",label:"https://"},{value:"http://",label:"http://"}],modelValue:"https://",searchable:false,clearable:false,toggleSelect:false,disabled:'+json(Boolean(initial.disabled||initial.readonly))+'});group.start.querySelector("[role=combobox]")?.setAttribute("aria-label",'+json(t('Протокол'))+')','// select.destroy() before group.destroy()']:[]),
      '// group.destroy()'
    ].join('\n')
    let binding:ReturnType<typeof mountInputGroup>|undefined,select:ReturnType<typeof mountSelect>|undefined,clear:HTMLButtonElement|undefined
@@ -103,7 +103,7 @@ export function nativeBasicFormsExample(id:string,values:PlaygroundValues,t:Tran
        clear=z as HTMLButtonElement;clear.type='button';clear.className='palm-ui-input-group__action';clear.setAttribute('aria-label',t('Очистить'));clear.disabled=!!initial.disabled||!!initial.readonly||!mounted.value;clear.append(svg(document,icons.clear));clear.addEventListener('click',()=>{mounted.update({value:''});clear!.disabled=true;onUpdate('value','');mounted.focus()})
      }else if(z){z.className='palm-ui-input-group__addon';z.textContent=':443'}
      mounted.setSegments(a,z)
-     if(a&&start==='select'){select=mountSelect(a,{options:[{value:'https://',label:'https://'},{value:'http://',label:'http://'}],modelValue:'https://',searchable:false,clearable:false,toggleSelect:false,disabled:!!initial.disabled||!!initial.readonly});a.querySelector('[role="combobox"]')?.setAttribute('aria-label',t('Протокол'))}
+     if(a&&start==='select'){a.remove();select=mountSelect(mounted.start,{options:[{value:'https://',label:'https://'},{value:'http://',label:'http://'}],modelValue:'https://',searchable:false,clearable:false,toggleSelect:false,disabled:!!initial.disabled||!!initial.readonly});mounted.start.querySelector('[role="combobox"]')?.setAttribute('aria-label',t('Протокол'))}
      return ()=>{select?.destroy();mounted.destroy();binding=undefined;select=undefined;clear=undefined}
    },['@palmui/select/styles.css'])
    const standalone=start==='select'?{...result,source:"import { mountSelect } from '@palmui/select'\n"+result.source}:result

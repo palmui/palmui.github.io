@@ -14,8 +14,9 @@ let runtime: NativeModalHost | undefined
 let handle: ModalHandle<string, NativeModalOptions> | undefined
 let disposed = false
 let name = 'Palm Studio'
+let editor: HTMLInputElement | undefined
 
-function render(content: HTMLElement, context: NativeModalContentContext) {
+function render(content: HTMLElement) {
   const doc = content.ownerDocument
   const label = doc.createElement('label')
   label.className = 'palm-ui-field'
@@ -26,8 +27,12 @@ function render(content: HTMLElement, context: NativeModalContentContext) {
   input.className = 'palm-ui-input'
   input.value = name
   label.append(caption, input)
-  const actions = doc.createElement('div')
-  actions.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--palm-space-2);margin-block-start:var(--palm-space-5)'
+  editor = input
+  content.append(label)
+  return () => { if (editor === input) editor = undefined }
+}
+function renderFooter(footer: HTMLElement, context: NativeModalContentContext) {
+  const doc = footer.ownerDocument
   const cancel = doc.createElement('button')
   cancel.type = 'button'
   cancel.className = 'palm-ui-button palm-ui-button--secondary'
@@ -38,13 +43,12 @@ function render(content: HTMLElement, context: NativeModalContentContext) {
   save.textContent = t('Сохранить')
   const cancelAction = () => { void context.cancel() }
   const saveAction = async () => {
-    const accepted = await context.close(input.value)
+    const accepted = await context.close(editor?.value ?? name)
     if (!accepted && !disposed && props.values.preventClose) emit('notify', t('Отключите preventClose, чтобы закрыть окно'))
   }
   cancel.addEventListener('click', cancelAction)
   save.addEventListener('click', saveAction)
-  actions.append(cancel, save)
-  content.append(label, actions)
+  footer.append(cancel, save)
   return () => {
     cancel.removeEventListener('click', cancelAction)
     save.removeEventListener('click', saveAction)
@@ -54,7 +58,7 @@ function show() {
   if (!runtime || disposed) return
   if (handle) { handle.focus(); return }
   const current = runtime.service.open<string>({
-    ...options.value, render, closeLabel: t('Закрыть диалог'),
+    ...options.value, render, renderFooter, closeLabel: t('Закрыть диалог'),
     beforeClose: () => props.values.preventClose !== true,
   })
   handle = current

@@ -19,7 +19,7 @@ export function nativeTagExample(values: PlaygroundValues, t: (message: string) 
     allowDuplicates:flag('allowDuplicates'), restrictToSuggestions:flag('restrictToSuggestions'), openOnFocus:flag('openOnFocus'),
     required:flag('required'), readonly:flag('readonly'), disabled:flag('disabled'), labels:localizedTagInputLabels(t),
   }
-  const markup='<div data-demo="tags" class="input-preview tag-input-preview"></div>'
+  const markup='<div data-demo="tags" class="tag-input-preview"></div>'
   return example('forms',['mountTagInput'],markup,"const binding = mountTagInput(el('tags'), "+json(opts)+")\n// binding.destroy() when unmounting",(_,el)=>
     mountTagInput(el('tags'),{...opts,onChange:next=>onUpdate('value',next)}).destroy,
     ['@palmui/popover/dropdown-menu.css'])
