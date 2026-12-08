@@ -88,6 +88,11 @@ for (const module of initialModules) {
   const group = match?.[1] ?? (module.id.startsWith('src/') ? 'gallery' : 'generated/other')
   moduleGroups.set(group, (moduleGroups.get(group) ?? 0) + module.renderedLength)
 }
+// The landing page uses the focused navigation entry, not TreeView or its
+// search/telephone/masking dependencies. Detect accidental eager imports.
+for (const name of ['@palmui/vue-select','@palmui/vue-forms','libphonenumber-js','imask']) {
+  assert.ok(!moduleGroups.has(name), 'Unexpected form dependency in initial JavaScript: '+name)
+}
 const attribution = {
   groups: [...moduleGroups].map(([name,renderedLength])=>({name,renderedLength})).sort((a,b)=>b.renderedLength-a.renderedLength),
   modules: initialModules.sort((a,b)=>b.renderedLength-a.renderedLength).slice(0,40),

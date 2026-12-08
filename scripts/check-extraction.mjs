@@ -49,7 +49,7 @@ for (const name of ['VideoEmbed','VideoCard','VideoPlaylist']) {
 const bridges = readdirSync(new URL('src/components/ui/', root), {recursive:true}).filter(path=>path.endsWith('.vue'))
 for (const path of bridges) {
   const component = read('src/components/ui/'+path).trim()
-  assert.match(component, /^<script lang="ts">\s*import\s*\{\s*(\w+)\s*\}\s*from\s*['"]@palmui\/vue-[\w-]+['"]\s*;?\s*export default \1\s*;?\s*<\/script>$/, 'Gallery component must be a public-package bridge: '+path)
+  assert.match(component, /^<script lang="ts">\s*import\s*\{\s*(\w+)\s*\}\s*from\s*['"]@palmui\/vue-[\w-]+(?:\/nav-menu)?['"]\s*;?\s*export default \1\s*;?\s*<\/script>$/, 'Gallery component must be a public-package bridge: '+path)
 }
 const css=read('src/main.ts')+'\n'+read('src/components/playground/componentStyles.ts')
 assert.ok(read('src/components/playground/ComponentPlayground.vue').includes("import './componentStyles'"),'Component-only styles must load with the playground')
