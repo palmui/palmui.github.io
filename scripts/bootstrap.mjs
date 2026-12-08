@@ -22,24 +22,25 @@ const pins = {
   slider: 'cbc7176e2b8b174f8b48a04f5d878b43efd02cd7',
   upload: '868e186f50acf84234b8186929a8c39ffea012c6',
   table: 'e9a0cc0207f06aa2cf4363fd054bb4de358ed063',
-  filters: '7fc48f2fb2d4bc4d31ae54537ff6e0dae58c6b0b',
+  filters: '70eaed63a846009f651d6bf1fc48d51299b8ad31',
   feedback: '95f4742d73b753d0a6c0be663a58c3bbef5ae819',
   cards: '763425b110eb34b6735e975aecf97cb4239cd85b',
-  'date-picker': 'fea516565ed0db1206bcbc76d4ea05d244f7a7c7',
-  booking: 'c701f990ced063f082c9783be7aae77efe48ebae',
+  'date-picker': '2c7847639f68f579e58ada676e273360e18e5c13',
+  booking: 'd1c19251d8e5a51cf6fcf5f4795c4bb9909aac9d',
   'color-picker': '34f5a5f093760e2f9ed7703cc20995bc37d4468f',
   carousel: 'ba37b03b400182e2f80161dce876373205f7c03d',
   media: '5f9cafeaea809d066f2a339f810451e625f11e98',
-  vue: 'c317f3d33dd0f9d2ead420c6a3394f8178653f13',
+  vue: 'c69a871a0a1cf6e5022a1bbfe6fb41259539d3f1',
 }
 const upstream = {
+  'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: 'a21479c5aa7bf1b416b36c5179d25712db8e9c51', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
   'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },
   'audio-engine': { repo: 'Shelamkoff/audio', revision: '72b4887f51ba0997c51c1bfc1ff0784fbbbab1ac', archive: 'shelamkoff-audio-0.1.0-alpha.0.tgz' },
   'notifications-engine': { repo: 'Shelamkoff/notifys', revision: 'dd85a19b723491ba6077cd45df356bfba6443f1d', archive: 'notifys-2.0.0.tgz' },
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
-const archive = name => join(packed, upstream[name]?.archive ?? (name === 'date-picker-engine' ? 'shelamkoff-date-picker-0.1.0.tgz' : name === 'color-picker-engine' ? 'shelamkoff-color-picker-1.0.0.tgz' : name === 'carousel-engine' ? 'shelamkoff-carousel-1.0.0.tgz' : 'palmui-' + name + '-0.1.0.tgz'))
+const archive = name => join(packed, upstream[name]?.archive ?? (name === 'color-picker-engine' ? 'shelamkoff-color-picker-1.0.0.tgz' : name === 'carousel-engine' ? 'shelamkoff-carousel-1.0.0.tgz' : 'palmui-' + name + '-0.1.0.tgz'))
 function checkout(name) {
   const cwd = join(temp, name)
   mkdirSync(cwd)
@@ -84,13 +85,15 @@ try {
   install(upload, ['core']); pack(upload, 'upload')
   const table = checkout('table')
   install(table, ['core', 'tokens', 'styles', 'popover']); pack(table, 'table')
+  const datePickerEngine = checkout('date-picker-engine')
+  run(npm, ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], datePickerEngine)
+  pack(datePickerEngine, 'date-picker-engine')
   const filters = checkout('filters')
-  install(filters, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select']); pack(filters, 'filters')
+  install(filters, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select', 'date-picker-engine']); pack(filters, 'filters')
   const cards = checkout('cards')
   install(cards, ['tokens', 'styles']); pack(cards, 'cards')
   const datePicker = checkout('date-picker')
-  install(datePicker, ['core', 'tokens', 'styles', 'popover']); pack(datePicker, 'date-picker')
-  copyFileSync(join(datePicker, 'vendor', 'date-picker-6de3c1e-range.tgz'), archive('date-picker-engine'))
+  install(datePicker, ['core', 'tokens', 'styles', 'popover', 'date-picker-engine']); pack(datePicker, 'date-picker')
   const booking = checkout('booking')
   install(booking, ['core', 'tokens', 'styles', 'popover', 'date-picker', 'date-picker-engine']); pack(booking, 'booking')
   const colorPicker = checkout('color-picker')
@@ -128,6 +131,7 @@ try {
   pack(vue, 'vue-media', '@palmui/vue-media')
   // Build independent engines from their reviewed, immutable source commits.
   for (const name of Object.keys(upstream)) {
+    if (name === 'date-picker-engine') continue // already built for native dependencies
     const source = checkout(name)
     run(npm, ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], source)
     // The pinned MentionJS lockfile contains a native CSS CLI whose postinstall
