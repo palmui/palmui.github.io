@@ -72,3 +72,5 @@ When controls are visible, the input exposes spinbutton semantics and ArrowUp/Ar
 The controls share the existing decimal integer arithmetic with NumberInput; the accepted amount is then normalized by the currency formatter. Named form data remains a plain decimal number without the symbol or grouping. Buttons emit model changes; native input/change events retain their original meaning.
 
 Native `form.reset()` restores the initial amount, its localized display and decimal form value, using the current currency precision. Cancelled resets and controlled vetoes are respected. A changed `form` prop switches form ownership; unmounted controls release their reset listener.
+
+Vanilla `mountCurrencyInput` accepts `holdToRepeat: true` to reuse the independent pointer repetition binding, including bound checks and release/teardown cleanup. Omit the option for single-click steps.

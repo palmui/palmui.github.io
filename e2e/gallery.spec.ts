@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
-import { catalog } from '../src/data/catalog'
 import { readdirSync, readFileSync } from 'node:fs'
+import { catalog } from '../src/data/catalog'
 
 test('root hosts the original navigation and component collection', async ({ page }) => {
   await page.goto('/')
@@ -26,15 +26,12 @@ test('documentation and all Markdown API sources are published at root', async (
   await page.goto('/#docs')
   await expect(page.locator('#docs-api')).toBeVisible()
   const links = await page.locator('#docs-api a[href^="/docs/components/"]').evaluateAll(anchors => anchors.map(a => a.getAttribute('href')!))
-  const source = new URL('../docs/components/', import.meta.url)
-  const expected = readdirSync(source, { withFileTypes: true })
-    .filter(entry => entry.isFile() && entry.name.endsWith('.md'))
-    .map(entry => '/docs/components/' + entry.name).sort()
+  const expected = readdirSync(new URL('../docs/components/', import.meta.url)).filter(name => name.endsWith('.md')).map(name => '/docs/components/' + name).sort()
   expect([...links].sort()).toEqual(expected)
   for (const url of links) {
     const response = await request.get(url)
     expect(response.ok(), url).toBe(true)
-    expect(await response.text(), url).toBe(readFileSync(new URL(url.slice('/docs/components/'.length), source), 'utf8'))
+    expect(await response.text(), url).toBe(readFileSync(new URL('..' + url, import.meta.url), 'utf8'))
   }
 })
 test('modal and drawer routes use the independent adapter and native dialog', async ({ page }) => {
@@ -258,7 +255,8 @@ test('native select, dropdown and popover are operable in the production gallery
   await page.goto('/?renderer=vanilla#dropdown-menu')
   const trigger=preview.getByRole('button',{name:'Действия',exact:false})
   await trigger.click();await preview.getByRole('menuitem',{name:'Переименовать'}).click()
-  await expect(preview.locator('output')).toHaveText('Переименовать')
+  // Both renderers now report menu actions through the gallery toast rather than a demo-only output.
+  await expect(page.locator('.gallery-toast[role="status"]')).toContainText('Переименовать')
   await expect(trigger).toBeFocused()
   await page.goto('/?renderer=vanilla#popover')
   await preview.getByRole('button',{name:'Настроить вид',exact:false}).click()
@@ -306,7 +304,7 @@ test('both tree renderers exercise lazy loading and virtual rows',async({page})=
 
 test('native compound forms generate independent runnable examples',async({page})=>{
   for(const [id,api] of [
-    ['otp-input','mountOtpInput'],['email-input','mountEmailInput'],['phone-input','mountPhoneInput'],['currency','mountCurrencyInput'],['password-input','mountPasswordInput'],
+    ['otp-input','mountOtpField'],['email-input','mountEmailInput'],['phone-input','mountPhoneInput'],['currency','mountCurrencyInput'],['password-input','mountPasswordField'],
   ]){
     await page.goto('/?renderer=vanilla#'+id)
     const preview=page.locator('.preview-example [data-renderer="vanilla"]')
@@ -320,7 +318,7 @@ test('native compound forms generate independent runnable examples',async({page}
 test('native form playgrounds are operable, and password is never copied into URL or source',async({page})=>{
   const preview=page.locator('.preview-example [data-renderer="vanilla"]')
   await page.goto('/?renderer=vanilla&length=4#otp-input')
-  await preview.locator('input[data-demo="slot-0"]').fill('１２٣۴')
+  await preview.locator('input.palm-ui-otp-input__native[data-index="0"]').fill('１２٣۴')
   await expect(preview.locator('input[type=hidden]')).toHaveValue('1234')
   await page.goto('/?renderer=vanilla&variant=combined#email-input')
   await preview.locator('[data-demo="input"]').fill('Case@EXAMPLE.com')
@@ -334,8 +332,10 @@ test('native form playgrounds are operable, and password is never copied into UR
   await page.goto('/?renderer=vanilla&showStrength=false#password-input')
   const password='local-preview-password-123'
   await preview.locator('input[type=password]').fill(password)
-  await preview.locator('button[data-demo="toggle"]').click()
-  await expect(preview.locator('input[data-demo="input"]')).toHaveAttribute('type','text')
+  await preview.locator('button.palm-ui-password-input__toggle').click()
+  const revealed = preview.locator('.palm-ui-password-input .palm-ui-input')
+  await expect(revealed).toHaveAttribute('type','text')
+  await expect(revealed).toHaveValue(password)
   expect(page.url()).not.toContain(password)
   await page.getByRole('tab',{name:'Код',exact:true}).click()
   await expect(page.locator('.playground-code')).not.toContainText(password)

@@ -24,6 +24,14 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Upload bundle audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-audit
+          path: artifacts/bundle-report.json
+          retention-days: 7
+          if-no-files-found: warn
       - name: Upload visual parity evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -37,6 +45,17 @@ jobs:
             test-results/**/graphite-*-vanilla.png
             test-results/**/paper-*-vue.png
             test-results/**/paper-*-vanilla.png
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload component visual and motion audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: component-visual-audit
+          path: |
+            test-results/**/component-audit.json
+            test-results/**/audit-*.png
+            test-results/**/test-failed-*.png
           retention-days: 7
           if-no-files-found: warn
       - name: Configure GitHub Pages

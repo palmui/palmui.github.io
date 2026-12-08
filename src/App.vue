@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { IconBrandGithub, IconLayoutSidebar, IconLayoutSidebarLeftCollapse } from '@tabler/icons-vue'
 import { catalog, catalogGroups, firstComponentId } from './data/catalog'
 import { resolvePlaygroundRoute } from './data/playgroundRoutes'
@@ -11,8 +11,8 @@ import GalleryToast from './components/gallery/GalleryToast.vue'
 import GalleryPreferencesMenu from './components/gallery/GalleryPreferencesMenu.vue'
 import LandingPage from './components/gallery/LandingPage.vue'
 import DocumentationPage from './components/gallery/DocumentationPage.vue'
-import ComponentPlayground from './components/playground/ComponentPlayground.vue'
 import type { PreviewEnvironment } from './components/playground/types'
+const ComponentPlayground = defineAsyncComponent(() => import('./components/playground/ComponentPlayground.vue'))
 const { theme, t } = provideGalleryPreferences()
 const mobileOpen = shallowRef(false), active = shallowRef('home'), toast = shallowRef('')
 const environment = ref<PreviewEnvironment>({ viewport: 'desktop', density: 'comfortable', radius: 'soft', surface: 'page' })

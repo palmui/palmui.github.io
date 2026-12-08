@@ -17,7 +17,7 @@ export interface PropControl {
 export interface PlaygroundDefinition {
   id: string
   component: string
-  family: 'button' | 'link' | 'avatar' | 'profile-card' | 'input' | 'input-group' | 'tag-input' | 'file-upload' | 'search-input' | 'data-filters' | 'table' | 'pagination' | 'timeline' | 'tree-view' | 'location-select' | 'date-picker' | 'booking' | 'disclosure' | 'video-card' | 'video-embed' | 'video-playlist' | 'image-color-reveal' | 'expanding-gallery' | 'carousel' | 'slider' | 'choice-chips' | 'category-scroller' | 'rating-picker' | 'swap-panel' | 'select' | 'misc' | 'overlay' | 'breadcrumb' | 'navigation' | 'dropdown-menu' | 'popover' | 'poll' | 'tooltip' | 'feedback-component' | 'foundation'
+  family: 'button' | 'link' | 'avatar' | 'profile-card' | 'input' | 'input-group' | 'tag-input' | 'file-upload' | 'search-input' | 'data-filters' | 'table' | 'pagination' | 'timeline' | 'tree-view' | 'location-select' | 'date-picker' | 'booking' | 'disclosure' | 'video-card' | 'video-embed' | 'video-playlist' | 'image-color-reveal' | 'expanding-gallery' | 'carousel' | 'slider' | 'choice-chips' | 'category-scroller' | 'rating-picker' | 'swap-panel' | 'select' | 'misc' | 'overlay' | 'breadcrumb' | 'navigation' | 'dropdown-menu' | 'popover' | 'poll' | 'tooltip' | 'feedback-component' | 'mention-input' | 'audio-player' | 'notifications' | 'foundation'
   controls: readonly PropControl[]
   note: string
   docs: string

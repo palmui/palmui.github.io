@@ -1,8 +1,8 @@
-import { mountOtpInput, mountEmailInput, mountPhoneInput, mountCurrencyInput, mountPasswordInput, createCurrencyFormat, otpLength, phoneCountry, type PhoneCountry, type OtpBindingOptions, type CurrencyBindingOptions, type PasswordStrengthState } from '@palmui/forms'
-import { example, escape, json, attr, type Lookup } from './nativeExampleFactory'
+import { mountEmailInput, mountPhoneInput, mountCurrencyInput, createCurrencyFormat, phoneCountry, type PhoneCountry, type CurrencyBindingOptions } from '@palmui/forms'
+import { example, escape, json, attr } from './nativeExampleFactory'
 import type { PlaygroundValues } from './types'
 
-const supported=new Set(['otp-input','email-input','phone-input','currency','password-input'])
+const supported=new Set(['email-input','phone-input','currency'])
 
 export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:string)=>string,locale:string){
   if(!supported.has(id))return
@@ -25,14 +25,6 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
   const button=(key:string,name:string,body:string,cls='palm-ui-button palm-ui-button--secondary palm-ui-button--icon')=>'<button type="button" class="'+cls+'" data-demo="'+key+'" aria-label="'+escape(name)+'"'+attr('disabled',flag('disabled'))+'>'+body+'</button>'
   const setup=(api:string,opts:unknown,refs:string)=>'const binding = '+api+'({ ...'+json(opts)+', '+refs+' })\n// binding.destroy() when unmounting'
 
-  if(id==='otp-input'){
-    const length=otpLength(finite('length')),type=values.type==='letters'||values.type==='both'?values.type:'numbers'
-    const opts:Omit<OtpBindingOptions,'inputs'|'hidden'>={value:str('value'),type,required:flag('required')}
-    const markup=root('palm-ui-otp-input palm-ui-otp-input--'+size,'<div class="palm-ui-otp-input__row" style="--palm-otp-length:'+length+'" dir="ltr">'+Array.from({length},(_,index)=>
-      '<input class="palm-ui-input palm-ui-native-otp-slot" data-demo="slot-'+index+'"'+(index===0?' id="native-field"':'')+' type="'+(flag('mask')?'password':'text')+'" autocomplete="'+(index===0?'one-time-code':'off')+'" aria-label="'+escape(label+' '+(index+1))+'"'+attrs+(index===0?required:'')+'>').join('')+'</div>'+hidden('otp')+'<output data-demo="status" role="status" class="palm-ui-field__hint"></output>')
-    const complete=t('Код введён.')
-    return example('forms',['mountOtpInput'],markup,setup('mountOtpInput',opts,"inputs:Array.from({length:"+length+"},(_,i)=>el('slot-'+i)), hidden:el('hidden'), onChange:()=>{el('status').textContent=''}, onComplete:()=>{el('status').textContent="+json(complete)+"}"),(_,el)=>mountOtpInput({inputs:Array.from({length},(_,i)=>el<HTMLInputElement>('slot-'+i)),hidden:el<HTMLInputElement>('hidden'),...opts,onChange(){el('status').textContent=''},onComplete(){el('status').textContent=complete}}).destroy)
-  }
   if(id==='email-input'){
     const combined=values.variant==='combined',opts={value:str('value'),domains:str('domains').split(',').map(word=>word.trim()).filter(Boolean),suggestDomains:flag('suggestDomains')}
     const input='<input'+editor+' class="palm-ui-input palm-ui-email-input__text" type="'+(combined?'text':'email')+'"'+(combined?'':' name="email"')+placeholder+attrs+required+' autocomplete="email">'
@@ -51,7 +43,7 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
   if(id==='currency'){
     const opts:Omit<CurrencyBindingOptions,'input'|'hidden'|'increment'|'decrement'>={
       value:finite('value')??null,currency:str('currency','RUB'),locale:str('locale','ru-RU'),currencyDisplay:values.currencyDisplay==='symbol'||values.currencyDisplay==='code'?values.currencyDisplay:'narrowSymbol',
-      precision:finite('precision'),useGrouping:flag('useGrouping'),min:finite('min'),max:finite('max'),step:finite('step'),largeStep:finite('largeStep'),allowNegative:flag('allowNegative')
+      precision:finite('precision'),useGrouping:flag('useGrouping'),min:finite('min'),max:finite('max'),step:finite('step'),largeStep:finite('largeStep'),allowNegative:flag('allowNegative'),holdToRepeat:flag('holdToRepeat')
     }
     const format=createCurrencyFormat(opts),position=values.currencyPosition==='start'||values.currencyPosition==='end'?values.currencyPosition:format.position
     const layout=str('steppers','none'),steppers=layout!=='none'
@@ -62,42 +54,5 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
     return example('forms',['mountCurrencyInput'],markup,setup('mountCurrencyInput',opts,"input:el('input'), hidden:el('hidden')"+(steppers?", increment:el('increment'), decrement:el('decrement')":"")),(_,el)=>mountCurrencyInput({input:el<HTMLInputElement>('input'),hidden:el<HTMLInputElement>('hidden'),...opts,...(steppers?{increment:el<HTMLButtonElement>('increment'),decrement:el<HTMLButtonElement>('decrement')}:{})}).destroy)
   }
 
-  const toggle=flag('showToggle'),strength=flag('showStrength'),progress=values.strengthVariant==='progress'
-  const opts={strength,debounce:finite('strengthDebounce'),showLabel:t('Показать пароль'),hideLabel:t('Скрыть пароль')}
-  const labels={0:t('Очень слабый'),1:t('Слабый'),2:t('Средний'),3:t('Хороший'),4:t('Сильный'),idle:t('Введите пароль'),pending:t('Оцениваем…'),error:t('Оценка недоступна')}
-  const limit=flag('limitLength')?finite('maxlength'):undefined
-  const markup=root('palm-ui-password-input','<div class="palm-ui-input-group"><input'+editor+' class="palm-ui-input" type="password" name="password"'+placeholder+attrs+required+
-    (limit!==undefined&&limit>=0?' maxlength="'+Math.min(524288,Math.trunc(limit))+'"':'')+' autocomplete="'+escape(str('autocomplete','new-password'))+'">'+
-    (toggle?button('toggle',opts.showLabel,'◉','palm-ui-input-action palm-ui-password-input__toggle'):'')+'</div>'+
-    (strength?'<div data-demo="strength" class="palm-ui-password-strength"><div data-demo="meter" class="palm-ui-password-strength__'+(progress?'progress':'bars')+'">'+
-      (progress?'<span data-demo="fill" class="palm-ui-password-strength__fill" aria-hidden="true" style="transform:scaleX(0)"></span>':'<span aria-hidden="true"></span>'.repeat(4))+
-      '</div><span class="palm-ui-password-strength__description" aria-live="polite"><span>'+escape(t('Надёжность пароля'))+'</span><span data-demo="score" class="palm-ui-password-strength__value">'+escape(labels.idle)+'</span></span></div>':''))
-  function updateStrength(el:Lookup,state:PasswordStrengthState){
-    const value=state.score===null?labels[state.status==='ready'?'idle':state.status]:labels[state.score]
-    const meter=el('meter'),root=el('strength'),level=state.score===null?0:Math.max(1,state.score)
-    if(state.score===null){delete root.dataset.score;meter.removeAttribute('role');for(const name of ['aria-valuemin','aria-valuemax','aria-valuenow','aria-valuetext','aria-label'])meter.removeAttribute(name)}
-    else{root.dataset.score=String(state.score);meter.setAttribute('role','meter');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','4');meter.setAttribute('aria-valuenow',String(state.score));meter.setAttribute('aria-valuetext',value);meter.setAttribute('aria-label',t('Надёжность пароля'))}
-    root.dataset.status=state.status;meter.setAttribute('aria-busy',String(state.status==='pending'))
-    if(progress)el('fill').style.transform='scaleX('+level/4+')'
-    else [...meter.children].forEach((bar,i)=>bar.toggleAttribute('data-filled',i<level))
-    el('score').textContent=value
-  }
-  const renderSource=strength?[
-    'const labels = '+json(labels),
-    'const updateStrength = state => {',
-    "  const value = state.score === null ? labels[state.status === 'ready' ? 'idle' : state.status] : labels[state.score]",
-    "  const meter = el('meter'), root = el('strength'), level = state.score === null ? 0 : Math.max(1, state.score)",
-    "  if (state.score === null) { delete root.dataset.score; meter.removeAttribute('role'); for (const name of ['aria-valuemin','aria-valuemax','aria-valuenow','aria-valuetext','aria-label']) meter.removeAttribute(name) }",
-    "  else { root.dataset.score = String(state.score); meter.setAttribute('role','meter'); meter.setAttribute('aria-valuemin','0'); meter.setAttribute('aria-valuemax','4'); meter.setAttribute('aria-valuenow',String(state.score)); meter.setAttribute('aria-valuetext',value); meter.setAttribute('aria-label',"+json(t('Надёжность пароля'))+") }",
-    "  root.dataset.status = state.status; meter.setAttribute('aria-busy',String(state.status === 'pending'))",
-    progress?"  el('fill').style.transform = 'scaleX(' + level/4 + ')'":"  [...meter.children].forEach((bar,i) => bar.toggleAttribute('data-filled', i < level))",
-    "  el('score').textContent = value",
-    '}',
-  ].join('\n')+'\n':''
-  const source=renderSource+setup('mountPasswordInput',opts,"input:el('input')"+(toggle?", toggle:el('toggle')":"")+(strength?", onStrengthChange:updateStrength":""))+(flag('visible')?'\nbinding.setVisible(true)':'')
-  return example('forms',['mountPasswordInput'],markup,source,(_,el)=>{
-    const binding=mountPasswordInput({input:el<HTMLInputElement>('input'),...opts,...(toggle?{toggle:el<HTMLButtonElement>('toggle')}:{}) ,...(strength?{onStrengthChange:state=>updateStrength(el,state)}:{})})
-    binding.setVisible(flag('visible'))
-    return binding.destroy
-  })
+  throw new Error('Unsupported compound field: '+id)
 }

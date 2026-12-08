@@ -49,3 +49,7 @@ Worker выполняет одну задачу за раз; из ожидающ
 `strength` меняет текстовую часть индикатора и получает `{ state, label }`. Полоса или сегменты и meter сохраняют общую геометрию и семантику. Цвета, высота и длительность анимации шкалы задаются компонентными алиасами `--palm-password-input-strength-*` в канонических токенах.
 
 Подключайте `palm.css`, `components.css`, `forms.css` и `password-input.css`; для underline также нужен `field-effects.css`. SSR отдаёт исходное поле без запуска оценщика, клиентская оценка начинается после mount. В песочнице пароль принадлежит локальному примеру и исключён из URL, панели свойств и сгенерированного кода.
+
+## Vanilla
+
+`mountPasswordField(host, options)` from `@palmui/forms` composes the shared editor, Field, adornments, character counter and strength assessment. The same strength presentation is used by Vue. `update`, `setVisible`, `focus` and `destroy` preserve editor identity and release the pending assessment. Password text is never included in the gallery's URL or generated source. The low-level `mountPasswordInput` remains available for binding existing markup.

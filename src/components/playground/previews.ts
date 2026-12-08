@@ -15,6 +15,9 @@ function preview(loader: AsyncComponentLoader, bindings: readonly (keyof Preview
 
 const structure = preview(() => import('./StructurePreview.vue'), ['id', 'values'])
 const previews = {
+  'mention-input': preview(() => import('./MentionInputPreview.vue')),
+  'audio-player': preview(() => import('./AudioPlayerPreview.vue')),
+  notifications: preview(() => import('./NotificationsPreview.vue')),
   avatar: preview(() => import('./AvatarPreview.vue'), ['id', 'values']),
   booking: preview(() => import('./BookingPreview.vue'), ['id', 'values', 'onUpdate']),
   breadcrumb: preview(() => import('./BreadcrumbPreview.vue')),

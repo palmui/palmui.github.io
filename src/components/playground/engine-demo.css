@@ -1,0 +1,22 @@
+.palm-engine-demo {
+  display: grid;
+  gap: var(--palm-space-3);
+  inline-size: min(100%, 34rem);
+  min-inline-size: 0;
+  color: var(--palm-color-text-primary);
+}
+.palm-engine-demo--audio { inline-size: min(100%, 40rem); }
+.palm-engine-demo .palm-engine-editor {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 7rem;
+  padding: var(--palm-space-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: vertical;
+  font: var(--palm-font-size-sm)/var(--palm-font-leading-body) var(--palm-font-family-sans);
+}
+.palm-engine-demo .palm-engine-editor[contenteditable] { resize: none; overflow: auto; }
+.palm-engine-demo output { color: var(--palm-color-text-muted); font-size: var(--palm-font-size-sm); overflow-wrap: anywhere; }
+.palm-engine-actions { display: flex; flex-wrap: wrap; gap: var(--palm-space-2); }
