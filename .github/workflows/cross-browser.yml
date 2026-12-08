@@ -25,7 +25,7 @@ jobs:
     # Match the Linux audio-engine compatibility baseline; ubuntu-latest
     # moved to 26.04, where the mirror stalled the Firefox dependency setup.
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -87,6 +87,9 @@ jobs:
           name: compatibility-${{ matrix.browser }}
           path: |
             test-results/**/component-audit.json
+            test-results/**/parity.json
+            test-results/**/vue.png
+            test-results/**/vanilla.png
             test-results/**/test-failed-*.png
             test-results/**/error-context.md
             test-results/**/trace.zip

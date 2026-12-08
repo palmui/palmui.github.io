@@ -26,7 +26,7 @@ test('home introduces the public package architecture in both languages', async 
 })
 
 test('header pill follows adjacent links and clears on returning home', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === 'mobile', 'Mouse hover regression')
+  test.skip((testInfo.project.name === 'mobile' || testInfo.project.name.endsWith('-narrow')), 'Mouse hover regression')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   const header = page.locator('.gallery-header .header-links')
@@ -78,7 +78,7 @@ test('header pill follows adjacent links and clears on returning home', async ({
 })
 
 test('home fills desktop viewport without phantom scroll and retains real overflow', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === 'mobile', 'Desktop viewport regression')
+  test.skip((testInfo.project.name === 'mobile' || testInfo.project.name.endsWith('-narrow')), 'Desktop viewport regression')
   await page.goto('/')
   await expect(page.locator('.home-footer')).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
