@@ -79,8 +79,22 @@ const dynamicEntries = Object.keys(manifest).filter(key=>manifest[key].isDynamic
   const additional = new Set([...files(closure([key]))].filter(file=>!initialFiles.has(file)))
   return {key,...total(additional)}
 }).sort((a,b)=>b.bytes-a.bytes)
+const moduleChunks = JSON.parse(readFileSync(join(root,'artifacts','bundle-modules.json'),'utf8'))
+const initialModules = moduleChunks.filter(chunk => initialScripts.has(chunk.file)).flatMap(chunk => chunk.modules)
+assert.ok(initialModules.length, 'Missing initial module attribution')
+const moduleGroups = new Map()
+for (const module of initialModules) {
+  const match = module.id.match(/(?:^|\/)node_modules\/((?:@[^/]+\/)?[^/]+)/)
+  const group = match?.[1] ?? (module.id.startsWith('src/') ? 'gallery' : 'generated/other')
+  moduleGroups.set(group, (moduleGroups.get(group) ?? 0) + module.renderedLength)
+}
+const attribution = {
+  groups: [...moduleGroups].map(([name,renderedLength])=>({name,renderedLength})).sort((a,b)=>b.renderedLength-a.renderedLength),
+  modules: initialModules.sort((a,b)=>b.renderedLength-a.renderedLength).slice(0,40),
+}
 const result = {
   initial: {scripts:total(initialScripts), styles:total(initialStyles), chunks:sorted(initialFiles)},
+  attribution,
   all:total(allAssets),
   largest:sorted(allAssets).slice(0,20),
   dynamicEntries,
@@ -90,3 +104,4 @@ mkdirSync(output,{recursive:true})
 writeFileSync(join(output,'bundle-report.json'),JSON.stringify(result,null,2)+'\n')
 console.log('Bundle audit: initial JS '+result.initial.scripts.bytes+' bytes ('+result.initial.scripts.gzipBytes+' gzip); initial CSS '+result.initial.styles.bytes+' bytes ('+result.initial.styles.gzipBytes+' gzip); '+dynamicEntries.length+' dynamic entries.')
 console.log('Largest assets: '+JSON.stringify(result.largest.slice(0,10)))
+console.log('Initial module attribution: '+JSON.stringify(attribution.groups.slice(0,20)))
