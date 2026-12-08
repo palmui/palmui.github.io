@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "npm run check:extraction && npm run check:packages && npm run type-check && vite build && npm run report:bundle && node scripts/copy-docs.mjs",
     "preview": "vite preview",
-    "type-check": "vue-tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "type-check": "vue-tsc --noEmit -p tsconfig.json && vue-tsc --noEmit -p tsconfig.node.json",
     "test": "playwright test",
     "test:e2e": "playwright test",
     "check:extraction": "node scripts/check-extraction.mjs",

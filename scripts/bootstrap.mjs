@@ -130,6 +130,9 @@ try {
   for (const name of Object.keys(upstream)) {
     const source = checkout(name)
     run(npm, ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], source)
+    // The pinned MentionJS lockfile contains a native CSS CLI whose postinstall
+    // must provision its executable. Do not enable all dependency scripts.
+    if (name === 'mention-engine') run(npm, ['rebuild', 'lightningcss-cli', '--ignore-scripts=false', '--foreground-scripts'], source)
     mkdirSync(join(source, 'dist'), { recursive: true })
     pack(source, name)
   }

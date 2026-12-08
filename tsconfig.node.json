@@ -3,10 +3,12 @@
   "compilerOptions": {
     "lib": [
       "ES2022",
-      "DOM"
+      "DOM",
+      "DOM.Iterable"
     ],
     "types": [
-      "node"
+      "node",
+      "vite/client"
     ]
   },
   "include": [
