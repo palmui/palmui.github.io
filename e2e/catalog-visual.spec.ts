@@ -7,6 +7,12 @@ const foundations = new Set(['colors', 'typography'])
 const preview = '.preview-example'
 const popupSelectors = {
   'mention-input': '.palm-ui-mention-dropdown.active',
+  'email-input': '.palm-ui-email-input__suggestions:visible',
+  'phone-input': '.palm-ui-phone-input__country .palm-ui-selectbox-dropdown:visible',
+  'tag-input': '.palm-ui-tag-input__popup:visible',
+  'country-select': '.palm-ui-selectbox-dropdown:visible',
+  'time-zone-select': '.palm-ui-selectbox-dropdown:visible',
+  'search-input': '.palm-ui-search-input__dropdown:visible',
   notifications: '.notify.palm-ui-notification',
   overlays: 'dialog[open] .palm-ui-dialog__panel',
   drawer: 'dialog[open] .palm-ui-dialog__panel',
@@ -21,6 +27,10 @@ async function load(page: Page, id: string, renderer: string) {
   if (id === 'mention-input') params.set('debounceDelay', '0')
   if (id === 'notifications') params.set('duration', '0')
   if (id === 'tooltip') params.set('api', 'component')
+  if (id === 'email-input') { params.set('variant', 'plain'); params.set('suggestDomains', 'true') }
+  if (id === 'phone-input') params.set('variant', 'combined')
+  if (id === 'time-zone-select') { params.set('detect', 'false'); params.set('date','2026-07-15') }
+  if (id === 'search-input') params.set('simulateRequest','false')
   await page.goto('/?' + params + '#' + id, { waitUntil: 'domcontentloaded' })
   await expect(page.locator('.sidebar-link[aria-current="location"]')).toHaveAttribute('href', '#' + id)
   const host = page.locator(preview)
@@ -83,6 +93,11 @@ async function metrics(host: Locator) {
 async function openPopup(page: Page, id: keyof typeof popupSelectors) {
   const host = page.locator(preview)
   if (id === 'mention-input') await host.locator('.palm-engine-editor').fill('@Al')
+  else if (id === 'email-input') await host.locator('.palm-ui-email-input__text').fill('Case@g')
+  else if (id === 'phone-input') await host.locator('.palm-ui-phone-input__country').getByRole('combobox').click()
+  else if (id === 'tag-input') await host.locator('input.palm-ui-tag-input__draft').fill('Pin')
+  else if (id === 'country-select' || id === 'time-zone-select') await host.getByRole('combobox').first().click()
+  else if (id === 'search-input') await host.getByRole('searchbox').focus()
   else if (id === 'notifications') await host.getByTestId('show-notification').click()
   else if (id === 'tooltip') await host.getByRole('button').first().focus()
   else if (id === 'select') {
@@ -130,6 +145,13 @@ for (const item of catalog) {
           const box = await popup.boundingBox()
           const windowSize = entry.page.viewportSize()!
           expect.soft(box, item.id + ' opened geometry').not.toBeNull()
+          if (box) {
+            const label = item.id + ' ' + entry.renderer + ' opened popup'
+            expect.soft(box.x,label+' left').toBeGreaterThanOrEqual(-1)
+            expect.soft(box.y,label+' top').toBeGreaterThanOrEqual(-1)
+            expect.soft(box.x+box.width,label+' right').toBeLessThanOrEqual(windowSize.width+1)
+            expect.soft(box.y+box.height,label+' bottom').toBeLessThanOrEqual(windowSize.height+1)
+          }
           const png = await popup.screenshot({ path: info.outputPath('audit-open-' + entry.renderer + '.png'), animations: 'disabled', caret: 'hide' })
           return { renderer: entry.renderer, box, windowSize, png }
         }))
