@@ -45,3 +45,7 @@ Glyphs roll into place; the caret moves between cells; success draws sequential 
 Visual and interaction reference: [Wingo OTP Input](https://wingo-ui.com/components/otp-input). This is an independent Vue implementation using Palm UI styles, without Wingo source or React/motion dependencies.
 
 Controlled parent updates, external form ownership and canceled/rejected reset behavior are described in [form state ownership](form-state.md).
+
+## Vanilla
+
+`mountOtpField(host, options)` from `@palmui/forms` uses the full Palm slot, masked digit, caret and status styles. The `status` option is controlled by the application; `onComplete(code)` reports completion without assuming validity. The binding supports `update`, `focus`, `value` and `destroy`. The lower-level `mountOtpInput` remains available for binding existing slot markup.

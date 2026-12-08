@@ -1,8 +1,8 @@
-import { mountOtpInput, mountEmailInput, mountPhoneInput, mountCurrencyInput, mountPasswordInput, createCurrencyFormat, otpLength, phoneCountry, type PhoneCountry, type OtpBindingOptions, type CurrencyBindingOptions, type PasswordStrengthState } from '@palmui/forms'
+import { mountEmailInput, mountPhoneInput, mountCurrencyInput, mountPasswordInput, createCurrencyFormat, phoneCountry, type PhoneCountry, type CurrencyBindingOptions, type PasswordStrengthState } from '@palmui/forms'
 import { example, escape, json, attr, type Lookup } from './nativeExampleFactory'
 import type { PlaygroundValues } from './types'
 
-const supported=new Set(['otp-input','email-input','phone-input','currency','password-input'])
+const supported=new Set(['email-input','phone-input','currency','password-input'])
 
 export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:string)=>string,locale:string){
   if(!supported.has(id))return
@@ -25,14 +25,6 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
   const button=(key:string,name:string,body:string,cls='palm-ui-button palm-ui-button--secondary palm-ui-button--icon')=>'<button type="button" class="'+cls+'" data-demo="'+key+'" aria-label="'+escape(name)+'"'+attr('disabled',flag('disabled'))+'>'+body+'</button>'
   const setup=(api:string,opts:unknown,refs:string)=>'const binding = '+api+'({ ...'+json(opts)+', '+refs+' })\n// binding.destroy() when unmounting'
 
-  if(id==='otp-input'){
-    const length=otpLength(finite('length')),type=values.type==='letters'||values.type==='both'?values.type:'numbers'
-    const opts:Omit<OtpBindingOptions,'inputs'|'hidden'>={value:str('value'),type,required:flag('required')}
-    const markup=root('palm-ui-otp-input palm-ui-otp-input--'+size,'<div class="palm-ui-otp-input__row" style="--palm-otp-length:'+length+'" dir="ltr">'+Array.from({length},(_,index)=>
-      '<input class="palm-ui-input palm-ui-native-otp-slot" data-demo="slot-'+index+'"'+(index===0?' id="native-field"':'')+' type="'+(flag('mask')?'password':'text')+'" autocomplete="'+(index===0?'one-time-code':'off')+'" aria-label="'+escape(label+' '+(index+1))+'"'+attrs+(index===0?required:'')+'>').join('')+'</div>'+hidden('otp')+'<output data-demo="status" role="status" class="palm-ui-field__hint"></output>')
-    const complete=t('Код введён.')
-    return example('forms',['mountOtpInput'],markup,setup('mountOtpInput',opts,"inputs:Array.from({length:"+length+"},(_,i)=>el('slot-'+i)), hidden:el('hidden'), onChange:()=>{el('status').textContent=''}, onComplete:()=>{el('status').textContent="+json(complete)+"}"),(_,el)=>mountOtpInput({inputs:Array.from({length},(_,i)=>el<HTMLInputElement>('slot-'+i)),hidden:el<HTMLInputElement>('hidden'),...opts,onChange(){el('status').textContent=''},onComplete(){el('status').textContent=complete}}).destroy)
-  }
   if(id==='email-input'){
     const combined=values.variant==='combined',opts={value:str('value'),domains:str('domains').split(',').map(word=>word.trim()).filter(Boolean),suggestDomains:flag('suggestDomains')}
     const input='<input'+editor+' class="palm-ui-input palm-ui-email-input__text" type="'+(combined?'text':'email')+'"'+(combined?'':' name="email"')+placeholder+attrs+required+' autocomplete="email">'
@@ -51,7 +43,7 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
   if(id==='currency'){
     const opts:Omit<CurrencyBindingOptions,'input'|'hidden'|'increment'|'decrement'>={
       value:finite('value')??null,currency:str('currency','RUB'),locale:str('locale','ru-RU'),currencyDisplay:values.currencyDisplay==='symbol'||values.currencyDisplay==='code'?values.currencyDisplay:'narrowSymbol',
-      precision:finite('precision'),useGrouping:flag('useGrouping'),min:finite('min'),max:finite('max'),step:finite('step'),largeStep:finite('largeStep'),allowNegative:flag('allowNegative')
+      precision:finite('precision'),useGrouping:flag('useGrouping'),min:finite('min'),max:finite('max'),step:finite('step'),largeStep:finite('largeStep'),allowNegative:flag('allowNegative'),holdToRepeat:flag('holdToRepeat')
     }
     const format=createCurrencyFormat(opts),position=values.currencyPosition==='start'||values.currencyPosition==='end'?values.currencyPosition:format.position
     const layout=str('steppers','none'),steppers=layout!=='none'

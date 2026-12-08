@@ -301,7 +301,7 @@ test('both tree renderers exercise lazy loading and virtual rows',async({page})=
 
 test('native compound forms generate independent runnable examples',async({page})=>{
   for(const [id,api] of [
-    ['otp-input','mountOtpInput'],['email-input','mountEmailInput'],['phone-input','mountPhoneInput'],['currency','mountCurrencyInput'],['password-input','mountPasswordInput'],
+    ['otp-input','mountOtpField'],['email-input','mountEmailInput'],['phone-input','mountPhoneInput'],['currency','mountCurrencyInput'],['password-input','mountPasswordInput'],
   ]){
     await page.goto('/?renderer=vanilla#'+id)
     const preview=page.locator('.preview-example [data-renderer="vanilla"]')
@@ -315,7 +315,7 @@ test('native compound forms generate independent runnable examples',async({page}
 test('native form playgrounds are operable, and password is never copied into URL or source',async({page})=>{
   const preview=page.locator('.preview-example [data-renderer="vanilla"]')
   await page.goto('/?renderer=vanilla&length=4#otp-input')
-  await preview.locator('input[data-demo="slot-0"]').fill('１２٣۴')
+  await preview.locator('input.palm-ui-otp-input__native[data-index="0"]').fill('１２٣۴')
   await expect(preview.locator('input[type=hidden]')).toHaveValue('1234')
   await page.goto('/?renderer=vanilla&variant=combined#email-input')
   await preview.locator('[data-demo="input"]').fill('Case@EXAMPLE.com')

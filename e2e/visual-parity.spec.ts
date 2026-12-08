@@ -4,6 +4,9 @@ import { comparePixels, type PixelParity } from './pixel-parity'
 
 type Scenario = { id: string; name: string; selector: string; params?: Record<string, string>; width?: boolean; position?: boolean; tolerance?: number; opened?: 'consent' | 'tour-intro' | 'tour-anchor'; capture?: string }
 const cases: Scenario[] = [
+  { id:'otp-input',name:'filled-idle',selector:'.palm-ui-otp-input__slot',params:{value:'1234',length:'6',status:'idle'},position:true },
+  { id:'otp-input',name:'masked-success',selector:'.palm-ui-otp-input__slot',params:{value:'123456',mask:'true',status:'success'},position:true },
+  { id:'otp-input',name:'error',selector:'.palm-ui-otp-input__slot',params:{value:'9876',length:'4',status:'error'},position:true },
   { id:'search-input',name:'empty',selector:'.palm-ui-search-input .palm-ui-input',position:true },
   { id:'search-input',name:'clear-text',selector:'.palm-ui-search-input .palm-ui-input, .palm-ui-search-input__clear',params:{value:'select',clearContent:'text'},position:true },
   { id:'cards',name:'avatar-primary',selector:'.playground-card, .palm-ui-avatar, .palm-ui-button, .palm-ui-badge',position:true },
