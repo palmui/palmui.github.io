@@ -307,7 +307,7 @@ test('native compound forms generate independent runnable examples',async({page}
   ]){
     await page.goto('/?renderer=vanilla#'+id)
     const preview=page.locator('.preview-example [data-renderer="vanilla"]')
-    await expect(preview.locator('input:not([type=hidden])').first()).toBeVisible()
+    await expect(preview.locator('input:not([type=hidden]):visible').first()).toBeVisible()
     await page.getByRole('tab',{name:'Код',exact:true}).click()
     await expect(page.locator('.playground-code')).toContainText('@palmui/forms')
     await expect(page.locator('.playground-code')).toContainText(api)
@@ -356,7 +356,7 @@ test('native navigation restores current-path highlighting and the shared pill i
 test('native alternative select renders custom option content and aligns the selected row',async({page})=>{
   await page.goto('/?renderer=vanilla&variant=alternative&optionIcon=true#select')
   const preview=page.locator('.preview-example [data-renderer="vanilla"]'),combo=preview.getByRole('combobox',{name:'Выберите раздел',exact:true})
-  await combo.click();const row=preview.getByRole('option').first();await expect(row).toContainText('◇')
+  await combo.click();const row=preview.locator('[role="option"]:not([data-empty-option])').first();await expect(row).toContainText('◇')
   await row.click();await combo.click()
   const selected=preview.locator('[role="option"][aria-selected="true"]')
   await expect(selected).toBeVisible()
