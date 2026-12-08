@@ -7,19 +7,55 @@ import type { NativeExample } from './nativeExampleFactory'
 import type { PlaygroundValues } from './types'
 
 export function nativeAudioExample(values: PlaygroundValues): NativeExample {
-  return {
+  type Demo = ReturnType<typeof createDemoAudio>
+  type Config = ReturnType<typeof audioViewOptions>
+  type Binding = ReturnType<typeof bindView>
+  function bindView(holder: HTMLElement, demo: Demo, config: Config) {
+    return mountPalmAudioPlayer(holder, demo.player, mountAudioPlayer, config)
+  }
+  let config = audioViewOptions(values)
+  let current: { holder: HTMLElement; demo: Demo; binding?: Binding } | undefined
+  function dispose() {
+    const active = current
+    current = undefined
+    if (!active) return
+    try { active.binding?.destroy() }
+    finally { try { active.demo.destroy() } finally { active.holder.remove() } }
+  }
+  const example: NativeExample = {
     source: engineExampleCode('audio-player', values, 'vanilla')!,
     mount(root) {
-      const holder = document.createElement('div')
+      dispose()
+      const holder = root.ownerDocument.createElement('div')
       holder.className = 'palm-engine-demo palm-engine-demo--audio'
       root.append(holder)
-      const demo = createDemoAudio()
       try {
-        const binding = mountPalmAudioPlayer(holder, demo.player, mountAudioPlayer, audioViewOptions(values))
-        return () => { try { binding.destroy() } finally { demo.destroy() } }
+        const demo = createDemoAudio()
+        current = { holder, demo }
+        current.binding = bindView(holder, demo, config)
+        return dispose
       } catch (error) {
-        demo.destroy(); throw error
+        try { dispose() } finally { holder.remove() }
+        throw error
+      }
+    },
+    update(next) {
+      const replacement = audioViewOptions(next)
+      example.source = engineExampleCode('audio-player', next, 'vanilla')!
+      if (replacement.layout === config.layout && replacement.timeline === config.timeline) return
+      config = replacement
+      const active = current
+      if (!active) return
+      // Only presentation changes. The player retains track, seek position and playback.
+      try {
+        active.binding?.destroy()
+        delete active.binding
+        active.binding = bindView(active.holder, active.demo, config)
+      } catch (error) {
+        dispose()
+        throw error
       }
     },
   }
+  return example
 }

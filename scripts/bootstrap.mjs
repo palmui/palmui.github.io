@@ -23,14 +23,14 @@ const pins = {
   upload: '0e5b90abba28a3b68b1979af55baed4a0f308bcc',
   table: 'cf7b26c562ba1ffce86a6293f6edf212106a9605',
   filters: '734cd0ad2ddb388e2b03b2c83e280b3d0bf25d2d',
-  feedback: '748627d7daab4cb49787d1aad039cd3918291102',
+  feedback: '95f4742d73b753d0a6c0be663a58c3bbef5ae819',
   cards: '763425b110eb34b6735e975aecf97cb4239cd85b',
   'date-picker': 'a2e7bf15d8c2767067bed4d6c85854b7dd77c5b1',
   booking: '9210f4b53cd063bcc2e18ea9999a0a1ce4797a92',
   'color-picker': '34f5a5f093760e2f9ed7703cc20995bc37d4468f',
   carousel: 'fdf74fb3ef57cc46063eafd0d736604529900c2d',
   media: '80e232deadffcce6dba1ca7395474c803ef08b78',
-  vue: '68c167801f197b06d1a33f09c626bf64a7c168b4',
+  vue: '1f16ecbabef1dcb679cd83c17e767447b7f44ffd',
 }
 const upstream = {
   'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },

@@ -56,3 +56,29 @@ for (const renderer of ['vue', 'vanilla']) {
     await expect(notification).toHaveCount(0)
   })
 }
+
+for (const renderer of ['vue', 'vanilla']) {
+  test('Audio presentation changes retain the active track and playback: ' + renderer, async ({ page }) => {
+    await page.goto('/?renderer=' + renderer + '&layout=playlist&timeline=waveform#audio-player')
+    const player = page.locator('.preview-example .audio-player')
+    const play = player.locator('.audio-player__button--primary')
+    await expect(play).toBeEnabled()
+    await play.click()
+    await expect(play).toHaveAttribute('aria-label', 'Pause')
+    const inspector = page.getByRole('region', { name: 'Параметры компонента' })
+    await inspector.getByRole('combobox', { name: 'timeline', exact: true }).click()
+    await inspector.getByRole('option').last().click()
+    await expect.poll(() => new URL(page.url()).searchParams.get('timeline')).toBe('progress')
+    await expect(play).toHaveAttribute('aria-label', 'Pause')
+    await expect(player).toContainText('Pulse study')
+    await inspector.getByRole('combobox', { name: 'layout', exact: true }).click()
+    await inspector.getByRole('option').first().click()
+    await expect(player).toHaveClass(/audio-player--compact/)
+    await expect(play).toHaveAttribute('aria-label', 'Pause')
+    await expect(player).toContainText('Pulse study')
+    await play.click()
+    await expect(play).toHaveAttribute('aria-label', 'Play')
+    await page.evaluate(() => { location.hash = 'buttons' })
+    await expect(player).toHaveCount(0)
+  })
+}
