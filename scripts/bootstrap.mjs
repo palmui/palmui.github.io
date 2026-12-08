@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, rmSync, existsSync, readFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { verifySnapshotPins } from './check-snapshot-pins.mjs'
+import { recordComponentAudit } from './audit-component-tree.mjs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -64,8 +65,34 @@ function checkout(name) {
 }
 // Audit mode is for disposable CI checkouts: retain the exact resolved root lockfile.
 const auditLock = process.argv.includes('--audit-lock')
+const auditComponents = process.argv.includes('--audit-components')
+const componentOutput = join(root, 'artifacts', 'component-dependency-audit')
+const componentReports = []
+const componentExpected = Object.fromEntries([...Object.entries(pins).map(([name, revision]) => [name, { repository: 'palmui/' + name, revision }]), ...Object.entries(upstream).map(([name, entry]) => [name, { repository: entry.repo, revision: entry.revision }])])
+function auditComponent(cwd) {
+  const name = basename(cwd), identity = componentExpected[name]
+  if (!identity) throw new Error('Unexpected component audit: ' + name)
+  componentReports.push(recordComponentAudit({ name, ...identity, cwd, output: componentOutput, npm }))
+}
 function install(cwd, names = [], saveLock = false) {
-  run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...(names.length ? [...(saveLock ? ['--save', '--package-lock'] : ['--no-save']), ...names.map(archive)] : [])], cwd)
+  const inspect = auditComponents && cwd !== root
+  const manifestPath = join(cwd, 'package.json'), lockPath = join(cwd, 'package-lock.json')
+  const manifest = inspect ? readFileSync(manifestPath) : undefined
+  const previousLock = inspect && existsSync(lockPath) ? readFileSync(lockPath) : undefined
+  try {
+    run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund',
+      ...(inspect ? ['--save', '--package-lock'] : []),
+      ...(names.length ? [...(inspect ? [] : saveLock ? ['--save', '--package-lock'] : ['--no-save']), ...names.map(archive)] : [])], cwd)
+    if (inspect) auditComponent(cwd)
+  } finally {
+    // The audit installation records local tarballs in the disposable lock.
+    // Restore the original source manifests before packaging the component.
+    if (manifest) {
+      writeFileSync(manifestPath, manifest)
+      if (previousLock) writeFileSync(lockPath, previousLock)
+      else rmSync(lockPath, { force: true })
+    }
+  }
 }
 function pack(cwd, name, workspace) {
   run(npm, ['pack', '--pack-destination', packed, ...(workspace ? ['--workspace', workspace] : [])], cwd)
@@ -78,8 +105,12 @@ try {
   console.log('Verified '+checked+' dependency revisions against pinned Vue CI.')
   // Fetch exact registry releases once, rather than copying older vendor builds.
   for (const name of Object.keys(publishedEngines)) packPublished(name)
-  pack(checkout('tokens'), 'tokens')
-  pack(checkout('styles'), 'styles')
+  const tokens = checkout('tokens')
+  if (auditComponents) install(tokens)
+  pack(tokens, 'tokens')
+  const styles = checkout('styles')
+  if (auditComponents) install(styles, ['tokens'])
+  pack(styles, 'styles')
   const core = checkout('core')
   install(core); pack(core, 'core')
   const modal = checkout('modal')
@@ -104,6 +135,7 @@ try {
   install(table, ['core', 'tokens', 'styles', 'popover']); pack(table, 'table')
   const datePickerEngine = checkout('date-picker-engine')
   run(npm, ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], datePickerEngine)
+  if (auditComponents) auditComponent(datePickerEngine)
   pack(datePickerEngine, 'date-picker-engine')
   const filters = checkout('filters')
   install(filters, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select', 'date-picker-engine']); pack(filters, 'filters')
@@ -148,11 +180,16 @@ try {
     if (name === 'date-picker-engine') continue // already built for native dependencies
     const source = checkout(name)
     run(npm, ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], source)
+    if (auditComponents) auditComponent(source)
     mkdirSync(join(source, 'dist'), { recursive: true })
     pack(source, name)
   }
   install(root, ['mention-engine', 'audio-engine', 'notifications-engine', 'tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'vue-cards', 'vue-date-picker', 'vue-booking', 'vue-color-picker', 'carousel', 'carousel-engine', 'vue-carousel', 'media', 'vue-media'], auditLock)
   console.log('Palm UI gallery dependencies installed from pinned public commits and exact npm releases.')
 } finally {
+  if (auditComponents) {
+    mkdirSync(componentOutput, { recursive: true })
+    writeFileSync(join(componentOutput, 'summary.json'), JSON.stringify({ expected: componentExpected, reports: componentReports }, null, 2) + '\n')
+  }
   rmSync(temp, { recursive: true, force: true, maxRetries: 3 })
 }

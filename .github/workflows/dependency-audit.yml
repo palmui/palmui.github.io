@@ -8,6 +8,8 @@ on:
       - scripts/bootstrap.mjs
       - scripts/audit-dependencies.mjs
       - scripts/audit-dependencies.test.mjs
+      - scripts/audit-component-tree.mjs
+      - scripts/audit-component-tree.test.mjs
       - scripts/check-packages.mjs
       - scripts/check-packages.test.mjs
       - scripts/check-snapshot-pins.mjs
@@ -28,7 +30,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - run: node --test scripts/audit-dependencies.test.mjs scripts/check-packages.test.mjs scripts/check-snapshot-pins.test.mjs
+      - run: node --test scripts/audit-dependencies.test.mjs scripts/check-packages.test.mjs scripts/check-snapshot-pins.test.mjs scripts/audit-component-tree.test.mjs
       - run: npm run audit:dependencies
       - uses: actions/upload-artifact@v4
         if: always()
@@ -51,7 +53,7 @@ jobs:
       - name: Install exact gallery snapshot and retain resolved lockfile
         id: bootstrap
         run: |
-          npm run bootstrap -- --audit-lock
+          npm run bootstrap -- --audit-lock --audit-components
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict'
           import { readFileSync } from 'node:fs'
@@ -81,6 +83,15 @@ jobs:
           npm audit --include=dev --json --audit-level=high --registry=https://registry.npmjs.org/ > artifacts/npm-audit-full.json || status=$?
           node -e 'const r=require("./artifacts/npm-audit-full.json"); if(r.error || r.auditReportVersion!==2 || !r.metadata?.dependencies?.total) process.exit(1); console.log(JSON.stringify(r.metadata))'
           exit "$status"
+      - name: Validate component development dependency audits
+        if: ${{ !cancelled() && steps.bootstrap.outcome == 'success' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs'
+          import { validateComponentAudits } from './scripts/audit-component-tree.mjs'
+          const { expected, reports } = JSON.parse(readFileSync('artifacts/component-dependency-audit/summary.json', 'utf8'))
+          console.log('Verified source dependency trees: ' + validateComponentAudits(expected, reports))
+          NODE
       - name: Retain audit evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -89,6 +100,7 @@ jobs:
           path: |
             artifacts/npm-audit-runtime.json
             artifacts/npm-audit-full.json
+            artifacts/component-dependency-audit/**
             package-lock.json
           retention-days: 30
           if-no-files-found: warn
