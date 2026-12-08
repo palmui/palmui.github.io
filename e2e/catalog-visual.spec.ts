@@ -156,6 +156,10 @@ for (const item of catalog) {
           return { renderer: entry.renderer, box, windowSize, png }
         }))
         const pixels = measured.length === 2 ? await comparePixels(page, measured[0]!.png, measured[1]!.png) : null
+        if (id === 'select' && measured.length === 2) {
+          expect.soft(Math.abs(measured[0]!.box!.width-measured[1]!.box!.width),'open Select width parity').toBeLessThanOrEqual(1)
+          expect.soft(Math.abs(measured[0]!.box!.height-measured[1]!.box!.height),'open Select height parity').toBeLessThanOrEqual(1)
+        }
         result.push({ theme: 'paper', state: 'opened', renderers: measured.map(({ renderer, box, windowSize }) => ({ renderer, box, windowSize })), pixels })
       }
       expect(errors).toEqual([])

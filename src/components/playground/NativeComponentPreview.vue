@@ -13,10 +13,10 @@ let stop: WatchStopHandle | undefined, dispose: (() => void) | undefined
 let current: NativeExample | undefined
 const internal = new Map<string, string>()
 function update(key: string, value: PropValue) {
+  // Compare the emitted value with the next committed props, not a possibly
+  // stale prop read immediately after emit. Preserve a live input/gesture.
+  internal.set(key, JSON.stringify(value))
   emit('update', key, value)
-  // The inspector patches its reactive object synchronously. A user-driven
-  // change updates the URL/code tab without remounting an active DOM gesture.
-  internal.set(key, JSON.stringify(props.values[key]))
 }
 function snapshot(): PlaygroundValues {
   return Object.fromEntries(Object.entries(props.values).map(([key,value])=>[key,Array.isArray(value)?[...value]:value]))

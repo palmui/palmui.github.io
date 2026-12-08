@@ -1,4 +1,4 @@
-import { mountEmailInput, mountPhoneInput, mountCurrencyInput, createCurrencyFormat, phoneCountry, type PhoneCountry, type CurrencyBindingOptions } from '@palmui/forms'
+import { mountEmailInput, mountPhoneInput, mountCurrencyInput, createCurrencyFormat, phoneCountry, type PhoneCountry, type CurrencyBindingOptions, type EmailState, type PhoneInputState } from '@palmui/forms'
 import { glyph } from './nativeGlyphs'
 import { mountEmailPicker } from './nativeEmailPicker.mjs'
 import emailPickerSource from './nativeEmailPicker.mjs?raw'
@@ -7,11 +7,11 @@ import phonePickerSource from './nativePhonePicker.mjs?raw'
 import { flagNode } from './nativeFlagAssets.mjs'
 import flagSource from './nativeFlagAssets.mjs?raw'
 import { example, escape, json, attr } from './nativeExampleFactory'
-import type { PlaygroundValues } from './types'
+import type { PlaygroundValues, PropValue } from './types'
 
 const supported=new Set(['email-input','phone-input','currency'])
 
-export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:string)=>string,locale:string){
+export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:string)=>string,locale:string,onUpdate:(key:string,value:PropValue)=>void=()=>{}){
   if(!supported.has(id))return
   const str=(key:string,fallback='')=>typeof values[key]==='string'?String(values[key]):fallback
   const flag=(key:string)=>values[key]===true
@@ -34,6 +34,7 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
 
   if(id==='email-input'){
     const combined=values.variant==='combined',opts={value:str('value'),domains:str('domains').split(',').map(word=>word.trim()).filter(Boolean),suggestDomains:flag('suggestDomains')}
+    const onChange=(state:EmailState)=>onUpdate('value',state.value)
     const icon=flag('showIcon')?'<span class="palm-ui-email-input__prefix">'+glyph('mail',16)+'</span>':''
     const input='<input'+editor+' class="palm-ui-input palm-ui-email-input__text" type="'+(combined?'text':'email')+'"'+(combined?'':' name="email"')+placeholder+attrs+required+' inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false">'
     const domain=combined?'<div data-demo="domain" class="palm-ui-email-input__domain"></div>':''
@@ -41,23 +42,24 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
     if(!combined){
       const popupOptions={appearance,label:t('Домен')}
       const refs="input:el('input'), suggestionPopup:{..."+json(popupOptions)+", anchor:el('email-entry')}"
-      return example('forms',['mountEmailInput'],markup,setup('mountEmailInput',opts,refs),(_,el)=>mountEmailInput({input:el<HTMLInputElement>('input'),...opts,suggestionPopup:{...popupOptions,anchor:el('email-entry')}}).destroy,['@palmui/select/styles.css'])
+      return example('forms',['mountEmailInput'],markup,setup('mountEmailInput',opts,refs),(_,el)=>mountEmailInput({input:el<HTMLInputElement>('input'),...opts,suggestionPopup:{...popupOptions,anchor:el('email-entry')},onChange}).destroy,['@palmui/select/styles.css'])
     }
     const pickerOptions={appearance,size,disabled:flag('disabled')||flag('readonly'),error:!!error,placeholder:t('Домен')}
     const source=[emailPickerSource.replaceAll('export function ','function '),"const destroy = mountEmailPicker(el('domain'), el('input'), el('hidden'), "+json(opts)+", "+json(pickerOptions)+")","// destroy() when unmounting"].join('\n')
-    return example('forms',['mountEmailInput'],markup,source,(_,el)=>mountEmailPicker(el('domain'),el<HTMLInputElement>('input'),el<HTMLInputElement>('hidden'),opts,pickerOptions),['@palmui/select/styles.css'])
+    return example('forms',['mountEmailInput'],markup,source,(_,el)=>mountEmailPicker(el('domain'),el<HTMLInputElement>('input'),el<HTMLInputElement>('hidden'),{...opts,onChange},pickerOptions),['@palmui/select/styles.css'])
   }
   if(id==='phone-input'){
     const variant=values.variant==='plain'||values.variant==='split'?values.variant:'combined',country=phoneCountry(str('country','ES') as PhoneCountry)
     const opts={value:str('value'),country,locale,international:variant==='plain',validate:flag('validate')}
+    const onChange=(state:Readonly<PhoneInputState>)=>{onUpdate('value',state.value);onUpdate('country',state.country)}
     const selector=variant==='plain'?'':'<div data-demo="country" class="palm-ui-phone-input__country"></div>'
     const markup=root('palm-ui-phone-input','<div class="palm-ui-phone-input__controls palm-ui-phone-input__controls--'+variant+(variant==='combined'?' palm-ui-phone-input__controls--framed':'')+'">'+selector+
       '<input'+editor+' class="palm-ui-input palm-ui-phone-input__number" type="tel"'+(str('placeholder')?placeholder:'')+attrs+required+' autocomplete="'+(opts.international?'tel':'tel-national')+'"></div>'+hidden('phone'))
-    if(variant==='plain')return example('forms',['mountPhoneInput'],markup,setup('mountPhoneInput',opts,"input:el('input'), hidden:el('hidden')"),(_,el)=>mountPhoneInput({input:el<HTMLInputElement>('input'),hidden:el<HTMLInputElement>('hidden'),...opts}).destroy)
+    if(variant==='plain')return example('forms',['mountPhoneInput'],markup,setup('mountPhoneInput',opts,"input:el('input'), hidden:el('hidden')"),(_,el)=>mountPhoneInput({input:el<HTMLInputElement>('input'),hidden:el<HTMLInputElement>('hidden'),...opts,onChange}).destroy)
     const display:'flag'|'code'=values.countryDisplay==='code'?'code':'flag'
     const pickerOptions={appearance,size,disabled:flag('disabled')||flag('readonly'),error:!!error,placeholder:t('Страна'),display}
     const source=[phonePickerSource.replaceAll('export function ','function '),flagSource.replaceAll('export function ','function '),"const destroy = mountPhonePicker(el('country'), el('input'), el('hidden'), "+json(opts)+", "+json(pickerOptions)+", flagNode)","// destroy() when unmounting"].join('\n')
-    return example('forms',['mountPhoneInput'],markup,source,(_,el)=>mountPhonePicker(el('country'),el<HTMLInputElement>('input'),el<HTMLInputElement>('hidden'),opts,pickerOptions,flagNode),['@palmui/select/styles.css'])
+    return example('forms',['mountPhoneInput'],markup,source,(_,el)=>mountPhonePicker(el('country'),el<HTMLInputElement>('input'),el<HTMLInputElement>('hidden'),{...opts,onChange},pickerOptions,flagNode),['@palmui/select/styles.css'])
   }
   if(id==='currency'){
     const opts:Omit<CurrencyBindingOptions,'input'|'hidden'|'increment'|'decrement'>={
@@ -70,7 +72,7 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
     const controls='<span class="palm-ui-currency-input__symbol" aria-hidden="true">'+escape(format.symbol)+'</span><input'+editor+' class="palm-ui-input palm-ui-currency-input__text" type="text"'+placeholder+attrs+required+'>'
     const markup=root('palm-ui-currency-input','<div class="palm-ui-input-group palm-ui-currency-input__control" data-currency-position="'+position+'">'+
       (layout==='split'?minus+controls+plus:controls+(steppers?'<span class="palm-ui-native-stepper" data-layout="'+escape(layout)+'">'+minus+plus+'</span>':''))+'</div>'+hidden('amount'))
-    return example('forms',['mountCurrencyInput'],markup,setup('mountCurrencyInput',opts,"input:el('input'), hidden:el('hidden')"+(steppers?", increment:el('increment'), decrement:el('decrement')":"")),(_,el)=>mountCurrencyInput({input:el<HTMLInputElement>('input'),hidden:el<HTMLInputElement>('hidden'),...opts,...(steppers?{increment:el<HTMLButtonElement>('increment'),decrement:el<HTMLButtonElement>('decrement')}:{})}).destroy)
+    return example('forms',['mountCurrencyInput'],markup,setup('mountCurrencyInput',opts,"input:el('input'), hidden:el('hidden')"+(steppers?", increment:el('increment'), decrement:el('decrement')":"")),(_,el)=>mountCurrencyInput({input:el<HTMLInputElement>('input'),hidden:el<HTMLInputElement>('hidden'),...opts,onChange:value=>onUpdate('value',value),...(steppers?{increment:el<HTMLButtonElement>('increment'),decrement:el<HTMLButtonElement>('decrement')}:{})}).destroy)
   }
 
   throw new Error('Unsupported compound field: '+id)

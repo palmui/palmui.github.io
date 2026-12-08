@@ -80,7 +80,7 @@ export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:
     }:undefined
     const renderSource=custom?", renderOption:(option,{document})=>{ const content=document.createElement('span'),icon=document.createElement('span'); icon.textContent='◇ '; icon.setAttribute('aria-hidden','true'); content.append(icon,document.createTextNode(option.label)); return content }":''
     const setup=loaderSource+"const binding = mountSelect(el('select'), { ..."+json(options)+(scenario==='async'?', load:page(0)':'')+renderSource+" })\n// binding.destroy() when unmounting"
-    return example('select',['mountSelect'],markup,setup,(_,el)=>mountSelect(el('select'),{...options,...(scenario==='async'?{load:page(0)}:{}),renderOption}).destroy)
+    return example('select',['mountSelect'],markup,setup,(_,el)=>mountSelect(el('select'),{...options,...(scenario==='async'?{load:page(0)}:{}),renderOption,onChange:value=>onUpdate('value',value)}).destroy)
   }
   if(id==='dropdown-menu'){
     const groups=dropdownExampleGroups.map(group=>({id:group.id,label:'label' in group?t(group.label):undefined,items:group.items.map(item=>({...item,label:t(item.label)}))}))

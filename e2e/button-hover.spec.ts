@@ -25,8 +25,10 @@ async function frame(button: Locator, fraction?: number) {
     const names = animations.map(animation=>animation instanceof CSSTransition?animation.transitionProperty:animation instanceof CSSAnimation?animation.animationName:'web-animation').sort()
     if (typeof fraction === 'number') {
       for (const animation of animations) {
+        const duration = animation.effect?.getComputedTiming().endTime
+        if (typeof duration !== 'number' || !Number.isFinite(duration)) continue
         animation.pause()
-        animation.currentTime = animation.effect!.getComputedTiming().endTime * fraction
+        animation.currentTime = duration * fraction
       }
       flush()
     }

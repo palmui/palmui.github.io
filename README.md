@@ -114,3 +114,5 @@ The installed package audit distinguishes required dependency cycles from option
 ### Button hover and motion audit
 
 The shared CSS package exercises every public Button and IconButton effect in Chromium, including interrupted disabled/aria-disabled transitions, original edge hit areas, reduced-motion across eight themes, touch and forced colors. The gallery compares actual Vue and Vanilla buttons through resting, hover-entry, midpoint, settled, exit and keyboard-focus states. Captured frames use real pointer input and deterministic animation sampling. CSS and geometry parity are asserted; RGBA differences are recorded diagnostically. The same exported effect lists drive the audit, so newly added presets cannot silently escape it.
+
+The expanded shared-style variant matrix covers all 406 supported combinations of appearance and effect in each token theme (3,248 combinations total), checking semantic foreground and resting surface, border preservation, effect color, contrast, geometry and real pointer hover. Button documentation distinguishes recommended pairings from API restrictions.
