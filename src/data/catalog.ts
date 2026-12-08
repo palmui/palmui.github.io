@@ -48,7 +48,7 @@ export const catalogGroups: readonly { title: string; items: readonly CatalogIte
       { id: 'radio', title: 'Radio', description: 'Выбор одного значения из группы вариантов.', keywords: 'radio radio button радиокнопка одиночный выбор' },
       { id: 'poll', title: 'Poll', description: 'Опрос с одним ответом, анимированными результатами и числом голосов.', keywords: 'poll vote voting survey опрос голосование голоса результаты проценты' },
       { id: 'choice-chips', title: 'ChoiceChips', description: 'Чипы для фильтров с одиночным и множественным выбором и пружинной анимацией.', keywords: 'чипы фильтры chips choice pop tags single multiple выбор теги' },
-      { id: 'category-scroller', title: 'CategoryScroller', description: 'Горизонтальный выбор категории с прокруткой по краям.', keywords: 'категории фильтры скролл прокрутка category scroller toggle' },
+      { id: 'category-picker', title: 'CategoryPicker', description: 'Горизонтальный выбор категории с прокруткой по краям.', keywords: 'категории фильтры скролл прокрутка category picker scroll radio' },
       { id: 'data-filters', title: 'DataFilters', description: 'Фильтрация данных по полям и составным условиям.', keywords: 'data filters facets фильтры поля условия оператор группа поиск представления' },
       { id: 'table', title: 'Table', description: 'Таблица с сортировкой, шаблонами ячеек и горизонтальной прокруткой.', keywords: 'table таблица колонки строки сортировка данные' },
       { id: 'pagination', title: 'Pagination', description: 'Переходы между страницами с плавным индикатором и прокруткой цифр.', keywords: 'pagination страницы пагинация навигация номер перелистывание счётчик' },

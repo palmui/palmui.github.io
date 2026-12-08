@@ -113,7 +113,7 @@ const cases: Scenario[] = [
   { id:'choice-chips', name:'solid', selector:'.palm-ui-choice-chip' },
   { id:'choice-chips', name:'soft', selector:'.palm-ui-choice-chip',params:{variant:'soft'} },
   { id:'choice-chips', name:'outline', selector:'.palm-ui-choice-chip',params:{variant:'outline',mode:'single'} },
-  { id:'category-scroller',name:'long',selector:'.palm-ui-choice-chip' },
+  { id:'category-picker',name:'long',selector:'.palm-ui-choice-chip' },
   { id:'rating-picker',name:'compact',selector:'.palm-ui-rating-picker__options .palm-ui-choice-chip',width:false },
   { id:'rating-picker',name:'nps',selector:'.palm-ui-rating-picker__options .palm-ui-choice-chip',params:{variant:'nps'},width:false },
   { id:'tone-picker',name:'all',selector:'.palm-ui-tone-picker__option' },

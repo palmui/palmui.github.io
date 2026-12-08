@@ -1,4 +1,4 @@
-# CategoryScroller
+# CategoryPicker
 
 Vue: `@palmui/vue-choice`. CSS: `@palmui/choice/styles.css` после токенов и базовых стилей.
 
@@ -7,7 +7,7 @@ Vue: `@palmui/vue-choice`. CSS: `@palmui/choice/styles.css` после токе�
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { CategoryScroller, type ChoiceChipValue } from '@palmui/vue-choice'
+import { CategoryPicker, type ChoiceChipValue } from '@palmui/vue-choice'
 
 const category = shallowRef<ChoiceChipValue | null>('all')
 const options = [
@@ -18,7 +18,7 @@ const options = [
 </script>
 
 <template>
-  <CategoryScroller
+  <CategoryPicker
     v-model="category"
     :options="options"
     label="Категории видео"
@@ -30,4 +30,4 @@ const options = [
 - `options` принимает элементы `ChoiceChipOption` с `value`, `label`, необязательной `icon` и `disabled`.
 - `v-model` хранит строку, число или `null`. `disabled` блокирует выбор, сохраняя возможность просмотреть категории прокруткой.
 - Стрелки клавиатуры меняют выбор, Home и End переходят к первой и последней доступной категории. Кнопки прокрутки перемещают ряд без смены выбранной категории. На сенсорных экранах ряд можно прокручивать жестом.
-- Подключите `styles/choice-chips.css` и `styles/category-scroller.css`. Если фон родителя отличается от фона страницы, задайте его через `--palm-ui-category-scroller-surface`, чтобы края ряда совпадали с фоном.
+- Подключите `@palmui/choice/choice-chips.css` и `@palmui/choice/category-picker.css`. Если фон родителя отличается от фона страницы, задайте его через `--palm-ui-category-picker-surface`, чтобы края ряда совпадали с фоном.

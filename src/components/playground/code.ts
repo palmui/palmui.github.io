@@ -5,7 +5,7 @@ import { inputCounterMode, inputLengthLimit, visibleControls, tonePickerOptions 
 import { dropdownExampleGroups, dropdownExampleIconNames } from './dropdownExample'
 import { navMenuExample } from './navMenuExample'
 import { choiceChipsExample } from './choiceChipsExample'
-import { categoryScrollerLabels, categoryScrollerOptions } from './categoryScrollerExample'
+import { categoryPickerLabels, categoryPickerOptions } from './categoryPickerExample'
 import { exampleDate, exampleDays, exampleSlots } from './bookingExample'
 import { checklistExample, checklistLabels, consentExample, consentLabels, tourExample, tourLabels } from './feedbackExample'
 import { passwordInputLabels } from './passwordInputExample'
@@ -714,15 +714,15 @@ const groups = computed(() => scopes
       ? ` min-label="${html(str('minLabel'))}" max-label="${html(str('maxLabel'))}"`
       : ''
     template = component('RatingPicker', ['variant', 'bordered', 'disabled'], `v-model="rating" label="${html(str('label') || 'Оценка')}"${endpoints}`)
-  } else if (id === 'category-scroller') {
+  } else if (id === 'category-picker') {
     vue.add('shallowRef')
     imports.add('type ChoiceChipValue')
     declarations.push(
       "const value = shallowRef<ChoiceChipValue | null>('all')",
-      `const options = ${js(categoryScrollerOptions(values.example, t))}`,
-      `const scrollLabels = ${js(categoryScrollerLabels(t))}`,
+      `const options = ${js(categoryPickerOptions(values.example, t))}`,
+      `const scrollLabels = ${js(categoryPickerLabels(t))}`,
     )
-    template = component('CategoryScroller', ['disabled'], `v-model="value" :options="options" label="${html(str('label') || t('Категории видео'))}" :scroll-labels="scrollLabels"`)
+    template = component('CategoryPicker', ['disabled'], `v-model="value" :options="options" label="${html(str('label') || t('Категории видео'))}" :scroll-labels="scrollLabels"`)
   } else if (id === 'choice-chips') {
     vue.add('shallowRef')
     imports.add('type ChoiceChipsValue')
@@ -942,7 +942,7 @@ const groups = computed(() => scopes
       "ChoiceChips",
       "RatingPicker",
       "TonePicker",
-      "CategoryScroller",
+      "CategoryPicker",
       "DEFAULT_TONE_OPTIONS",
       "type ChoiceChipOption",
       "type ChoiceChipValue",
@@ -953,7 +953,7 @@ const groups = computed(() => scopes
       "type TonePickerProps",
       "type TonePickerOption",
       "type TonePickerValue",
-      "type CategoryScrollerProps"
+      "type CategoryPickerProps"
     ],
     "slider": [
       "Slider",

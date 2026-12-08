@@ -41,8 +41,8 @@
 .preview-example { width: 100%; display: flex; justify-content: center; min-width: 0; }
 .preview-example--card { background: var(--palm-color-bg-surface); border-radius: var(--palm-radius-card); padding: 28px; max-width: 520px; }
 .preview-example--wide { display: block; }
-.category-scroller-preview { --palm-ui-category-scroller-surface: var(--palm-color-bg-preview); }
-.preview-example--card .category-scroller-preview { --palm-ui-category-scroller-surface: var(--palm-color-bg-surface); }
+.category-picker-preview { --palm-ui-category-picker-surface: var(--palm-color-bg-preview); }
+.preview-example--card .category-picker-preview { --palm-ui-category-picker-surface: var(--palm-color-bg-surface); }
 .preview-example:not(.preview-example--card) > .palm-ui-avatar-group,
 .preview-example:not(.preview-example--card) > .native-component-preview > .palm-ui-avatar-group { --palm-avatar-group-ring: var(--palm-color-bg-preview); }
 .preview-note { margin: 0 0 auto; padding: 0 28px 28px; text-align: center; color: var(--palm-color-text-muted); font-size: var(--palm-font-size-sm); line-height: 1.6; max-width: 60ch; align-self: center; }
@@ -267,7 +267,7 @@
 
 .native-component-preview { display: grid; justify-items: center; }
 .native-component-preview .pagination-preview { max-inline-size: 40rem; }
-.native-component-preview .palm-ui-category-scroller { max-inline-size: 100%; }
+.native-component-preview .palm-ui-category-picker { max-inline-size: 100%; }
 
 /* Preserve identical demo widths inside the framework-neutral host. */
 .native-component-preview .nav-preview { justify-self: stretch; }

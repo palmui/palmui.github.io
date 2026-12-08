@@ -51,6 +51,9 @@ export function resolvePlaygroundRoute(url: URL) {
       url.hash = 'select'
       preset('variant', 'typeahead')
       break
+    case '#category-scroller':
+      url.hash = 'category-picker'
+      break
     case '#time-slots':
       url.hash = 'time-slot-picker'
       break

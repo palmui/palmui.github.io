@@ -5,11 +5,11 @@ import { selectExample } from './selectExample'
 import { dropdownExampleGroups } from './dropdownExample'
 import { mountTabs, mountPagination, mountTreeView, mountResponsiveNavMenu, type TreeSelectionMode } from '@palmui/navigation'
 import { mountCollapsible, mountAccordion } from '@palmui/disclosure'
-import { mountChoiceChips, mountRadioChoices, mountRatingPicker, mountCategoryScroller, ratingOptions } from '@palmui/choice'
+import { mountChoiceChips, mountRadioChoices, mountRatingPicker, mountCategoryPickerScroll, ratingOptions } from '@palmui/choice'
 import { mountElasticSlider, mountTrackSlider, sliderBounds, trackBounds, trackIndex, trackValue } from '@palmui/slider'
 import { localizedAccordionExample } from './disclosureExample'
 import { choiceChipsExample } from './choiceChipsExample'
-import { categoryScrollerOptions, categoryScrollerLabels } from './categoryScrollerExample'
+import { categoryPickerOptions, categoryPickerLabels } from './categoryPickerExample'
 import { tonePickerOptions } from './controls'
 import { treeDemoNodes, treeDemoNodesSource, createTreeDemoLoader, treeDemoLoaderSource, treeExampleLabels } from './structureExample'
 import { navMenuExample } from './navMenuExample'
@@ -143,19 +143,19 @@ export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:
       `const sections = ${json(keys)}.map(({value,key}) => ({value,root:el(key),trigger:el(key+'-trigger'),panel:el(key+'-panel')}))\nconst binding = mountAccordion(el('accordion'), sections, ${json(options)})\n// binding.destroy() when unmounting`,
       (_,el)=>mountAccordion(el('accordion'),keys.map(({value,key})=>({value,root:el(key),trigger:el<HTMLButtonElement>(key+'-trigger'),panel:el(key+'-panel')})),options).destroy)
   }
-  if (id === 'choice-chips' || id === 'category-scroller') {
-    const category=id==='category-scroller',mode=category||values.mode==='single'?'single' as const:'multiple' as const
-    const options=category?categoryScrollerOptions(values.example,t):choiceChipsExample(flag('disableBounce'))
+  if (id === 'choice-chips' || id === 'category-picker') {
+    const category=id==='category-picker',mode=category||values.mode==='single'?'single' as const:'multiple' as const
+    const options=category?categoryPickerOptions(values.example,t):choiceChipsExample(flag('disableBounce'))
     const keys=options.map((o,i)=>({value:o.value,key:'choice-'+i}))
     const group=`<div data-demo="choices" aria-label="${label}" class="palm-ui-choice-chips${category?'':' choice-chips-preview'}" data-variant="${escape(category?'solid':str('variant','solid'))}">${chipButtons(options,!category&&str('variant','solid')!=='solid')}</div>`
-    const labels=categoryScrollerLabels(t)
-    const edge=(side:'left'|'right')=>`<div class="palm-ui-category-scroller__edge palm-ui-category-scroller__edge--${side}"><button type="button" data-demo="${side}" class="palm-ui-button palm-ui-button--secondary palm-ui-button--icon palm-ui-button--sm palm-ui-category-scroller__arrow" aria-label="${escape(labels[side])}">${glyph(side==='left'?'chevron-left':'chevron-right',18)}</button></div>`
-    const markup=category?`<div class="palm-ui-category-scroller category-scroller-preview">${edge('left')}<div data-demo="viewport" class="palm-ui-category-scroller__viewport" tabindex="-1"><div data-demo="track" class="palm-ui-category-scroller__track">${group}</div></div>${edge('right')}</div>`:group
+    const labels=categoryPickerLabels(t)
+    const edge=(side:'left'|'right')=>`<div class="palm-ui-category-picker__edge palm-ui-category-picker__edge--${side}"><button type="button" data-demo="${side}" class="palm-ui-button palm-ui-button--secondary palm-ui-button--icon palm-ui-button--sm palm-ui-category-picker__arrow" aria-label="${escape(labels[side])}">${glyph(side==='left'?'chevron-left':'chevron-right',18)}</button></div>`
+    const markup=category?`<div class="palm-ui-category-picker category-picker-preview">${edge('left')}<div data-demo="viewport" class="palm-ui-category-picker__viewport" tabindex="-1"><div data-demo="track" class="palm-ui-category-picker__track">${group}</div></div>${edge('right')}</div>`:group
     const config={mode,value:category?'all':mode==='single'?'glide':['glide'],disabled,animate:!category&&flag('animate')}
-    const setup=`const buttons = ${json(keys)}.map(({value,key}) => ({value,button:el(key)}))\nconst binding = mountChoiceChips(el('choices'), buttons, ${json(config)})`+(category?"\nconst scroller = mountCategoryScroller(el('viewport'), el('track'), el('left'), el('right'))\n// scroller.destroy(); binding.destroy() when unmounting":"\n// binding.destroy() when unmounting")
-    return example('choice',category?['mountChoiceChips','mountCategoryScroller']:['mountChoiceChips'],markup,setup,(_,el)=>{
+    const setup=`const buttons = ${json(keys)}.map(({value,key}) => ({value,button:el(key)}))\nconst binding = mountChoiceChips(el('choices'), buttons, ${json(config)})`+(category?"\nconst scroller = mountCategoryPickerScroll(el('viewport'), el('track'), el('left'), el('right'))\n// scroller.destroy(); binding.destroy() when unmounting":"\n// binding.destroy() when unmounting")
+    return example('choice',category?['mountChoiceChips','mountCategoryPickerScroll']:['mountChoiceChips'],markup,setup,(_,el)=>{
       const binding=mountChoiceChips(el('choices'),keys.map(({value,key})=>({value,button:el<HTMLButtonElement>(key)})),config)
-      const scroller=category?mountCategoryScroller(el('viewport'),el('track'),el<HTMLButtonElement>('left'),el<HTMLButtonElement>('right')):undefined
+      const scroller=category?mountCategoryPickerScroll(el('viewport'),el('track'),el<HTMLButtonElement>('left'),el<HTMLButtonElement>('right')):undefined
       return ()=>{scroller?.destroy();binding.destroy()}
     })
   }

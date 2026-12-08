@@ -181,7 +181,7 @@ test('form, select and popup playgrounds generate independent package imports', 
 test('navigation, disclosure, choice and slider playgrounds import public adapters', async ({ page }) => {
   for (const [id, family] of [
     ['tabs', 'navigation'], ['top-menu', 'navigation'], ['pagination', 'navigation'], ['tree-view', 'navigation'],
-    ['collapsible', 'disclosure'], ['accordion', 'disclosure'], ['choice-chips', 'choice'], ['category-scroller', 'choice'], ['rating-picker', 'choice'],
+    ['collapsible', 'disclosure'], ['accordion', 'disclosure'], ['choice-chips', 'choice'], ['category-picker', 'choice'], ['rating-picker', 'choice'],
     ['tone-picker', 'choice'], ['slider', 'slider'], ['search-input', 'forms'],
   ]) {
     await page.goto('/#' + id)
@@ -208,7 +208,7 @@ test('native families mount without Vue component instances and generate runnabl
   for (const [id,family,api] of [
     ['tabs','navigation','mountTabs'],['pagination','navigation','mountPagination'],['tree-view','navigation','mountTreeView'],['top-menu','navigation','mountResponsiveNavMenu'],
     ['collapsible','disclosure','mountCollapsible'],['accordion','disclosure','mountAccordion'],
-    ['choice-chips','choice','mountChoiceChips'],['category-scroller','choice','mountCategoryScroller'],['rating-picker','choice','mountRatingPicker'],['tone-picker','choice','mountRadioChoices'],
+    ['choice-chips','choice','mountChoiceChips'],['category-picker','choice','mountCategoryPickerScroll'],['rating-picker','choice','mountRatingPicker'],['tone-picker','choice','mountRadioChoices'],
     ['slider','slider','mountTrackSlider'],
   ]) {
     await page.goto('/?renderer=vanilla#'+id)

@@ -541,8 +541,8 @@ function baseDefinition(id: string): PlaygroundDefinition {
       toggle('bordered', false, 'appearance'), toggle('disabled'),
     ],
   }
-  if (id === 'category-scroller') return {
-    ...base, component: 'CategoryScroller', family: 'category-scroller', note: '',
+  if (id === 'category-picker') return {
+    ...base, component: 'CategoryPicker', family: 'category-picker', note: '',
     docs: 'options задаёт категории, v-model хранит выбранное значение. Стрелки появляются у краёв, если ряд можно прокрутить дальше. Для выбора с клавиатуры используйте стрелки, Home и End.',
     controls: [
       text('label', 'Категории видео'),
