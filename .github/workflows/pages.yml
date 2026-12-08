@@ -120,12 +120,25 @@ jobs:
               assert.match(script.headers.get('content-type') ?? '', /^(?:application|text)\/(?:javascript|ecmascript)\b/i, 'Incorrect JavaScript MIME type')
               await script.body?.cancel()
             }
+            // The browser suite tests these routes against this exact build.
+            // Verify that the deployed site also contains their API documents.
+            for (const [id, title] of [
+              ['mention-input', 'MentionInput'],
+              ['audio-player', 'AudioPlayer'],
+              ['notifications', 'Notifications'],
+            ]) {
+              const documentation = await request('docs/components/' + id + '.md')
+              const body = await documentation.text()
+              assert.equal(body.split(/\r?\n/)[0], '# ' + title, 'Incorrect published documentation: ' + id)
+              assert.ok(body.includes('/#' + id), 'Missing public demo link: ' + id)
+            }
           }
 
           for (let attempt = 1; ; attempt++) {
             try {
               await verify()
               console.log('Verified deployed revision and JavaScript MIME: ' + revision)
+              console.log('Verified published MentionInput, AudioPlayer and Notifications documentation')
               break
             } catch (error) {
               if (attempt === 12) throw error
