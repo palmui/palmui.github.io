@@ -178,8 +178,8 @@ function save() {
       </template>
       <template #cell-actions="{ row }">
         <div class="staff-table-preview__actions">
-          <IconButton variant="ghost" effect="bloom" size="sm" :label="actionLabel('Редактировать {name}', row)" :title="t('Редактировать')" @click="openEditor(row)"><IconPencil :size="16" /></IconButton>
-          <IconButton variant="ghost" effect="bloom" size="sm" :label="actionLabel('Удалить {name}', row)" :title="t('Удалить')" @click="requestDeletion([row.id], row.name)"><IconTrash :size="16" /></IconButton>
+          <IconButton variant="ghost" effect="scale-fill" size="sm" :label="actionLabel('Редактировать {name}', row)" :title="t('Редактировать')" @click="openEditor(row)"><IconPencil :size="16" /></IconButton>
+          <IconButton variant="ghost" effect="scale-fill" size="sm" :label="actionLabel('Удалить {name}', row)" :title="t('Удалить')" @click="requestDeletion([row.id], row.name)"><IconTrash :size="16" /></IconButton>
         </div>
       </template>
     </Table>

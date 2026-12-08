@@ -1,11 +1,11 @@
-# Select: альтернативный вид
+# Select: режим typeahead
 
-Компонент экспортируется из `@palmui/vue-select`; основные и альтернативные стили — из `@palmui/select/select.css` и `@palmui/select/alternative-select.css`.
+Компонент экспортируется из `@palmui/vue-select`; основные стили и стили typeahead — из `@palmui/select/select.css` и `@palmui/select/typeahead-select.css`.
 
-`variant="alternative"` задаёт компактное оформление единого `Select`. Отдельного компонента и отдельного движка нет: оба вида используют `useSelect`, `useSelectData`, `useSelectScroll`, `useSelectVirtual`, `useSelectPopup` и общие слоты. Зависимость Reka UI удалена.
+`variant="typeahead"` задаёт компактное оформление единого `Select`. Отдельного компонента и отдельного движка нет: оба вида используют `useSelect`, `useSelectData`, `useSelectScroll`, `useSelectVirtual`, `useSelectPopup` и общие слоты. Зависимость Reka UI удалена.
 
 ```vue
-<Select v-model="country" variant="alternative" :options="countries"
+<Select v-model="country" variant="typeahead" :options="countries"
   :virtual="true" :nullable="false" :align-item-with-trigger="false" />
 ```
 
@@ -21,4 +21,4 @@
 
 Имеются все шесть оформлений поля и размеры `sm`, `md`, `lg`. Слоты `selection`, `option`, `option-prefix`, `option-suffix` совпадают с основным видом; исходные данные доступны в `option.raw`.
 
-Подробный общий контракт описан в [Select](select.md). В песочнице откройте `/?variant=alternative#select` или выберите `alternative` в настройке `variant`.
+Подробный общий контракт описан в [Select](select.md). В песочнице откройте `/?variant=typeahead#select` или выберите `typeahead` в настройке `variant`.

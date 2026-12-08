@@ -1,18 +1,18 @@
 import type { Appearance, FieldSize } from '../types'
 import type { SelectValue } from '../select/types'
 
-export interface AlternativeSelectOption {
+export interface TypeaheadSelectOption {
   value: SelectValue
   label: string
   disabled?: boolean
 }
-export interface AlternativeSelectGroup<T extends AlternativeSelectOption = AlternativeSelectOption> {
+export interface TypeaheadSelectGroup<T extends TypeaheadSelectOption = TypeaheadSelectOption> {
   label?: string
   options: readonly T[]
 }
-export interface AlternativeSelectProps<T extends AlternativeSelectOption = AlternativeSelectOption> {
+export interface TypeaheadSelectProps<T extends TypeaheadSelectOption = TypeaheadSelectOption> {
   options?: readonly T[]
-  groups?: readonly AlternativeSelectGroup<T>[]
+  groups?: readonly TypeaheadSelectGroup<T>[]
   label?: string
   id?: string
   name?: string

@@ -10,12 +10,12 @@ const packed = join(temp, 'packages')
 mkdirSync(packed)
 const pins = {
   tokens: '1cf81476c9bd078bc2ac2c74eced886d48d061e4',
-  styles: 'cb0941f5b69f8b297e7d1e8360d0b9bedd7fd8b0',
+  styles: '74f5ce2524f21b45a6bd6138d09f1949dfc48862',
   core: '0b5cd3c0a6394499a715700f7dd76bf912f3b159',
   modal: 'c858359731a818ccd8a9f92284818d9f03c95158',
   forms: 'eeb1196970c28c91f7eb6c4949e2afed68b7856d',
   popover: 'ad0b707a2200f84f15fb6fc60f3044ebb4f8c365',
-  select: 'fd31bd9735b6c579319ad6545c4ced3aaabf5e21',
+  select: 'b6ee66d631fe6aae093a0be1758c55b661eda5da',
   navigation: 'a5f52e43ab3a2068983e7ac61129211d4724137a',
   disclosure: 'f66dd6297e0ff2aff07b6e1f3bdda549db4d6108',
   choice: '9c5dff53cf98658b397b6642fc79026368786299',
@@ -23,14 +23,14 @@ const pins = {
   upload: 'e952460033a1686d40b6e0385f388ead44737679',
   table: 'ed398951406d678a9ba972d07078066915a73e03',
   filters: '734cd0ad2ddb388e2b03b2c83e280b3d0bf25d2d',
-  feedback: '3ba18889c5c28187831084ed656629b42f01df89',
+  feedback: 'c17a92ba982153911ad08bcad2c016bdf9b0cb41',
   cards: '432ae6df3ec75dc778c4e8b6b5e993e45f924aa7',
   'date-picker': 'a2e7bf15d8c2767067bed4d6c85854b7dd77c5b1',
   booking: '5dba2352b8a7a869558257c1cab30906f7880202',
   'color-picker': 'c946633c4b1309cc4808c1255f42896a2044c15e',
   carousel: '8fd945089eaee2ca73b2b93c8b6dd0655f46700e',
   media: '80e232deadffcce6dba1ca7395474c803ef08b78',
-  vue: 'f96db6c20087ac3cb42734de39edd4e0b9aa6cee',
+  vue: '2ee1a6fba9ed5693f238324d28a5ba9d8d3e2712',
 }
 const upstream = {
   'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },

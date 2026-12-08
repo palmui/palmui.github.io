@@ -46,9 +46,10 @@ export function resolvePlaygroundRoute(url: URL) {
       preset('variant', 'divided')
       preset('example', 'faq')
       break
-    case '#alternative-select':
+    case '#alternative-select': // migrate bookmarked legacy route
+    case '#typeahead-select':
       url.hash = 'select'
-      preset('variant', 'alternative')
+      preset('variant', 'typeahead')
       break
     case '#input-mask':
       url.hash = 'fields'
@@ -83,5 +84,14 @@ export function resolvePlaygroundRoute(url: URL) {
       }
       break
     }
+  }
+
+  // Old bookmarks are migrated at the gallery boundary, not in component APIs.
+  if (url.hash === '#select' && params.get('variant') === 'alternative') params.set('variant', 'typeahead')
+  if (url.hash === '#spinner' && params.get('variant') === 'youtube') params.set('variant', 'sweeping-arc')
+  if (url.hash === '#buttons' || url.hash === '#icon-buttons') {
+    const legacyEffects = new Map([['bloom', 'scale-fill'], ['volt', 'inset-to-outline'], ['phenomenon', 'radial-fill'], ['brutalist', 'shadow-press']])
+    const canonical = legacyEffects.get(params.get('effect') ?? '')
+    if (canonical) params.set('effect', canonical)
   }
 }

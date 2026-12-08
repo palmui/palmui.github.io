@@ -33,7 +33,7 @@ export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:
   if (id === 'select') {
     const data=selectExample(t),scenario=str('scenario','single')
     const options: NativeSelectOptions = {
-      label:str('label'),placeholder:str('placeholder'),multiple:scenario==='multiple',variant:values.variant==='alternative'?'alternative':'default',
+      label:str('label'),placeholder:str('placeholder'),multiple:scenario==='multiple',variant:values.variant==='typeahead'?'typeahead':'default',
       appearance: (['subtle','filled','transparent','transparent-strong','borderless','borderless-raised'] as const).find(v=>v===values.appearance)??'filled',
       size: (['sm','md','lg'] as const).find(v=>v===values.size)??'md',
       disabled,error:flag('error'),required:flag('required'),searchable:flag('searchable'),clearable:flag('clearable'),

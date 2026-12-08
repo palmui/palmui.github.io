@@ -353,8 +353,8 @@ test('native navigation restores current-path highlighting and the shared pill i
   await expect(page.locator('.playground-code')).toContainText('indicatorElement')
 })
 
-test('native alternative select renders custom option content and aligns the selected row',async({page})=>{
-  await page.goto('/?renderer=vanilla&variant=alternative&optionIcon=true#select')
+test('native typeahead select renders custom option content and aligns the selected row',async({page})=>{
+  await page.goto('/?renderer=vanilla&variant=typeahead&optionIcon=true#select')
   const preview=page.locator('.preview-example [data-renderer="vanilla"]'),combo=preview.getByRole('combobox',{name:'Выберите раздел',exact:true})
   await combo.click();const row=preview.locator('[role="option"]:not([data-empty-option])').first();await expect(row).toContainText('◇')
   await row.click();await combo.click()
@@ -795,3 +795,11 @@ test('native checklist actions advance shared required progress and survive insp
   await expect(page.locator('.playground-code')).toContainText('mountSetupChecklist')
   await expect(page.locator('.playground-code')).not.toContainText('@palmui/vue-')
 })
+
+for (const renderer of ['vue', 'vanilla']) {
+  test('legacy select route resolves to the typeahead variant in ' + renderer, async ({ page }) => {
+    await page.goto('/?renderer=' + renderer + '&variant=alternative#select')
+    const select = page.locator('.preview-example .palm-ui-selectbox').first()
+    await expect(select).toHaveAttribute('data-variant', 'typeahead')
+  })
+}

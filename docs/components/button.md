@@ -31,7 +31,7 @@ import { Button, IconButton } from '@palmui/vue-primitives'
 Выберите `effect` в песочнице или передайте его как пропс. Значение по умолчанию `none`.
 
 ```vue
-<Button effect="bloom" variant="ghost">Подписаться</Button>
+<Button effect="scale-fill" variant="ghost">Подписаться</Button>
 <Button effect="fill-up">Продолжить</Button>
 <Button effect="radial-fill">Обсудить проект</Button>
 <Button effect="underline-center" variant="text">Подробнее</Button>
@@ -40,7 +40,7 @@ import { Button, IconButton } from '@palmui/vue-primitives'
 
 | Поведение | `effect` |
 | --- | --- |
-| Масштабирование подложки из центра | `bloom` |
+| Масштабирование подложки из центра | `scale-fill` |
 | Направленная заливка | `fill-up`, `fill-down`, `fill-left`, `fill-right`, `fill-x`, `fill-y` |
 | Подъём с тенью, свечение, прорисовка контура | `shadow-grow`, `glow`, `border-draw` |
 | Пульсация тени | `pulse` |

@@ -168,7 +168,7 @@
   }
 }
 .prop-input-editor .palm-ui-input,
-.prop-row > .palm-ui-selectbox[data-variant="alternative"] .palm-ui-selectbox-hitbox { font-size: var(--inspector-field-font-size); }
+.prop-row > .palm-ui-selectbox[data-variant="typeahead"] .palm-ui-selectbox-hitbox { font-size: var(--inspector-field-font-size); }
 .prop-row > .palm-ui-switch { width: 100%; display: flex; justify-content: space-between; flex-direction: row-reverse; gap: 12px; font-size: var(--palm-font-size-sm); font-family: var(--palm-font-family-mono); color: var(--palm-color-text-secondary); }
 .prop-row .palm-ui-switch__track { margin-left: auto; }
 .prop-help { color: var(--palm-color-text-muted); font-size: 11px; width: 100%; margin: -2px 0 8px; }

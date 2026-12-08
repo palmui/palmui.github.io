@@ -267,8 +267,8 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
   <template #cell-countryName="{ row }">{{ row.countryName }}<br/><small>{{ row.city }}</small></template>
   <template #cell-salary="{ row }">{{ amount.format(row.salary) }}<br/><small>USD</small></template>
   <template #cell-actions="{ row }">
-    <IconButton size="sm" variant="ghost" effect="bloom" :label="editLabel(row.name)" @click="emit('edit', row)"><IconPencil :size="16" /></IconButton>
-    <IconButton size="sm" variant="ghost" effect="bloom" :label="removeLabel(row.name)" @click="emit('remove', row)"><IconTrash :size="16" /></IconButton>
+    <IconButton size="sm" variant="ghost" effect="scale-fill" :label="editLabel(row.name)" @click="emit('edit', row)"><IconPencil :size="16" /></IconButton>
+    <IconButton size="sm" variant="ghost" effect="scale-fill" :label="removeLabel(row.name)" @click="emit('remove', row)"><IconTrash :size="16" /></IconButton>
   </template>
 `)
     extraStyles = '.employee { display: flex; align-items: center; gap: var(--palm-space-2); }'
@@ -780,7 +780,7 @@ const groups = computed(() => scopes
     }
     const slots = [activeKeys.has('optionIcon') && values.optionIcon ? '<template #option-prefix><IconLayersIntersect :size="16" aria-hidden="true" /></template>' : '', activeKeys.has('tagIcon') && values.tagIcon ? '<template #tag-prefix><IconLayersIntersect :size="14" aria-hidden="true" /></template>' : ''].filter(Boolean).join('\n')
     if (slots) extraImports = "import { IconLayersIntersect } from '@tabler/icons-vue'\n"
-    template = component('Select', ['label', 'placeholder', 'variant', 'appearance', 'size', 'disabled', 'error', 'required', 'searchable', 'showSelectAll', 'clearable', 'toggleSelect', 'alignItemWithTrigger', 'nullable', 'virtual', 'maxTagRows'].filter(key => key !== 'searchable' || str('variant') !== 'alternative'), binding, slots || undefined)
+    template = component('Select', ['label', 'placeholder', 'variant', 'appearance', 'size', 'disabled', 'error', 'required', 'searchable', 'showSelectAll', 'clearable', 'toggleSelect', 'alignItemWithTrigger', 'nullable', 'virtual', 'maxTagRows'].filter(key => key !== 'searchable' || str('variant') !== 'typeahead'), binding, slots || undefined)
   } else if (definition.family === 'overlay') {
     vue.add('shallowRef'); declarations.push('const open = shallowRef(false)')
     extraImports = "import '@palmui/tokens/palm.css'\nimport '@palmui/styles/index.css'\nimport '@palmui/modal/styles.css'\n"

@@ -62,7 +62,7 @@ export function mountStaffTableDemo(host, initial, ports) {
     const content=make('span','palm-ui-button__content')
     if(glyph){const mark=make('span','palm-ui-button__icon');mark.setAttribute('aria-hidden','true');mark.append(icon(glyph));content.append(mark)}
     if(!iconOnly)content.append(document.createTextNode(label))
-    node.append(content);if(iconOnly)node.dataset.effect='bloom';return node
+    node.append(content);if(iconOnly)node.dataset.effect='scale-fill';return node
   }
   const heading=make('header','staff-table-preview__heading'),title=make('h2'),badge=make('span','palm-ui-badge palm-ui-badge--neutral')
   heading.append(title,badge)

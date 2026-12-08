@@ -88,12 +88,12 @@ export function visibleControls(definition: PlaygroundDefinition, values: Playgr
     if (id === 'video-card' && ['playback', 'provider', 'mode'].includes(key)) return typeof values.src === 'string' && Boolean(values.src.trim())
     if (id === 'video-card' && key === 'layout') return values.variant !== 'overlay' && values.variant !== 'publication'
     if (definition.family === 'select') {
-      const cascade = values.scenario === 'cascade', multiple = values.scenario === 'multiple', alternative = values.variant === 'alternative'
-      if (key === 'searchable') return !alternative && !cascade
+      const cascade = values.scenario === 'cascade', multiple = values.scenario === 'multiple', typeahead = values.variant === 'typeahead'
+      if (key === 'searchable') return !typeahead && !cascade
       if (key === 'showSelectAll') return multiple
       if (key === 'toggleSelect' || key === 'nullable') return !multiple && !cascade
-      if (key === 'maxTagRows' || key === 'tagIcon') return multiple && !alternative
-      if (key === 'alignItemWithTrigger') return alternative && !cascade
+      if (key === 'maxTagRows' || key === 'tagIcon') return multiple && !typeahead
+      if (key === 'alignItemWithTrigger') return typeahead && !cascade
       if (key === 'optionIcon') return !cascade
       if (key === 'virtual' || key === 'failNext') return values.scenario === 'async'
     }

@@ -1,1 +1,1 @@
-export type { UnifiedSelectProps, AlternativeSelectModeProps } from '@palmui/vue-select'
+export type { UnifiedSelectProps, TypeaheadSelectProps } from '@palmui/vue-select'
