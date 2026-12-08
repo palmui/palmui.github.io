@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { readdirSync } from 'node:fs'
 import { catalog } from '../src/data/catalog'
 
 test('root hosts the original navigation and component collection', async ({ page }) => {
@@ -25,7 +26,8 @@ test('documentation and all Markdown API sources are published at root', async (
   await page.goto('/#docs')
   await expect(page.locator('#docs-api')).toBeVisible()
   const links = await page.locator('#docs-api a[href^="/docs/components/"]').evaluateAll(anchors => anchors.map(a => a.getAttribute('href')!))
-  expect(links.length).toBe(53)
+  const expected = readdirSync(new URL('../docs/components/', import.meta.url)).filter(name => name.endsWith('.md')).map(name => '/docs/components/' + name).sort()
+  expect([...links].sort()).toEqual(expected)
   for (const url of links) {
     const response = await request.get(url)
     expect(response.ok(), url).toBe(true)
@@ -330,7 +332,9 @@ test('native form playgrounds are operable, and password is never copied into UR
   const password='local-preview-password-123'
   await preview.locator('input[type=password]').fill(password)
   await preview.locator('button.palm-ui-password-input__toggle').click()
-  await expect(preview.locator('input[data-demo="input"]')).toHaveAttribute('type','text')
+  const revealed = preview.locator('.palm-ui-password-input .palm-ui-input')
+  await expect(revealed).toHaveAttribute('type','text')
+  await expect(revealed).toHaveValue(password)
   expect(page.url()).not.toContain(password)
   await page.getByRole('tab',{name:'Код',exact:true}).click()
   await expect(page.locator('.playground-code')).not.toContainText(password)

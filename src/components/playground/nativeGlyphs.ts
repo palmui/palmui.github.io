@@ -2,8 +2,8 @@
 // See THIRD_PARTY_NOTICES.md. Only constant, trusted outline paths are used.
 const paths = {
   "bell": ["M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6", "M9 17v1a3 3 0 0 0 6 0v-1"],
-  "slash": ["M9 20l6 -16"],
-  "point": ["M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"],
+  "slash": ["M17 5l-10 14"],
+  "point": ["M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"],
   "dots": ["M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"],
   "arrow-right": ["M5 12l14 0","M13 18l6 -6","M13 6l6 6"],
   "download": ["M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2","M7 11l5 5l5 -5","M12 4l0 12"],
