@@ -129,11 +129,16 @@ for(const renderer of ['vue','vanilla']){
          const refs=audit.__palmLocationRefs??=[]
          for(const root of roots) refs.push(new WeakRef(root))
          const images=[...new Set(roots.flatMap(root=>Array.from(root.querySelectorAll('img'))))]
-         await Promise.allSettled(images.map(image=>image.decode()))
+         await Promise.all(images.map(async image=>{
+           await image.decode()
+           if(!image.complete||image.naturalWidth===0)throw new Error('Broken flag image: '+image.src.slice(0,120))
+         }))
          return images.map(image=>image.currentSrc||image.src).filter(Boolean).sort()
        })
-       if(scenario.flags) expect(assets.length,'positive SVG flag control').toBeGreaterThan(0)
-       else expect(assets,'image-free control').toEqual([])
+       if(scenario.flags){
+         expect(assets.length,'positive SVG flag control').toBeGreaterThan(0)
+         expect(assets.every(url=>/^https?:/.test(url)),'country flags remain separate image resources').toBe(true)
+       }else expect(assets,'image-free control').toEqual([])
        assets.forEach(url=>imageUrls.add(url))
      })
    }
@@ -172,6 +177,9 @@ for(const renderer of ['vue','vanilla']){
      const late=rounds.slice(-3)
      const sameResources=rounds.every(row=>JSON.stringify(row.svgResources)===JSON.stringify(initial.svgResources))
      if(sameResources){
+       expect.soft(Math.min(...late.map(row=>row.detachedWrappers)),scenario.name+' retained DOM wrappers after teardown').toBeLessThanOrEqual(Math.max(...early.map(row=>row.detachedWrappers)))
+       expect.soft(Math.min(...late.map(row=>row.dom.nodes)),scenario.name+' persistent DOM node growth').toBeLessThanOrEqual(Math.max(...early.map(row=>row.dom.nodes)))
+       expect.soft(Math.min(...late.map(row=>row.dom.jsEventListeners)),scenario.name+' persistent listener growth').toBeLessThanOrEqual(Math.max(...early.map(row=>row.dom.jsEventListeners)))
        expect.soft(Math.min(...late.map(row=>row.dom.documents)),
          scenario.name+' persistent Document growth after the SVG set stabilised')
          .toBeLessThanOrEqual(Math.max(...early.map(row=>row.dom.documents)))

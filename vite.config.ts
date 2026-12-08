@@ -31,11 +31,14 @@ export default defineConfig({
   plugins: [vue(), moduleAudit()],
   optimizeDeps: {
     include: ['@zxcvbn-ts/core', '@zxcvbn-ts/language-common', '@zxcvbn-ts/language-en', '@zxcvbn-ts/language-ru', '@shikijs/core', '@shikijs/engine-javascript', '@shikijs/langs/vue'],
-    exclude: ['@shelamkoff/date-picker', '@shelamkoff/carousel', '@palmui/vue-modal'],
+    exclude: ['@shelamkoff/date-picker', '@shelamkoff/carousel', '@palmui/vue-modal', '@palmui/vue-select'],
   },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // Lightning CSS Features.DirSelector replaces element direction with language selectors.
   css: { lightningcss: { exclude: 4 } },
-  build: { manifest: true, rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'phone-metadata', test: /libphonenumber-js/ }] } } } },
+  build: { manifest: true,
+    // Keep packaged SVG flags external; data URLs retain SVG Documents in Chromium.
+    assetsInlineLimit: path => /[/\\]flags[/\\][a-z]{2}\.svg$/i.test(path) ? false : undefined,
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'phone-metadata', test: /libphonenumber-js/ }] } } } },
   server: { watch: { ignored: ['**/.npm-cache/**', '**/test-results/**', '**/playwright-report/**'] } },
 })
