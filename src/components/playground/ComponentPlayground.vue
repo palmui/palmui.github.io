@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import './componentStyles'
 import { computed, shallowRef, useId, defineAsyncComponent } from 'vue'
 import { IconDeviceDesktop, IconDeviceTablet, IconDeviceMobile, IconRotateClockwise, IconChevronLeft, IconChevronRight, IconSandbox, IconBook, IconCode } from '@tabler/icons-vue'
 import type { CatalogItem } from '../../data/catalog'

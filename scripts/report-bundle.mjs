@@ -63,6 +63,16 @@ for (const key of deferred) {
   assert.ok(entry, 'Expected lazy entry missing: '+key)
   assert.ok(!initialFiles.has(entry.file), 'Lazy entry loaded by initial shell: '+key)
 }
+// Component-only styles must not be loaded with the landing page. Verify
+// both absence from the entry and presence in the lazy playground closure.
+const playgroundFiles = files(closure(['src/components/playground/ComponentPlayground.vue']))
+const cssText = paths => [...paths].filter(file => file.endsWith('.css')).map(file => readFileSync(join(dist,file),'utf8')).join('\n')
+const shellCSS = cssText(initialStyles)
+const playgroundCSS = cssText(playgroundFiles)
+for (const selector of ['.palm-ui-table__sort','.palm-ui-video-playlist__row','.palm-ui-tone-picker__swatch']) {
+  assert.ok(!shellCSS.includes(selector), 'Component-only CSS loaded by initial shell: '+selector)
+  assert.ok(playgroundCSS.includes(selector), 'Missing lazy component CSS: '+selector)
+}
 const allAssets = new Set(readdirSync(dist,{recursive:true}).map(path=>String(path)).filter(path=>/\.(js|css)$/.test(path)).map(path=>relative(dist,join(dist,path)).split('\\').join('/')))
 const dynamicEntries = Object.keys(manifest).filter(key=>manifest[key].isDynamicEntry).map(key=>{
   const additional = new Set([...files(closure([key]))].filter(file=>!initialFiles.has(file)))
