@@ -12,7 +12,7 @@ const pins = {
   tokens: 'cec025b13bd1e868267120438fcc9e8a80a22f0b',
   styles: 'b6b24507e07c162606d1979ced55af71cc1e6596',
   core: 'a4ccaa190379e9779081b05ddc61b5e10e1f7366',
-  modal: '651665b75bc2e23a1e2c515d46ffe627b5ad27f8',
+  modal: 'c4397342ad8a7796fa42178eeb2d705a571de554',
   forms: '80a8c12492a482b11361a30e487f638e7a75e3fe',
   popover: 'a32347095c2a0f6a8dce725c51693c781a874d23',
   select: 'dde9ad06a3b2617dc1407ff62859d7674dce9393',
@@ -30,16 +30,16 @@ const pins = {
   'color-picker': '112af4809049f4671cece6d47be67b3559b8c748',
   carousel: 'ea31e9539f123df340f72ce37a4c431e49ec000a',
   media: '5f9cafeaea809d066f2a339f810451e625f11e98',
-  vue: 'cc7e32c81f143e60396454ac780e7bdd675eae02',
+  vue: 'c322477d03f2b2d6ddb5d97031c412ea2c1b4603',
 }
 const upstream = {
   'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: 'edb62d1ebc8a034cd2d9c64b42057ac68ac5da7b', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
-  'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },
   'audio-engine': { repo: 'Shelamkoff/audio', revision: '72b4887f51ba0997c51c1bfc1ff0784fbbbab1ac', archive: 'shelamkoff-audio-0.1.0-alpha.0.tgz' },
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
 const publishedEngines = {
+  'mention-engine': { spec: '@shelamkoff/mentionjs@2.0.0', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },
   'carousel-engine': { spec: '@shelamkoff/carousel@2.0.0', archive: 'shelamkoff-carousel-2.0.0.tgz' },
   'color-picker-engine': { spec: '@shelamkoff/color-picker@1.1.0', archive: 'shelamkoff-color-picker-1.1.0.tgz' },
   'notifications-engine': { spec: 'notifys@2.0.0', archive: 'notifys-2.0.0.tgz' },
@@ -142,9 +142,6 @@ try {
     if (name === 'date-picker-engine') continue // already built for native dependencies
     const source = checkout(name)
     run(npm, ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], source)
-    // The pinned MentionJS lockfile contains a native CSS CLI whose postinstall
-    // must provision its executable. Do not enable all dependency scripts.
-    if (name === 'mention-engine') run(npm, ['rebuild', 'lightningcss-cli', '--ignore-scripts=false', '--foreground-scripts'], source)
     mkdirSync(join(source, 'dist'), { recursive: true })
     pack(source, name)
   }

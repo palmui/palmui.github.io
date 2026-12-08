@@ -26,7 +26,7 @@ SOFTWARE.
 
 ## Date picker
 
-The gallery uses the unified MIT-licensed `@shelamkoff/date-picker@0.2.0` engine, built once from the verified [upstream source revision](https://github.com/Shelamkoff/date-picker/commit/cd4978e7c802db3da8f89357493608b30a1c2109). The old modified fixtures have been removed from the independent Palm DatePicker and Filters repositories.
+The gallery uses the unified MIT-licensed `@shelamkoff/date-picker@0.2.0` engine, built once from the verified [upstream source revision](https://github.com/Shelamkoff/date-picker/commit/edb62d1ebc8a034cd2d9c64b42057ac68ac5da7b). The old modified fixtures have been removed from the independent Palm DatePicker and Filters repositories.
 
 ## Carousel and color picker
 
@@ -34,4 +34,4 @@ Bootstrap retrieves the published MIT-licensed `@shelamkoff/carousel@2.0.0` and 
 
 ## MentionJS, Audio and Notifys
 
-Bootstrap packs the original MIT-licensed repositories at immutable commits: [MentionJS 2.0.0](https://github.com/Shelamkoff/mentionjs/commit/9029ec953bf7e3de791c4226a197a7cdbefcb1ec) and [Audio 0.1.0-alpha.0](https://github.com/Shelamkoff/audio/commit/72b4887f51ba0997c51c1bfc1ff0784fbbbab1ac). Notifys is installed from its published npm release `notifys@2.0.0`. The original MIT license texts are retained under `public/licenses/` and are distributed with the built gallery. The audio demo uses original synthetic PCM test signals; no external audio assets are copied.
+MentionJS and Notifys are installed from the published MIT-licensed npm releases `@shelamkoff/mentionjs@2.0.0` and `notifys@2.0.0`. Audio is built from the immutable [Audio 0.1.0-alpha.0 source revision](https://github.com/Shelamkoff/audio/commit/72b4887f51ba0997c51c1bfc1ff0784fbbbab1ac) while the package is unpublished. The original MIT license texts are retained under `public/licenses/` and are distributed with the built gallery. The audio demo uses original synthetic PCM test signals; no external audio assets are copied.
