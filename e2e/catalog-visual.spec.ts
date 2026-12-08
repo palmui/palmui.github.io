@@ -13,7 +13,7 @@ const popupSelectors = {
   'dropdown-menu': '[role="menu"]:visible',
   popover: '.palm-ui-popover__panel:visible',
   tooltip: '[role="tooltip"]:visible',
-  select: '[role="listbox"]:visible',
+  select: '.palm-ui-selectbox-dropdown:visible',
 } as const
 
 async function load(page: Page, id: string, renderer: string) {
@@ -56,7 +56,7 @@ async function metrics(host: Locator) {
     const rect = root.getBoundingClientRect()
     const visible = (el: Element) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
     const tag = (el: Element) => el.tagName.toLowerCase() + (el.getAttribute('class') ? '.' + el.getAttribute('class')!.trim().replace(/\s+/g, '.') : '')
-    const items = [...root.querySelectorAll<HTMLElement>('button,input:not([type=hidden]),textarea,select,a[href],[role=button],[role=radio],[role=slider],[role=tab],[role=checkbox]')].filter(visible)
+    const items = [...root.querySelectorAll<HTMLElement>('button,input:not([type=hidden]),textarea,select,a[href],[role=button],[role=radio],[role=slider],[role=tab],[role=checkbox]')].filter(el=>visible(el)&&!el.closest('[aria-hidden="true"], [inert], .palm-ui-sr-only'))
     const clipped: string[] = [], tiny: { element: string; width: number; height: number }[] = []
     const width = Math.max(document.documentElement.clientWidth, 1)
     for (const element of items) {

@@ -66,7 +66,19 @@ for (const scenario of scenarios) {
           }
           const prefix = 'audit-motion-' + renderer + '-' + reducedMotion
           await page.screenshot({ path: info.outputPath(prefix + '.png'), animations: 'allow', caret: 'hide' })
-          result.push({ renderer, reducedMotion, before, frames })
+          let exitFrames: Awaited<ReturnType<typeof snapshot>>[] | undefined
+          if (['popover','dropdown-menu','overlays','drawer'].includes(scenario.id)) {
+            await page.keyboard.press('Escape')
+            exitFrames = [await snapshot(page)]
+            await page.screenshot({path:info.outputPath(prefix+'-exit.png'),animations:'allow',caret:'hide'})
+            await page.waitForTimeout(500)
+            exitFrames.push(await snapshot(page))
+            for(const frame of exitFrames){
+              expect.soft(frame.overflow,scenario.id+' exit viewport overflow').toBeLessThanOrEqual(1)
+              if(reducedMotion==='reduce')expect.soft(frame.animations,scenario.id+' reduced exit motion').toEqual([])
+            }
+          }
+          result.push({ renderer, reducedMotion, before, frames, exitFrames })
         }
       }
       expect(errors).toEqual([])
