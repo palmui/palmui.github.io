@@ -83,11 +83,11 @@ export function checkExports(root, manifest) {
       continue
     }
     const parts = target.slice(2).split('*')
-    const escapePattern = value => value.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g, '\\    const parts = target.slice(2).split('*')
-    const prefix = dirname(parts[0] + 'placeholder')')
+    const escapePattern = value => value.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g, '\\$&')
     // Node substitutes the same captured subpath at every * in a target.
     const expression = new RegExp('^' + escapePattern(parts[0]) + '(.*)' +
-      parts.slice(1).map((part, index) => escapePattern(part) + (index < parts.length - 2 ? '\\1' : '')).join('') + '
+      parts.slice(1).map((part, index) => escapePattern(part) + (index < parts.length - 2 ? '\\1' : '')).join('') + '$')
+    const prefix = dirname(parts[0] + 'placeholder')
     const folder = resolve(root, prefix)
     assert.ok(inside(root, folder) && existsSync(folder), 'Missing export pattern directory: ' + manifest.name + ' ' + target)
     const candidates = readdirSync(folder, {recursive:true, withFileTypes:true}).filter(entry => entry.isFile())
@@ -129,57 +129,6 @@ export function checkInstalledPackages(root) {
       const actual = resolveManifest(folder, dep, root, !requiredDependency(manifest, dep) && expected === undefined)
       if (actual === undefined) continue
       assert.equal(actual, expected, name + ' resolves a second installed copy or undeclared owner of ' + dep)
-      edgesCount++
-    }
-  }
-  const nativeCount = names.filter(name => !adapter(name)).length
-  return { packages:names.length, native:nativeCount, adapters:names.length-nativeCount, edges:edgesCount, exportTargets:exportsCount }
-}
-
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const root = fileURLToPath(new URL('../', import.meta.url))
-  const result = checkInstalledPackages(root)
-  console.log('Palm UI installed package audit: ' + JSON.stringify(result))
-}
-)
-    const prefix = dirname(parts[0] + 'placeholder')
-    const folder = resolve(root, prefix)
-    assert.ok(inside(root, folder) && existsSync(folder), 'Missing export pattern directory: ' + manifest.name + ' ' + target)
-    const candidates = readdirSync(folder, {recursive:true, withFileTypes:true}).filter(entry => entry.isFile())
-    const matches = candidates.some(entry => {
-      const file = join(entry.parentPath ?? entry.path, entry.name)
-      const exported = relative(root, file).split(sep).join('/')
-      return exported.startsWith(parts[0]) && exported.endsWith(parts.at(-1)) && inside(realpathSync(root), realpathSync(file))
-    })
-    assert.ok(matches, 'Empty export pattern: ' + manifest.name + ' ' + target)
-  }
-  return files.length
-}
-
-/** Resolve installed package owners from each dependent's directory. */
-function resolveManifest(from, name, root) {
-  for (let folder = from; inside(root, folder); folder = dirname(folder)) {
-    const candidate = join(folder, 'node_modules', name, 'package.json')
-    if (existsSync(candidate)) return realpathSync(candidate)
-    if (folder === root || dirname(folder) === folder) break
-  }
-  throw new Error('Missing installed dependency: ' + name + ' from ' + from)
-}
-
-export function checkInstalledPackages(root) {
-  const read = path => JSON.parse(readFileSync(path, 'utf8'))
-  const gallery = read(join(root, 'package.json'))
-  const names = Object.keys(gallery.dependencies ?? {}).filter(local)
-  assert.ok(names.length, 'No Palm UI packages declared')
-  const locations = new Map(names.map(name => [name, resolveManifest(root, name, root)]))
-  const manifests = new Map(names.map(name => [name, read(locations.get(name))]))
-  const edges = checkGraph(manifests)
-  let exportsCount = 0, edgesCount = 0
-  for (const [name, manifest] of manifests) {
-    const folder = dirname(locations.get(name))
-    exportsCount += checkExports(folder, manifest)
-    for (const dep of edges.get(name)) {
-      assert.equal(resolveManifest(folder, dep, root), locations.get(dep), name + ' resolves a second installed copy of ' + dep)
       edgesCount++
     }
   }
