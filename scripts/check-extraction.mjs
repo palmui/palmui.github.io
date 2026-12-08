@@ -51,7 +51,8 @@ for (const path of bridges) {
   const component = read('src/components/ui/'+path).trim()
   assert.match(component, /^<script lang="ts">\s*import\s*\{\s*(\w+)\s*\}\s*from\s*['"]@palmui\/vue-[\w-]+['"]\s*;?\s*export default \1\s*;?\s*<\/script>$/, 'Gallery component must be a public-package bridge: '+path)
 }
-const css=read('src/main.ts')
+const css=read('src/main.ts')+'\n'+read('src/components/playground/componentStyles.ts')
+assert.ok(read('src/components/playground/ComponentPlayground.vue').includes("import './componentStyles'"),'Component-only styles must load with the playground')
 for (const name of ['video-embed','video-card','video-playlist']) assert.ok(css.includes("import '@palmui/media/"+name+".css'"), 'Missing independent media stylesheet: '+name)
 for (const name of ['booking','date-picker','color-picker','carousel']) assert.ok(css.includes("import '@palmui/"+name+"/styles.css'"), 'Missing independent stylesheet: '+name)
 for (const path of absent.filter(path=>path.startsWith('styles/'))) assert.ok(!css.includes(path),'Stale stylesheet import: '+path)
