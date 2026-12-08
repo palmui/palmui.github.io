@@ -29,6 +29,21 @@ jobs:
       - run: npm run bootstrap
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Configure a virtual audio output for native media playback
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          if ! pactl info >/dev/null 2>&1; then
+            pulseaudio --start --exit-idle-time=-1
+          fi
+          pactl load-module module-null-sink sink_name=palmui_ci
+          pactl set-default-sink palmui_ci
+          test "$(pactl get-default-sink)" = palmui_ci
+          pactl list short sinks
+      - name: Verify the WebKit GStreamer audio sink
+        if: matrix.browser == 'webkit'
+        run: |
+          sudo apt-get install -y --no-install-recommends gstreamer1.0-tools gstreamer1.0-pulseaudio
+          gst-launch-1.0 -q audiotestsrc num-buffers=20 ! audioconvert ! audioresample ! pulsesink device=palmui_ci
       - run: npm run test:cross-browser -- --project=${{ matrix.browser }}-desktop --project=${{ matrix.browser }}-narrow
       - uses: actions/upload-artifact@v4
         if: always()
