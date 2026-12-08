@@ -21,24 +21,25 @@ async function listenerCounts(session: CDPSession) {
   return counts
 }
 
-async function route(page:Page,id:string,renderer:string) {
-  await page.evaluate(({ id, renderer }) => {
+async function route(page:Page,id:string,renderer:string,settings:Record<string,string>={}) {
+  await page.evaluate(({ id, renderer, settings }) => {
     const url = new URL(location.href)
     url.search = id==='home' ? '' : new URLSearchParams({renderer}).toString()
     if (id==='notifications') url.searchParams.set('duration','0')
     if (id==='mention-input') url.searchParams.set('debounceDelay','0')
     if (id==='tooltip') url.searchParams.set('api','component')
     if (id==='search-input') url.searchParams.set('simulateRequest','false')
+    if(id!=='home') for(const [key,value] of Object.entries(settings)) url.searchParams.set(key,value)
     url.hash=id
     history.pushState(null,'',url)
     window.dispatchEvent(new PopStateEvent('popstate'))
-  }, {id,renderer})
+  }, {id,renderer,settings})
 }
 async function settle(page:Page) {
   await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
 }
-async function visit(page:Page,id:string,renderer:string) {
-  await route(page,id,renderer)
+async function visit(page:Page,id:string,renderer:string,settings:Record<string,string>={},beforeTeardown?:()=>Promise<void>) {
+  await route(page,id,renderer,settings)
   await expect(page.locator('.sidebar-link[aria-current="location"]'),id).toHaveAttribute('href','#'+id)
   const host=page.locator('.preview-example')
   const preview=renderer==='vanilla'&&!foundations.has(id) ? host.locator('[data-renderer="vanilla"] > *').first() : host.locator(':scope > *').first()
@@ -62,6 +63,7 @@ async function visit(page:Page,id:string,renderer:string) {
     await expect(page.locator('.notify.palm-ui-notification')).toBeVisible()
   }
   await settle(page)
+  await beforeTeardown?.()
   await route(page,'home',renderer)
   await expect(page.locator('.home-page')).toBeVisible()
   await expect(page.locator('.component-playground')).toHaveCount(0)
@@ -101,34 +103,83 @@ for(const renderer of ['vue','vanilla']){
 }
 
 /** Image resources (including SVG flags) may have their own Document in
- * Chromium counters. Warm up each route first, then track the same resource
- * set over repeated activation; do not treat a one-time cache as a leak. */
+ * Chromium counters. Run each control in a fresh page/context, warm its exact
+ * resource set, then distinguish a persistent increase from a one-time cache. */
+const locationCases: {id:string;name:string;settings:Record<string,string>;flags:boolean}[] = [
+  {id:'country-select',name:'country with flags',settings:{showFlag:'true',prefix:'flag'},flags:true},
+  {id:'country-select',name:'country without flags',settings:{showFlag:'false',prefix:'none'},flags:false},
+  {id:'time-zone-select',name:'time zones',settings:{showTime:'true',date:''},flags:false},
+]
 for(const renderer of ['vue','vanilla']){
- test('country and time-zone selector retained document diagnostics: '+renderer,async({page,context},info)=>{
+ for(const scenario of locationCases){
+  test('location selector memory: '+scenario.name+' '+renderer,async({page,context},info)=>{
    test.setTimeout(180000)
    await page.emulateMedia({reducedMotion:'reduce'})
    await page.goto('/')
    await expect(page.locator('.home-page')).toBeVisible()
+   await page.evaluate(()=>performance.setResourceTimingBufferSize(2048))
    const session=await context.newCDPSession(page)
+   const imageUrls=new Set<string>()
+   async function cycle(){
+     await visit(page,scenario.id,renderer,scenario.settings,async()=>{
+       const assets=await page.evaluate(async()=>{
+         const popup=document.querySelector('.palm-ui-selectbox-dropdown:not([hidden])')
+         const roots=[document.querySelector('.preview-example > *'),popup].filter((node):node is Element=>node!==null)
+         const audit=window as Window & {__palmLocationRefs?:WeakRef<Element>[]}
+         const refs=audit.__palmLocationRefs??=[]
+         for(const root of roots) refs.push(new WeakRef(root))
+         const images=[...new Set(roots.flatMap(root=>Array.from(root.querySelectorAll('img'))))]
+         await Promise.allSettled(images.map(image=>image.decode()))
+         return images.map(image=>image.currentSrc||image.src).filter(Boolean).sort()
+       })
+       if(scenario.flags) expect(assets.length,'positive SVG flag control').toBeGreaterThan(0)
+       else expect(assets,'image-free control').toEqual([])
+       assets.forEach(url=>imageUrls.add(url))
+     })
+   }
    async function sample(){
      await session.send('HeapProfiler.collectGarbage')
+     await settle(page)
+     await session.send('HeapProfiler.collectGarbage')
+     const dom=await session.send('Memory.getDOMCounters')
+     const heap=await session.send('Runtime.getHeapUsage')
      const resources=await page.evaluate(()=>[...new Set(performance.getEntriesByType('resource').map(entry=>entry.name).filter(name=>/\.svg(?:\?|$)/i.test(name)))].sort())
-     return {dom:await session.send('Memory.getDOMCounters'),heap:await session.send('Runtime.getHeapUsage'),listeners:await listenerCounts(session),svgResources:resources.length}
+     const retained=await page.evaluate(()=>{
+       const refs=(window as Window & {__palmLocationRefs?:WeakRef<Element>[]}).__palmLocationRefs??[]
+       return refs.reduce((count,ref)=>count+(ref.deref()?.isConnected===false?1:0),0)
+     })
+     return {dom,heap,listeners:await listenerCounts(session),svgResources:resources,previewImages:[...imageUrls].sort(),detachedWrappers:retained}
    }
    try{
-     for(const id of ['country-select','time-zone-select']){
-       await visit(page,id,renderer)
-       await visit(page,id,renderer)
-       const initial=await sample()
-       const rounds=[]
-       for(let i=0;i<6;i++){
-         await visit(page,id,renderer)
-         const current=await sample()
-         expect.soft(current.listeners,id+' repeated teardown '+i).toEqual(initial.listeners)
-         rounds.push(current)
-       }
-       console.log('SELECT_DOCUMENT_LIFETIME '+JSON.stringify({id,renderer,project:info.project.name,initial,rounds}))
+     const cold=await sample()
+     await cycle()
+     await cycle()
+     const initial=await sample()
+     const rounds=[]
+     for(let i=0;i<6;i++){
+       await cycle()
+       const current=await sample()
+       expect.soft(current.listeners,scenario.name+' repeated teardown '+i).toEqual(initial.listeners)
+       expect.soft(current.previewImages,scenario.name+' warmed image set '+i).toEqual(initial.previewImages)
+       rounds.push(current)
+     }
+     const evidence={id:scenario.id,control:scenario.name,renderer,project:info.project.name,cold,initial,rounds}
+     console.log('SELECT_DOCUMENT_LIFETIME '+JSON.stringify(evidence))
+     await info.attach('location-memory.json',{body:JSON.stringify(evidence,null,2),contentType:'application/json'})
+     // A single late allocation is not sufficient: compare the full early
+     // and late windows, rather than a single noisy heap or DOM reading.
+     const early=[initial,...rounds.slice(0,2)]
+     const late=rounds.slice(-3)
+     const sameResources=rounds.every(row=>JSON.stringify(row.svgResources)===JSON.stringify(initial.svgResources))
+     if(sameResources){
+       expect.soft(Math.min(...late.map(row=>row.dom.documents)),
+         scenario.name+' persistent Document growth after the SVG set stabilised')
+         .toBeLessThanOrEqual(Math.max(...early.map(row=>row.dom.documents)))
+     }else{
+       console.log('SELECT_DOCUMENT_LIFETIME_INCONCLUSIVE '+scenario.name+': SVG resource set changed after warm-up')
+       expect.soft(sameResources,scenario.name+' must reach a stable resource set before evaluating Document retention').toBe(true)
      }
    }finally{await session.detach()}
- })
+  })
+ }
 }
