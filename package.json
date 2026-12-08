@@ -15,7 +15,8 @@
     "check:extraction": "node scripts/check-extraction.mjs",
     "check:naming": "node scripts/check-naming.mjs",
     "check:packages": "node --test scripts/check-packages.test.mjs && node scripts/check-packages.mjs",
-    "report:bundle": "node scripts/report-bundle.mjs"
+    "report:bundle": "node scripts/report-bundle.mjs",
+    "audit:dependencies": "node scripts/audit-dependencies.mjs"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

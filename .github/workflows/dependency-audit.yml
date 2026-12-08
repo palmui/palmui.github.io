@@ -1,0 +1,35 @@
+name: Audit external npm dependencies
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - scripts/bootstrap.mjs
+      - scripts/audit-dependencies.mjs
+      - scripts/audit-dependencies.test.mjs
+      - .github/workflows/dependency-audit.yml
+  schedule:
+    - cron: '23 7 * * 1'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: node --test scripts/audit-dependencies.test.mjs
+      - run: npm run audit:dependencies
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-audit
+          path: artifacts/dependency-audit.json
+          retention-days: 30
+          if-no-files-found: warn
