@@ -54,6 +54,7 @@ for (const scenario of scenarios) {
           // Sample real animation frames rather than fast-forwarding CSS transitions.
           await target.click()
           const frames = [await snapshot(page)]
+          await page.screenshot({ path: info.outputPath('audit-motion-' + renderer + '-' + reducedMotion + '-start.png'), animations: 'allow', caret: 'hide' })
           for (const ms of [50, 100, 250, 500]) {
             await page.waitForTimeout(ms)
             frames.push(await snapshot(page))

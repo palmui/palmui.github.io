@@ -24,7 +24,7 @@ function section(key: string, label: string, content: string, disabled: boolean,
 function chipButtons(options: readonly { label: string; disabled?: boolean | undefined }[], marked=false) {
   return options.map((o,i)=>`<button data-demo="choice-${i}" type="button" class="palm-ui-choice-chip"${attr('disabled',!!o.disabled)}><span class="palm-ui-choice-chip__label">${escape(o.label)}</span>${marked?choiceMark:''}</button>`).join('')
 }
-export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}) {
+export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:string)=>string, locale: string, onUpdate: (key:string,value:PropValue)=>void = () => {}, notify: (message:string)=>void = () => {}) {
   const str = (key: string, fallback='') => typeof values[key] === 'string' ? String(values[key]) : fallback
   const flag = (key: string) => values[key] === true
   const num = (key: string, fallback: number) => typeof values[key] === 'number' && Number.isFinite(values[key]) ? Number(values[key]) : fallback
@@ -85,9 +85,16 @@ export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:
   if(id==='dropdown-menu'){
     const groups=dropdownExampleGroups.map(group=>({id:group.id,label:'label' in group?t(group.label):undefined,items:group.items.map(item=>({...item,label:t(item.label)}))}))
     const config:MenuOptions={groups,label:str('label')||t('Действия'),disabled,align:values.align==='end'||values.align==='center'?values.align:'start',activation:values.activation==='context'?'context':'click'}
-    const markup='<button data-demo="trigger" class="palm-ui-button palm-ui-button--secondary" type="button"'+attr('disabled',disabled)+'>'+escape(config.label)+' <span aria-hidden="true">⌄</span></button><div data-demo="menu"></div><output data-demo="selected" class="popover-preview__summary" aria-live="polite"></output>'
-    return example('popover',['mountDropdownMenu'],markup,"const menu = mountDropdownMenu(el('menu'), { ..."+json(config)+", onSelect: item => { el('selected').textContent = item.label } })\nmenu.bindTrigger(el('trigger'))\n// menu.destroy() when unmounting",(_,el)=>{
-      const menu=mountDropdownMenu(el('menu'),{...config,onSelect:item=>{el('selected').textContent=item.label}})
+    const icons: Record<string,string>={rename:glyph('pencil'),duplicate:glyph('copy'),archive:glyph('archive'),delete:glyph('trash')}
+    const markup='<button data-demo="trigger" class="palm-ui-button palm-ui-button--secondary" type="button"'+attr('disabled',disabled)+'><span class="palm-ui-button__content">'+escape(config.label)+glyph('chevron-down')+'</span></button><div data-demo="menu"></div>'
+    const renderIcon:MenuOptions['renderIcon']=(item,document)=>{
+      if(!Object.hasOwn(icons,item.id))return null
+      const template=document.createElement('template');template.innerHTML=icons[item.id]!
+      return template.content.firstElementChild
+    }
+    const setup="const icons = "+json(icons)+"\nconst renderIcon = (item, document) => { if (!Object.hasOwn(icons, item.id)) return null; const template = document.createElement('template'); template.innerHTML = icons[item.id]; return template.content.firstElementChild }\nconst menu = mountDropdownMenu(el('menu'), { ..."+json(config)+", renderIcon, onSelect: item => console.log(item.label) })\nmenu.bindTrigger(el('trigger'))\n// menu.destroy() when unmounting"
+    return example('popover',['mountDropdownMenu'],markup,setup,(_,el)=>{
+      const menu=mountDropdownMenu(el('menu'),{...config,renderIcon,onSelect:item=>notify(item.label)})
       try{menu.bindTrigger(el('trigger'))}catch(error){menu.destroy();throw error}
       return menu.destroy
     })
@@ -97,7 +104,10 @@ export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:
     const align:Alignment=values.align==='start'||values.align==='end'?values.align:'center'
     const title=str('title'),description=str('description'),name=str('label')||t('Настроить вид')
     const switchMarkup=(key:string,name:string,checked=false)=>'<label class="palm-ui-switch"><input data-demo="'+key+'" class="palm-ui-switch__input" role="switch" type="checkbox"'+attr('checked',checked)+'><span class="palm-ui-switch__label">'+escape(name)+'</span></label>'
-    const markup='<div class="popover-preview"><div data-demo="root" class="palm-ui-popover"><button data-demo="trigger" type="button" class="palm-ui-button palm-ui-button--secondary"'+attr('disabled',disabled)+'>'+escape(name)+' <span class="palm-ui-popover__chevron" aria-hidden="true">⌄</span></button><div data-demo="panel" class="palm-ui-popover__panel" aria-label="'+escape(title||name)+'" hidden><div data-demo="content" class="palm-ui-popover__content"><header class="palm-ui-popover__header"><div class="palm-ui-popover__heading"><strong class="palm-ui-popover__title">'+escape(title)+'</strong><span class="palm-ui-popover__description">'+escape(description)+'</span></div>'+(flag('showClose')?'<button class="palm-ui-button palm-ui-button--icon palm-ui-popover__close" type="button" data-popover-close aria-label="'+escape(t('Закрыть панель'))+'">×</button>':'')+'</header><div class="popover-preview__options">'+switchMarkup('compact',t('Компактные строки'))+switchMarkup('separators',t('Разделители строк'),true)+'</div><footer class="palm-ui-popover__footer"><button class="palm-ui-button palm-ui-button--primary palm-ui-button--sm" type="button" data-popover-close>'+escape(t('Готово'))+'</button></footer></div></div></div><output data-demo="summary" class="popover-preview__summary" aria-live="polite"></output></div>'
+    const heading=(title||description)?'<div class="palm-ui-popover__heading">'+(title?'<div class="palm-ui-popover__title">'+escape(title)+'</div>':'')+(description?'<div class="palm-ui-popover__description">'+escape(description)+'</div>':'')+'</div>':''
+    const close=flag('showClose')?'<button class="palm-ui-button palm-ui-button--icon palm-ui-button--sm palm-ui-button--ghost palm-ui-popover__close" type="button" data-popover-close aria-label="'+escape(t('Закрыть панель'))+'"><span class="palm-ui-button__content">'+glyph('x',16)+'</span></button>':''
+    const header=heading||close?'<header class="palm-ui-popover__header">'+heading+close+'</header>':''
+    const markup='<div class="popover-preview"><div data-demo="root" class="palm-ui-popover"><button data-demo="trigger" type="button" class="palm-ui-button palm-ui-button--secondary"'+attr('disabled',disabled)+'><span class="palm-ui-button__content">'+escape(name)+glyph('chevron-down',16,'palm-ui-popover__chevron')+'</span></button><div data-demo="panel" class="palm-ui-popover__panel" aria-label="'+escape(title||name)+'" hidden><div data-demo="content" class="palm-ui-popover__content">'+header+'<div class="palm-ui-popover__body"><div class="popover-preview__options">'+switchMarkup('compact',t('Компактные строки'))+switchMarkup('separators',t('Разделители строк'),true)+'</div></div><footer class="palm-ui-popover__footer"><button class="palm-ui-button palm-ui-button--primary palm-ui-button--sm" type="button" data-popover-close><span class="palm-ui-button__content">'+escape(t('Готово'))+'</span></button></footer></div></div></div><output data-demo="summary" class="popover-preview__summary" aria-live="polite"></output></div>'
     const config={placement,align,disabled,closeOnOutside:flag('closeOnOutside')}
     const labels=[t('Компактная плотность'),t('Обычная плотность'),t('С разделителями'),t('Без разделителей')]
     return example('popover',['mountPopover'],markup,"const binding = mountPopover({root:el('root'), trigger:el('trigger'), panel:el('panel'), content:el('content'), ..."+json(config)+"})\nconst labels = "+json(labels)+"\nconst summarize = () => { el('summary').textContent = labels[el('compact').checked ? 0 : 1] + ' · ' + labels[el('separators').checked ? 2 : 3] }\nfor (const key of ['compact','separators']) el(key).addEventListener('change', summarize)\nsummarize()\n// Remove the change listeners and call binding.destroy() on unmount",(_,el)=>{
@@ -111,7 +121,7 @@ export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:
   if(id==='tooltip'){
     const placement:Placement=values.placement==='left'||values.placement==='right'||values.placement==='bottom'?values.placement:'top'
     const options:TooltipOptions={text:str('text'),placement,openDelay:num('openDelay',0),closeDelay:num('closeDelay',0),disabled}
-    const markup='<button data-demo="trigger" class="palm-ui-button palm-ui-button--secondary" type="button">'+escape(t('Показать подсказку'))+'</button>'
+    const markup='<button data-demo="trigger" class="palm-ui-button palm-ui-button--secondary" type="button"><span class="palm-ui-button__content">'+escape(t('Показать подсказку'))+'</span></button>'
     return example('popover',['mountTooltip'],markup,"const binding = mountTooltip(el('trigger'), "+json(options)+")\n// binding.dispose() when unmounting",(_,el)=>mountTooltip(el('trigger'),options).dispose)
   }
   if (id === 'collapsible') {
