@@ -12,8 +12,8 @@ const pins = {
   tokens: '1cf81476c9bd078bc2ac2c74eced886d48d061e4',
   styles: '12052547755d2d0705465590efc1c6921d0f8390',
   core: '0b5cd3c0a6394499a715700f7dd76bf912f3b159',
-  modal: 'ae6cdf64c951782ccd340e71b716a6a8f41f81d4',
-  forms: '2eeddaa02885739cbe1522f2b20ac0222af2d75e',
+  modal: 'be22d02372f5d06c70caefb945664cafd6b55402',
+  forms: '5fb6bc6e5e923f2d4117d36aac9a8efbf2decce7',
   popover: '11e8b0336517bb704d058d6f1289a9f1dcb2ac18',
   select: '3c9318007ee71dad6085f6c05bdd539a91a85716',
   navigation: '765168cf16cb5ba50aa4a8cf50258571c3f7a4bd',
@@ -27,19 +27,27 @@ const pins = {
   cards: '763425b110eb34b6735e975aecf97cb4239cd85b',
   'date-picker': 'a2e7bf15d8c2767067bed4d6c85854b7dd77c5b1',
   booking: '9210f4b53cd063bcc2e18ea9999a0a1ce4797a92',
-  'color-picker': '34f5a5f093760e2f9ed7703cc20995bc37d4468f',
-  carousel: 'fdf74fb3ef57cc46063eafd0d736604529900c2d',
+  'color-picker': 'c963bbfd1545457cfc772b2d2b6d41e394c64afb',
+  carousel: '9579964b8a7f54f41a164f59cbee02bc409d6d93',
   media: '80e232deadffcce6dba1ca7395474c803ef08b78',
-  vue: '1f16ecbabef1dcb679cd83c17e767447b7f44ffd',
+  vue: '75bf20a63d1ff56be0701f59376272a8bc6eb6de',
 }
 const upstream = {
   'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },
   'audio-engine': { repo: 'Shelamkoff/audio', revision: '72b4887f51ba0997c51c1bfc1ff0784fbbbab1ac', archive: 'shelamkoff-audio-0.1.0-alpha.0.tgz' },
-  'notifications-engine': { repo: 'Shelamkoff/notifys', revision: 'dd85a19b723491ba6077cd45df356bfba6443f1d', archive: 'notifys-2.0.0.tgz' },
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
-const archive = name => join(packed, upstream[name]?.archive ?? (name === 'date-picker-engine' ? 'shelamkoff-date-picker-0.1.0.tgz' : name === 'color-picker-engine' ? 'shelamkoff-color-picker-1.0.0.tgz' : name === 'carousel-engine' ? 'shelamkoff-carousel-1.0.0.tgz' : 'palmui-' + name + '-0.1.0.tgz'))
+const publishedEngines = {
+  'carousel-engine': { spec: '@shelamkoff/carousel@2.0.0', archive: 'shelamkoff-carousel-2.0.0.tgz' },
+  'color-picker-engine': { spec: '@shelamkoff/color-picker@1.1.0', archive: 'shelamkoff-color-picker-1.1.0.tgz' },
+  'notifications-engine': { spec: 'notifys@2.0.0', archive: 'notifys-2.0.0.tgz' },
+}
+const archive = name => join(packed, upstream[name]?.archive ?? publishedEngines[name]?.archive ?? (name === 'date-picker-engine' ? 'shelamkoff-date-picker-0.1.0.tgz' : 'palmui-' + name + '-0.1.0.tgz'))
+function packPublished(name) {
+  run(npm, ['pack', publishedEngines[name].spec, '--ignore-scripts', '--pack-destination', packed], temp)
+  if (!existsSync(archive(name))) throw new Error('Missing published package archive: ' + name)
+}
 function checkout(name) {
   const cwd = join(temp, name)
   mkdirSync(cwd)
@@ -60,6 +68,8 @@ function pack(cwd, name, workspace) {
   if (!existsSync(archive(name))) throw new Error('Missing package archive: ' + name)
 }
 try {
+  // Fetch exact registry releases once, rather than copying older vendor builds.
+  for (const name of Object.keys(publishedEngines)) packPublished(name)
   pack(checkout('tokens'), 'tokens')
   pack(checkout('styles'), 'styles')
   const core = checkout('core')
@@ -94,13 +104,11 @@ try {
   const booking = checkout('booking')
   install(booking, ['core', 'tokens', 'styles', 'popover', 'date-picker', 'date-picker-engine']); pack(booking, 'booking')
   const colorPicker = checkout('color-picker')
-  install(colorPicker, ['core', 'tokens', 'styles', 'popover']); pack(colorPicker, 'color-picker')
-  copyFileSync(join(colorPicker, 'vendor', 'color-picker-51ed7d8.tgz'), archive('color-picker-engine'))
+  install(colorPicker, ['core', 'tokens', 'styles', 'popover', 'color-picker-engine']); pack(colorPicker, 'color-picker')
   const feedback = checkout('feedback')
   install(feedback, ['core', 'tokens', 'styles', 'modal']); pack(feedback, 'feedback')
   const carousel = checkout('carousel')
-  install(carousel, ['tokens', 'styles']); pack(carousel, 'carousel')
-  copyFileSync(join(carousel, 'vendor', 'carousel-ee56680-expand-loop.tgz'), archive('carousel-engine'))
+  install(carousel, ['tokens', 'styles', 'carousel-engine']); pack(carousel, 'carousel')
   const media = checkout('media')
   install(media, ['core', 'tokens', 'styles', 'modal']); pack(media, 'media')
   const vue = checkout('vue')
@@ -137,7 +145,7 @@ try {
     pack(source, name)
   }
   install(root, ['mention-engine', 'audio-engine', 'notifications-engine', 'tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'vue-cards', 'vue-date-picker', 'vue-booking', 'vue-color-picker', 'carousel', 'carousel-engine', 'vue-carousel', 'media', 'vue-media'])
-  console.log('Palm UI gallery dependencies installed from pinned public commits.')
+  console.log('Palm UI gallery dependencies installed from pinned public commits and exact npm releases.')
 } finally {
   rmSync(temp, { recursive: true, force: true, maxRetries: 3 })
 }
