@@ -9,6 +9,8 @@ import { isUnderlineButtonEffect } from '../ui/button.types'
 import { tagInputItems } from './tagInputExample'
 
 function parse(field: PropControl, raw: unknown): PropValue {
+  // An explicit empty tone is a valid choice, not a missing query value.
+  if (raw === '' && field.type === 'tone' && field.options?.some(option => option.value === '')) return ''
   if (raw === null || raw === '') return field.type === 'number' ? null : field.type === 'text' ? '' : field.initial
   if (field.type === 'toggle') return raw === true || raw === 'true'
   if (field.type === 'number') return Number.isFinite(Number(raw)) ? Number(raw) : field.initial

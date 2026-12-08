@@ -105,8 +105,20 @@ export function visibleControls(definition: PlaygroundDefinition, values: Playgr
     if (id === 'data-filters' && (key === 'allowOr' || key === 'allowGroups')) return values.variant !== 'fields'
     return true
   }).map(field => {
-    if (id === 'buttons' && field.key === 'effect' && values.variant !== 'text') {
-      return { ...field, options: field.options?.filter(option => !isUnderlineButtonEffect(option.value)) }
+    if ((id === 'buttons' || id === 'icon-buttons') && field.key === 'effect') {
+      const recommendations: Readonly<Record<string, string>> = {
+        "primary": "Для primary и цветовых тонов: bloom, направленные заливки, glow и мягкий подъём.",
+        "secondary": "Для secondary: bloom, направленные заливки, border-draw и volt.",
+        "outline": "Для outline: border-draw, volt, glow или направленная заливка.",
+        "ghost": "Для ghost: bloom, мягкие заливки и volt; массивные тени — только для акцентных действий.",
+        "danger": "Для danger: спокойное наведение, bloom, заливка или border-draw; избегайте навязчивой пульсации.",
+        "text": "Для text: обычное или направленное подчёркивание; объёмные эффекты меняют визуальную роль кнопки."
+      }
+      return {
+        ...field,
+        options: field.options?.filter(option => values.variant === 'text' || !isUnderlineButtonEffect(option.value)),
+        help: recommendations[String(values.variant)] ?? recommendations.primary,
+      }
     }
     if (id === 'carousel' && field.key === 'transition' && !carouselCanFade(values)) {
       return { ...field, options: field.options?.filter(option => option.value !== 'fade') }
