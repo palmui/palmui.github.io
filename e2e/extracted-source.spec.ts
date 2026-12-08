@@ -10,7 +10,7 @@ test('extracted families produce public Vue and Vanilla examples',async({page})=
     ['time-picker','date-picker','mountTimePickerField',''],
     ['period-picker','date-picker','mountPeriodPickerField',''],
     ['appointment-booking','booking','mountAppointmentBooking','&view=month'],
-    ['time-slots','booking','mountTimeSlots',''],
+    ['time-slot-picker','booking','mountTimeSlotPicker',''],
     ['carousel','carousel','mountCarousel','&autoplay=false'],
   ] as const){
     for(const renderer of ['vue','vanilla']){
