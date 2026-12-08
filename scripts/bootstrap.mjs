@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, rmSync, existsSync, copyFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,8 +12,8 @@ const pins = {
   tokens: 'cec025b13bd1e868267120438fcc9e8a80a22f0b',
   styles: 'b6b24507e07c162606d1979ced55af71cc1e6596',
   core: 'a4ccaa190379e9779081b05ddc61b5e10e1f7366',
-  modal: '8e51a47da198351259c2f55e9afcc1694bf626a7',
-  forms: '986970cb712d86b039e73f059cf6b4dd2f9872bd',
+  modal: '651665b75bc2e23a1e2c515d46ffe627b5ad27f8',
+  forms: '80a8c12492a482b11361a30e487f638e7a75e3fe',
   popover: '9ec5d1f1d444706320232deb4af7e7c2abb6d548',
   select: '4b21e74d9eea25ba95478cf3e2c896ae3a52548f',
   navigation: 'c8a3bac1d4838f2df3d73f32292b9289585e9d8d',
@@ -22,25 +22,33 @@ const pins = {
   slider: 'cbc7176e2b8b174f8b48a04f5d878b43efd02cd7',
   upload: '868e186f50acf84234b8186929a8c39ffea012c6',
   table: '6254ee771206a0ac53ffc55301e27c0462d41153',
-  filters: '70eaed63a846009f651d6bf1fc48d51299b8ad31',
+  filters: '35979dd2101eeee1af910dc6ffd11d1efb8e8412',
   feedback: '95f4742d73b753d0a6c0be663a58c3bbef5ae819',
   cards: '763425b110eb34b6735e975aecf97cb4239cd85b',
-  'date-picker': '2c7847639f68f579e58ada676e273360e18e5c13',
-  booking: 'd1c19251d8e5a51cf6fcf5f4795c4bb9909aac9d',
-  'color-picker': '34f5a5f093760e2f9ed7703cc20995bc37d4468f',
-  carousel: 'ba37b03b400182e2f80161dce876373205f7c03d',
+  'date-picker': '5dc91f9657da43cf17d67a09f2f41fb9d35f2d64',
+  booking: '76c6fa7e2e5b4212c63b1a41a18a00248fdad60e',
+  'color-picker': '112af4809049f4671cece6d47be67b3559b8c748',
+  carousel: 'ea31e9539f123df340f72ce37a4c431e49ec000a',
   media: '5f9cafeaea809d066f2a339f810451e625f11e98',
-  vue: '2fa6ade87d557733e55530276984adc8ef1a6b52',
+  vue: 'e0b617c83ebff71413bb8023a0d451eb799790f6',
 }
 const upstream = {
-  'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: 'a21479c5aa7bf1b416b36c5179d25712db8e9c51', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
+  'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: 'cd4978e7c802db3da8f89357493608b30a1c2109', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
   'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },
   'audio-engine': { repo: 'Shelamkoff/audio', revision: '72b4887f51ba0997c51c1bfc1ff0784fbbbab1ac', archive: 'shelamkoff-audio-0.1.0-alpha.0.tgz' },
-  'notifications-engine': { repo: 'Shelamkoff/notifys', revision: 'dd85a19b723491ba6077cd45df356bfba6443f1d', archive: 'notifys-2.0.0.tgz' },
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
-const archive = name => join(packed, upstream[name]?.archive ?? (name === 'color-picker-engine' ? 'shelamkoff-color-picker-1.0.0.tgz' : name === 'carousel-engine' ? 'shelamkoff-carousel-1.0.0.tgz' : 'palmui-' + name + '-0.1.0.tgz'))
+const publishedEngines = {
+  'carousel-engine': { spec: '@shelamkoff/carousel@2.0.0', archive: 'shelamkoff-carousel-2.0.0.tgz' },
+  'color-picker-engine': { spec: '@shelamkoff/color-picker@1.1.0', archive: 'shelamkoff-color-picker-1.1.0.tgz' },
+  'notifications-engine': { spec: 'notifys@2.0.0', archive: 'notifys-2.0.0.tgz' },
+}
+const archive = name => join(packed, upstream[name]?.archive ?? publishedEngines[name]?.archive ?? ('palmui-' + name + '-0.1.0.tgz'))
+function packPublished(name) {
+  run(npm, ['pack', publishedEngines[name].spec, '--ignore-scripts', '--pack-destination', packed], temp)
+  if (!existsSync(archive(name))) throw new Error('Missing published package archive: ' + name)
+}
 function checkout(name) {
   const cwd = join(temp, name)
   mkdirSync(cwd)
@@ -61,6 +69,8 @@ function pack(cwd, name, workspace) {
   if (!existsSync(archive(name))) throw new Error('Missing package archive: ' + name)
 }
 try {
+  // Fetch exact registry releases once, rather than copying older vendor builds.
+  for (const name of Object.keys(publishedEngines)) packPublished(name)
   pack(checkout('tokens'), 'tokens')
   pack(checkout('styles'), 'styles')
   const core = checkout('core')
@@ -97,13 +107,11 @@ try {
   const booking = checkout('booking')
   install(booking, ['core', 'tokens', 'styles', 'popover', 'date-picker', 'date-picker-engine']); pack(booking, 'booking')
   const colorPicker = checkout('color-picker')
-  install(colorPicker, ['core', 'tokens', 'styles', 'popover']); pack(colorPicker, 'color-picker')
-  copyFileSync(join(colorPicker, 'vendor', 'color-picker-51ed7d8.tgz'), archive('color-picker-engine'))
+  install(colorPicker, ['core', 'tokens', 'styles', 'popover', 'color-picker-engine']); pack(colorPicker, 'color-picker')
   const feedback = checkout('feedback')
   install(feedback, ['core', 'tokens', 'styles', 'modal']); pack(feedback, 'feedback')
   const carousel = checkout('carousel')
-  install(carousel, ['tokens', 'styles']); pack(carousel, 'carousel')
-  copyFileSync(join(carousel, 'vendor', 'carousel-ee56680-expand-loop.tgz'), archive('carousel-engine'))
+  install(carousel, ['tokens', 'styles', 'carousel-engine']); pack(carousel, 'carousel')
   const media = checkout('media')
   install(media, ['core', 'tokens', 'styles', 'modal']); pack(media, 'media')
   const vue = checkout('vue')
@@ -141,7 +149,7 @@ try {
     pack(source, name)
   }
   install(root, ['mention-engine', 'audio-engine', 'notifications-engine', 'tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'vue-cards', 'vue-date-picker', 'vue-booking', 'vue-color-picker', 'carousel', 'carousel-engine', 'vue-carousel', 'media', 'vue-media'])
-  console.log('Palm UI gallery dependencies installed from pinned public commits.')
+  console.log('Palm UI gallery dependencies installed from pinned public commits and exact npm releases.')
 } finally {
   rmSync(temp, { recursive: true, force: true, maxRetries: 3 })
 }
