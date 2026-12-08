@@ -8,17 +8,14 @@ const { t } = useGalleryPreferences()
 const packagesRepository = 'https://github.com/palmui'
 
 const componentGroups = [
-  { title: 'Новые компоненты', ids: ['mention-input', 'audio-player', 'notifications'], featured: true },
   { title: 'Поля и формы', ids: ['fields', 'phone-input', 'select'] },
   { title: 'Навигация', ids: ['tabs', 'top-menu', 'breadcrumb'] },
   { title: 'Диалоги и действия', ids: ['overlays', 'drawer', 'dropdown-menu'] },
   { title: 'Выбор и оценки', ids: ['choice-chips', 'slider', 'rating-picker'] },
-].map(({ title, ids, featured }) => ({
+].map(({ title, ids }) => ({
   title,
-  featured: featured === true,
   links: ids.map(id => catalog.find(item => item.id === id)).filter(item => item !== undefined),
 }))
-
 </script>
 
 <template>
@@ -36,7 +33,7 @@ const componentGroups = [
 
       <section class="home-discover" :aria-label="t('Подборка компонентов')">
         <div class="home-component-groups">
-          <article v-for="group in componentGroups" :key="group.title" :class="{ 'home-component-group--featured': group.featured }">
+          <article v-for="group in componentGroups" :key="group.title">
             <h2>{{ t(group.title) }}</h2>
             <ul>
               <li v-for="link in group.links" :key="link.id">

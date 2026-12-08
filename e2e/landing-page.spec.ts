@@ -16,11 +16,14 @@ test('home introduces the public package architecture in both languages', async 
   await expect(home.locator('.home-actions a[href="#docs"]')).toBeVisible()
   await expect(home.locator('.home-actions a[href="https://github.com/palmui"]')).toBeVisible()
   await expect(home).not.toContainText('git clone')
+  await expect(home.locator('.home-component-groups article')).toHaveCount(4)
+  await expect(home.getByRole('heading', { name: 'Новые компоненты', exact: true })).toHaveCount(0)
   await page.evaluate(() => localStorage.setItem('palmui.gallery-preferences', JSON.stringify({ language: 'en', theme: 'midnight' })))
   await page.reload()
   await expect(home.locator('#home-title')).toHaveText('Components for interactive interfaces')
   await expect(home.locator('.home-catalog-size')).toHaveText('Catalog entries: ' + catalog.length)
   await expect(home.locator('.home-actions a[href="https://github.com/palmui"]')).toHaveText('Packages on GitHub')
+  await expect(home.getByRole('heading', { name: 'New components', exact: true })).toHaveCount(0)
 })
 
 test('header pill follows adjacent links and clears on returning home', async ({ page }, testInfo) => {
@@ -56,7 +59,7 @@ test('home fills desktop viewport without phantom scroll and retains real overfl
   await page.goto('/')
   await expect(page.locator('.home-footer')).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
-  for (const [width, height] of [[1440, 1000], [1440, 768], [1280, 720], [1920, 1080]]) {
+  for (const [width, height] of [[1440, 1000], [1440, 768], [1366, 768], [1280, 720], [1024, 768], [1920, 1080]]) {
     await page.setViewportSize({ width, height })
     await expect.poll(() => page.evaluate(() => {
       const root = document.documentElement
@@ -78,4 +81,22 @@ test('narrow home scrolls only when content needs it and keeps links reachable',
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeGreaterThan(0)
   await page.locator('.home-footer').scrollIntoViewIfNeeded()
   await expect(page.locator('.home-footer')).toBeInViewport()
+})
+
+test('header links work on desktop and mobile, including history navigation', async ({ page }) => {
+  await page.goto('/')
+  const header = page.locator('.gallery-header .header-links')
+  await header.locator('[data-nav-trigger="colors"]').click()
+  await expect(page.locator('.sidebar-link[aria-current="location"]')).toHaveAttribute('href', '#colors')
+  await expect(header.locator('[data-nav-trigger="colors"]')).toHaveAttribute('aria-current', 'page')
+  await header.locator('[data-nav-trigger="docs"]').click()
+  await expect(page.locator('.docs-page')).toBeVisible()
+  await expect(header.locator('[data-nav-trigger="docs"]')).toHaveAttribute('aria-current', 'page')
+  await page.goBack()
+  await expect(header.locator('[data-nav-trigger="colors"]')).toHaveAttribute('aria-current', 'page')
+  await page.goBack()
+  await expect(page.locator('.home-page')).toBeVisible()
+  await expect(header.locator('[data-nav-trigger][aria-current]')).toHaveCount(0)
+  await page.goForward()
+  await expect(page.locator('.sidebar-link[aria-current="location"]')).toHaveAttribute('href', '#colors')
 })

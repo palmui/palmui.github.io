@@ -6,13 +6,22 @@ const integrations = [
   ['notifications', 'Notifications'],
 ] as const
 
-test('new integrations are directly discoverable on the gallery home page', async ({ page }) => {
+test('integrations remain discoverable through the normal component catalog', async ({ page }) => {
+  await page.goto('/')
+  const home = page.locator('.home-page')
+  await expect(home.locator('.home-component-groups article')).toHaveCount(4)
+  await expect(home.getByRole('heading', { name: 'Новые компоненты', exact: true })).toHaveCount(0)
+  await home.locator('.home-discover > a').click()
+  await expect(page.locator('.gallery-sidebar')).toBeAttached()
   for (const [id, title] of integrations) {
-    await page.goto('/')
-    const featured = page.locator('.home-component-group--featured')
-    await expect(featured).toBeVisible()
-    const link = featured.getByRole('link', { name: title, exact: true })
-    await expect(link).toHaveAttribute('href', '#' + id)
+    const link = page.locator('.gallery-sidebar').locator('a[href="#' + id + '"]')
+    await expect(link).toHaveText(title)
+    if (await page.evaluate(() => matchMedia('(max-width: 900px)').matches)) {
+      const toggle = page.locator('.sidebar-toggle')
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      await toggle.click()
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    }
     await link.click()
     await expect(page.locator('.sidebar-link[aria-current="location"]')).toHaveAttribute('href', '#' + id)
     await expect(page.locator('.preview-example .palm-engine-demo')).toBeVisible()

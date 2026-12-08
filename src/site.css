@@ -78,14 +78,6 @@
 .home-component-groups li + li { margin-block-start: var(--palm-space-1); }
 .home-component-groups a:hover { background: var(--palm-color-bg-row-hover); }
 .home-component-groups a svg { color: var(--palm-color-text-muted); }
-.home-component-groups .home-component-group--featured { grid-column: 1 / -1; }
-.home-component-group--featured ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: var(--palm-space-1);
-}
-.home-component-group--featured li + li { margin-block-start: 0; }
-.home-component-group--featured a svg { flex-shrink: 0; }
 
 .home-footer {
   display: flex;

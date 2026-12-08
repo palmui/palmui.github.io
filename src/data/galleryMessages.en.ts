@@ -350,7 +350,6 @@ export const english: Readonly<Record<string, string>> = {
   'Диалоги и действия': 'Dialogs and actions',
   'Выбор и оценки': 'Selection and ratings',
   'Подборка компонентов': 'Featured components',
-  'Новые компоненты': 'New components',
   'Все компоненты': 'All components',
   'Ссылки в подвале': 'Footer links',
   'Vanilla JavaScript · Vue 3 · TypeScript': 'Vanilla JavaScript · Vue 3 · TypeScript',
