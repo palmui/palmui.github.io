@@ -147,7 +147,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="gallery-root" :data-palm-theme="theme" data-palm-density="comfortable" data-palm-radius="soft" :data-component-page="hasComponentPreview || undefined" :data-sidebar-collapsed="sidebarCollapsed || undefined">
+  <div class="gallery-root" :data-palm-theme="theme" data-palm-density="comfortable" data-palm-radius="soft" :data-component-page="hasComponentPreview || undefined" :data-home-page="active === 'home' || undefined" :data-sidebar-collapsed="sidebarCollapsed || undefined">
     <ModalProvider>
     <a class="skip-link" href="#main" @click.prevent="main?.focus()">{{ t('Перейти к компонентам') }}</a>
     <div class="gallery-shell">
@@ -159,6 +159,7 @@ onBeforeUnmount(() => {
           :label="t('Навигация по сайту')"
           :items="topMenuItems"
           :mobile-breakpoint="0"
+          :delay-duration="0"
           :current-path="currentTopPath"
           indicator="pill"
           size="sm"
@@ -195,7 +196,7 @@ onBeforeUnmount(() => {
         </div>
       </aside>
       <main id="main" ref="main" class="playground-main" tabindex="-1">
-        <LandingPage v-if="active === 'home'" :repository="repository" @notify="notify" />
+        <LandingPage v-if="active === 'home'" :repository="repository" />
         <DocumentationPage v-else-if="active === 'docs'" @notify="notify" />
         <ComponentPlayground v-else-if="selected" :key="selected.id" v-model:environment="environment" :item="selected" :previous="catalog[selectedIndex - 1]" :next="catalog[selectedIndex + 1]" @navigate="navigate" @notify="notify">
           <template #sidebar-toggle>

@@ -26,16 +26,17 @@
 .home-page {
   display: grid;
   grid-template-rows: 1fr auto;
-  min-block-size: calc(100svh - var(--gallery-header-height) - 2 * var(--gallery-main-inset));
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 .home-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(1.5rem, 5vw, 5rem);
-  padding-block: clamp(2rem, 5.5vw, 5rem);
+  padding-block: clamp(1.25rem, 3dvh, 3rem);
 }
-.home-intro { display: grid; gap: var(--palm-space-6); }
+.home-intro { display: grid; min-inline-size: 0; gap: var(--palm-space-5); }
 .home-intro h1 {
   max-inline-size: 13ch;
   font-size: clamp(2.75rem, 5.1vw, 5.5rem);
@@ -44,30 +45,15 @@
   letter-spacing: -.04em;
 }
 .home-intro p { max-inline-size: 48ch; font-size: var(--palm-font-size-base); }
-.home-install {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--palm-space-1);
-  max-inline-size: 100%;
-  padding: var(--palm-space-1);
-  padding-inline-start: var(--palm-space-3);
-  border: 1px solid var(--palm-color-border-subtle);
-  border-radius: var(--palm-radius-control);
-}
-.home-install code {
-  min-inline-size: 0;
-  color: var(--palm-color-text-secondary);
-  font: var(--palm-font-size-sm)/1.5 var(--palm-font-family-mono);
-  overflow-wrap: anywhere;
-}
-.home-install button { flex-shrink: 0; }
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--palm-space-3) var(--palm-space-5); }
+.home-actions a { min-block-size: var(--palm-control-height-sm); }
+.home-intro .home-catalog-size { font-size: var(--palm-font-size-sm); }
 .home-discover { min-inline-size: 0; }
-.home-discover > .site-text-link { margin-block-start: var(--palm-space-6); }
+.home-discover > .site-text-link { margin-block-start: var(--palm-space-4); }
 .home-component-groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--palm-space-6) var(--palm-space-8);
+  gap: var(--palm-space-5) var(--palm-space-8);
 }
 .home-component-groups article { display: flex; flex-direction: column; min-inline-size: 0; overflow-wrap: anywhere; }
 .home-component-groups h2 {
@@ -107,7 +93,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--palm-space-4) var(--palm-space-8);
-  padding-block: var(--palm-space-6);
+  padding-block: var(--palm-space-4);
   border-block-start: 1px solid var(--palm-color-border-subtle);
 }
 .home-footer p { color: var(--palm-color-text-muted); font-size: var(--palm-font-size-sm); }

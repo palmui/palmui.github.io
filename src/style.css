@@ -36,7 +36,8 @@ pre { scrollbar-color: var(--palm-color-border-control) transparent; }
 .header-links .palm-ui-nav-menu__brand { grid-area: brand; }
 .header-links .palm-ui-nav-menu__actions { grid-area: actions; gap: var(--palm-space-1); }
 .header-links .wordmark { display: flex; align-items: center; min-block-size: var(--palm-control-height-md); }
-.header-links .palm-ui-nav-menu__list { grid-area: links; justify-self: start; margin-inline-start: calc(-1 * var(--gallery-header-link-inset)); }
+/* Adjacent trigger hit areas keep the shared hover pill alive while crossing links. */
+.header-links .palm-ui-nav-menu__list { grid-area: links; justify-self: start; gap: 0; margin-inline-start: calc(-1 * var(--gallery-header-link-inset)); }
 .header-links .palm-ui-nav-menu__trigger { padding-inline: var(--gallery-header-link-inset); }
 .header-links .palm-ui-nav-menu__trigger[aria-current] { color: var(--palm-color-text-primary); font-weight: var(--palm-font-weight-medium); }
 .header-repository { display: inline-flex; align-items: center; gap: var(--palm-space-2); min-height: var(--palm-control-height-sm); color: var(--palm-color-text-muted); text-decoration: none; font-size: var(--palm-font-size-sm); }
@@ -44,6 +45,9 @@ pre { scrollbar-color: var(--palm-color-border-control) transparent; }
 .gallery-shell { display: grid; grid-template: 'header' var(--gallery-header-height) 'main' 1fr / minmax(0, 1fr); min-height: 100dvh; }
 .gallery-root[data-component-page] .gallery-shell { grid-template: 'sidebar header' var(--gallery-header-height) 'sidebar main' 1fr / var(--gallery-sidebar-track, var(--gallery-sidebar-width)) minmax(0, 1fr); }
 .playground-main { grid-area: main; }
+/* The landing page fills the remaining shell track, including on mobile. */
+.gallery-root[data-home-page] .gallery-shell { display: grid; }
+.gallery-root[data-home-page] .playground-main { display: grid; min-inline-size: 0; }
 .gallery-sidebar { grid-area: sidebar; display: flex; flex-direction: column; align-self: start; position: sticky; top: 0; height: 100dvh; min-inline-size: 0; overflow: clip; }
 .sidebar-scroll { min-height: 0; padding-block: var(--palm-space-2) var(--palm-space-6); padding-inline: calc(var(--gallery-nav-inset) - var(--gallery-sidebar-link-inset)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .gallery-sidebar nav { display: grid; gap: var(--palm-space-4); }

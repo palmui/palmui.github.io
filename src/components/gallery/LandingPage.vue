@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { IconArrowUpRight, IconCopy } from '@tabler/icons-vue'
+import { IconArrowRight, IconArrowUpRight } from '@tabler/icons-vue'
 import { catalog, firstComponentId } from '../../data/catalog'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
-import IconButton from '../ui/IconButton.vue'
 
 defineProps<{ repository: string }>()
-const emit = defineEmits<{ notify: [message: string] }>()
 const { t } = useGalleryPreferences()
-const installCommand = 'git clone https://github.com/palmui/palmui.github.io.git'
+const packagesRepository = 'https://github.com/palmui'
 
 const componentGroups = [
   { title: 'Новые компоненты', ids: ['mention-input', 'audio-player', 'notifications'], featured: true },
@@ -21,28 +19,19 @@ const componentGroups = [
   links: ids.map(id => catalog.find(item => item.id === id)).filter(item => item !== undefined),
 }))
 
-async function copyInstallCommand() {
-  try {
-    await navigator.clipboard.writeText(installCommand)
-    emit('notify', t('Команда установки скопирована'))
-  } catch {
-    emit('notify', t('Не удалось скопировать. Выделите команду и скопируйте её вручную.'))
-  }
-}
 </script>
 
 <template>
   <div class="site-page home-page">
     <section class="home-hero" aria-labelledby="home-title">
       <div class="home-intro">
-        <h1 id="home-title">{{ t('Компоненты Vue для живых интерфейсов') }}</h1>
-        <p>{{ t('Поля ввода, навигация и диалоги для Vue 3 и TypeScript. Настройте компонент в песочнице и перенесите готовый пример в свой проект.') }}</p>
-        <div class="home-install">
-          <code>{{ installCommand }}</code>
-          <IconButton size="sm" :label="t('Скопировать команду установки')" :title="t('Скопировать команду установки')" @click="copyInstallCommand">
-            <IconCopy :size="16" />
-          </IconButton>
+        <h1 id="home-title">{{ t('Компоненты для живых интерфейсов') }}</h1>
+        <p>{{ t('Независимые UI-компоненты для Vanilla JavaScript и Vue 3, общие стили и дизайн-токены. Настраивайте компоненты в песочнице, изучайте их API и копируйте примеры для своего проекта.') }}</p>
+        <div class="home-actions">
+          <a href="#docs" class="site-text-link">{{ t('Документация') }} <IconArrowRight :size="18" aria-hidden="true" /></a>
+          <a :href="packagesRepository" class="site-text-link" target="_blank" rel="noreferrer">{{ t('Пакеты на GitHub') }} <IconArrowUpRight :size="16" aria-hidden="true" /></a>
         </div>
+        <p class="home-catalog-size">{{ t('Позиций в каталоге') }}: {{ catalog.length }}</p>
       </div>
 
       <section class="home-discover" :aria-label="t('Подборка компонентов')">
@@ -61,7 +50,7 @@ async function copyInstallCommand() {
     </section>
 
     <footer class="home-footer">
-      <p>{{ t('Vue 3 и TypeScript') }}</p>
+      <p>{{ t('Vanilla JavaScript · Vue 3 · TypeScript') }}</p>
       <nav :aria-label="t('Ссылки в подвале')">
         <a :href="`#${firstComponentId}`">{{ t('Компоненты') }}</a>
         <a href="#docs">{{ t('Документация') }}</a>
