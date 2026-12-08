@@ -34,20 +34,20 @@ import { Button, IconButton } from '@palmui/vue-primitives'
 <Button effect="scale-fill" variant="ghost">Подписаться</Button>
 <Button effect="fill-up">Продолжить</Button>
 <Button effect="radial-fill">Обсудить проект</Button>
-<Button effect="underline-center" variant="text">Подробнее</Button>
+<Button effect="underline-from-center" variant="text">Подробнее</Button>
 <IconButton effect="inset-to-outline" label="Корзина"><IconShoppingCart /></IconButton>
 ```
 
 | Поведение | `effect` |
 | --- | --- |
 | Масштабирование подложки из центра | `scale-fill` |
-| Направленная заливка | `fill-up`, `fill-down`, `fill-left`, `fill-right`, `fill-x`, `fill-y` |
-| Подъём с тенью, свечение, прорисовка контура | `soft-shadow-lift`, `glow`, `border-draw` |
+| Направленная заливка | `fill-up`, `fill-down`, `fill-left`, `fill-right`, `fill-center-x`, `fill-center-y` |
+| Подъём с тенью, свечение, раскрытие контура слева направо | `soft-shadow-lift`, `glow`, `border-wipe-right` |
 | Пульсация тени | `shadow-pulse` |
 | Подъём, нажатие и сдвиг с жёсткой тенью | `hard-shadow-lift`, `shadow-press`, `shadow-slide` |
 | Расходящееся кольцо | `ring-pulse` |
 | Радиальная заливка из центра | `radial-fill` |
 | Переход внутренней подложки в контур | `inset-to-outline` |
-| Подчёркивание слева направо, справа налево и из центра | `underline-left`, `underline-right`, `underline-center` |
+| Подчёркивание слева направо, справа налево и из центра | `underline-from-left`, `underline-from-right`, `underline-from-center` |
 
 `radial-fill` раскрывает заливку из центра. Иконки передаются через слоты `leading` и `trailing`. Эффекты подчёркивания доступны с `variant="text"`. Для кнопок с одной иконкой `IconButton` поддерживает раскрытие подложки, переход в контур, направленные заливки, эффекты тени, свечение и пульсацию. Эффекты реагируют на наведение и видимый фокус клавиатуры. При `prefers-reduced-motion` оформление состояния применяется без анимации.

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const patterns = [
+  /(['"`])(?:fill-x|fill-y|underline-left|underline-right|underline-center|border-draw)\1/,
   /\b(?:CategoryScroller|CategoryScrollerProps|CategoryScrollBinding|mountCategoryScroller)\b/,
   /\bpalm-ui-category-scroller\b/,
   /(['"`])category-scroller\1/,

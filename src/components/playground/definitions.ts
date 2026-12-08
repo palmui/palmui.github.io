@@ -19,12 +19,12 @@ const select = (key: string, initial: string, values: readonly string[], group: 
 const buttonEffectLabels: Record<ButtonEffect, string> = {
   none: 'Без эффекта', 'scale-fill': 'Масштабирование заливки из центра', 'inset-to-outline': 'Подложка в контур', 'radial-fill': 'Радиальная заливка',
   'fill-up': 'Заливка снизу вверх', 'fill-down': 'Заливка сверху вниз', 'fill-left': 'Заливка справа налево',
-  'fill-right': 'Заливка слева направо', 'fill-x': 'Горизонтальная заливка из центра', 'fill-y': 'Вертикальная заливка из центра',
-  'soft-shadow-lift': 'Подъём с мягкой тенью', glow: 'Свечение', 'border-draw': 'Прорисовка контура',
+  'fill-right': 'Заливка слева направо', 'fill-center-x': 'Горизонтальная заливка из центра', 'fill-center-y': 'Вертикальная заливка из центра',
+  'soft-shadow-lift': 'Подъём с мягкой тенью', glow: 'Свечение', 'border-wipe-right': 'Раскрытие контура слева направо',
   'shadow-pulse': 'Пульсация тени', 'hard-shadow-lift': 'Подъём с жёсткой тенью', 'shadow-press': 'Нажатие с жёсткой тенью',
   'shadow-slide': 'Сдвиг с тенью', 'ring-pulse': 'Расходящееся кольцо',
-  'underline-left': 'Подчёркивание слева направо', 'underline-right': 'Подчёркивание справа налево',
-  'underline-center': 'Подчёркивание из центра',
+  'underline-from-left': 'Подчёркивание слева направо', 'underline-from-right': 'Подчёркивание справа налево',
+  'underline-from-center': 'Подчёркивание из центра',
 }
 const buttonEffect = (effects: readonly ButtonEffect[]): PropControl => ({
   ...select('effect', 'none', []), label: 'Эффект', options: effects.map(value => ({ value, label: buttonEffectLabels[value] })),

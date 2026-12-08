@@ -10,7 +10,7 @@ const packed = join(temp, 'packages')
 mkdirSync(packed)
 const pins = {
   tokens: '1cf81476c9bd078bc2ac2c74eced886d48d061e4',
-  styles: '12052547755d2d0705465590efc1c6921d0f8390',
+  styles: '69d3520381935fcf4a22f581f8fa1bbda5a7f34c',
   core: '0b5cd3c0a6394499a715700f7dd76bf912f3b159',
   modal: 'ae6cdf64c951782ccd340e71b716a6a8f41f81d4',
   forms: '2eeddaa02885739cbe1522f2b20ac0222af2d75e',
@@ -30,7 +30,7 @@ const pins = {
   'color-picker': '34f5a5f093760e2f9ed7703cc20995bc37d4468f',
   carousel: 'fdf74fb3ef57cc46063eafd0d736604529900c2d',
   media: '80e232deadffcce6dba1ca7395474c803ef08b78',
-  vue: '1f16ecbabef1dcb679cd83c17e767447b7f44ffd',
+  vue: '98865a5a904545787cb82d5a667575b5e094f2c1',
 }
 const upstream = {
   'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },
