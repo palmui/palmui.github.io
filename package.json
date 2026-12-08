@@ -36,6 +36,7 @@
     "@zxcvbn-ts/language-ru": "4.1.1",
     "flag-icons": "7.6.0",
     "focus-trap": "8.2.6",
+    "tabbable": "6.5.2",
     "imask": "7.6.1",
     "libphonenumber-js": "1.13.18",
     "plyr": "3.8.5",
