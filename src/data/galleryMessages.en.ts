@@ -719,6 +719,7 @@ export const english: Readonly<Record<string, string>> = {
   'Да': 'Yes',
   'Нет': 'No',
   'Загрузка…': 'Loading…',
+  'Не удалось загрузить компонент': 'Could not load component',
   'Дата публикации': 'Published on',
   'Нет материалов по этим условиям': 'No articles match these filters',
   'Условия ещё не добавлены': 'No conditions yet',
