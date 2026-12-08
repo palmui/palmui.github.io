@@ -23,13 +23,13 @@ const pins = {
   upload: '702f811ea924629e4b7c3a75bfad8f8fa8b17793',
   table: 'd0a8c83856b0594c4049f8eae806ab5fef09235e',
   filters: 'ca653688958911c10664dca2ad2c4a7e3b827e13',
-  feedback: '88bd97183593e4fd8120c9c4228ff65bfb7dce21',
+  feedback: '5d1ad881331792565a7999a93d73782d425fb742',
   cards: '432ae6df3ec75dc778c4e8b6b5e993e45f924aa7',
   'date-picker': '211da32ec5e7e7451bb9942061f893085fe97270',
   booking: '4329e5135f2cea633874f49ff59dae5a295ee058',
   'color-picker': 'c946633c4b1309cc4808c1255f42896a2044c15e',
   carousel: 'dea9fb46662d4fe349bf9b49de285d29dff1b94e',
-  media: '8e7a05fa5f1af735131e31fff8a3986630668e1f',
+  media: '2adc4784ec9b85afc8a0f9fa18cea8ddcec481b3',
   vue: '4c1fac0aeff08abb1876e38d4a93277ba0382b59',
 }
 const upstream = {
