@@ -20,6 +20,37 @@ const scenarios = [
   { id: 'notifications', params: 'duration=0', target: '[data-testid=show-notification]', nth: 0 },
 ] as const
 
+// The four popup surfaces have a documented animated open/close contract.
+const surfaces: Record<string, { eventTarget: string; visible: string }> = {
+  overlays: { eventTarget: '.palm-ui-dialog__panel', visible: 'dialog[open] .palm-ui-dialog__panel' },
+  drawer: { eventTarget: '.palm-ui-dialog__panel', visible: 'dialog[open] .palm-ui-dialog__panel' },
+  popover: { eventTarget: '.palm-ui-popover__panel', visible: '.palm-ui-popover__panel:visible' },
+  'dropdown-menu': { eventTarget: '.palm-ui-dropdown-menu', visible: '[role="menu"]:visible' },
+}
+
+async function observeSurfaceMotion(page: Page, selector: string) {
+  // Install before input; sampling after a screenshot can miss a short
+  // transition. Count only native animation/transition starts on the surface.
+  await page.evaluate(selector => {
+    const audit = window as Window & { __palmMotionStarts?: string[] }
+    audit.__palmMotionStarts = []
+    document.addEventListener('animationstart', event => {
+      if (event.target instanceof Element && event.target.matches(selector)) {
+        audit.__palmMotionStarts!.push(event.animationName)
+      }
+    }, true)
+    document.addEventListener('transitionrun', event => {
+      if (event.target instanceof Element && event.target.matches(selector) &&
+          ['opacity', 'transform', 'clip-path'].includes(event.propertyName)) {
+        audit.__palmMotionStarts!.push(event.propertyName)
+      }
+    }, true)
+  }, selector)
+}
+async function takeMotionStarts(page: Page) {
+  return page.evaluate(() => (window as Window & { __palmMotionStarts?: string[] }).__palmMotionStarts?.splice(0) ?? [])
+}
+
 async function snapshot(page: Page) {
   return page.evaluate(() => {
     const scope = '.preview-example, dialog[open], .notify__container, [role=menu], [role=tooltip], .palm-ui-popover__panel'
@@ -51,6 +82,8 @@ for (const scenario of scenarios) {
           await expect(target).toBeVisible()
           await target.scrollIntoViewIfNeeded()
           const before = await snapshot(page)
+          const surface = surfaces[scenario.id]
+          if (surface) await observeSurfaceMotion(page, surface.eventTarget)
           // Sample real animation frames rather than fast-forwarding CSS transitions.
           await target.click()
           const frames = [await snapshot(page)]
@@ -64,21 +97,32 @@ for (const scenario of scenarios) {
             expect.soft(Number.isFinite(frame.width) && Number.isFinite(frame.height)).toBe(true)
             if (reducedMotion === 'reduce') expect.soft(frame.animations, scenario.id + ' ' + renderer + ' reduced motion').toEqual([])
           }
+          const openingStarts = surface ? await takeMotionStarts(page) : undefined
+          if (surface) {
+            await expect(page.locator(surface.visible).first()).toBeVisible()
+            if (reducedMotion === 'reduce') expect.soft(openingStarts, scenario.id + ' reduced entry motion').toEqual([])
+            else expect.soft(openingStarts!.length, scenario.id + ' must animate its entry').toBeGreaterThan(0)
+          }
           const prefix = 'audit-motion-' + renderer + '-' + reducedMotion
           await page.screenshot({ path: info.outputPath(prefix + '.png'), animations: 'allow', caret: 'hide' })
           let exitFrames: Awaited<ReturnType<typeof snapshot>>[] | undefined
-          if (['popover','dropdown-menu','overlays','drawer'].includes(scenario.id)) {
+          let closingStarts: string[] | undefined
+          if (surface) {
             await page.keyboard.press('Escape')
             exitFrames = [await snapshot(page)]
             await page.screenshot({path:info.outputPath(prefix+'-exit.png'),animations:'allow',caret:'hide'})
             await page.waitForTimeout(500)
             exitFrames.push(await snapshot(page))
+            await expect(page.locator(surface.visible).first()).toBeHidden()
+            closingStarts = await takeMotionStarts(page)
+            if (reducedMotion === 'reduce') expect.soft(closingStarts, scenario.id + ' reduced closing motion').toEqual([])
+            else expect.soft(closingStarts.length, scenario.id + ' must animate its exit').toBeGreaterThan(0)
             for(const frame of exitFrames){
               expect.soft(frame.overflow,scenario.id+' exit viewport overflow').toBeLessThanOrEqual(1)
               if(reducedMotion==='reduce')expect.soft(frame.animations,scenario.id+' reduced exit motion').toEqual([])
             }
           }
-          result.push({ renderer, reducedMotion, before, frames, exitFrames })
+          result.push({ renderer, reducedMotion, before, frames, exitFrames, openingStarts, closingStarts })
         }
       }
       expect(errors).toEqual([])
