@@ -18,20 +18,20 @@ const domains = ['gmail.com', 'outlook.com', 'proton.me'] as const
 </template>
 ```
 
-Import the canonical `dist/palm.css`, `styles/components.css`, `styles/select.css`, `styles/alternative-select.css` and `styles/email-input.css` once in the application entry.
+Import `@palmui/tokens/palm.css`, `@palmui/styles/index.css`, `@palmui/select/styles.css` and `@palmui/forms/styles.css` once in the application entry.
 
 ## Modes and props
 
 - `variant`: `plain` (default, full address) or `combined` (local part and domain select inside a shared frame with a short centered divider).
 - `domains?: readonly string[]`: suggestions supplied by the consumer. Optional `@`, case and whitespace are normalized; duplicates and malformed domains are removed. International domain names are converted to ASCII/Punycode. The component does not ship provider defaults.
-- `suggestDomains`: defaults to `true`. In plain mode with nonempty `domains`, typing `alex@` opens a compact alternative-style list of full addresses. The typed domain filters suggestions by prefix; unknown domains remain editable. Set `false` to disable completions.
+- `suggestDomains`: defaults to `true`. In plain mode with nonempty `domains`, typing `alex@` opens a compact compact typeahead list of full addresses. The typed domain filters suggestions by prefix; unknown domains remain editable. Set `false` to disable completions.
 - `localPartAlign`: `start` (default) or `end`. In combined mode, `end` aligns the local-part text to the right, next to the domain selector. Does not affect the plain input.
 - `defaultDomain?: string`: used initially for an empty composed input; otherwise the first valid suggestion is used. An existing address takes precedence.
 - `showIcon`: defaults to `true`; Tabler Mail, 16px. Custom `prefix` content takes precedence.
 - `domainLabel`: accessible name of the select, defaults to `Домен email`.
 - `label`, `hint`, `error`, `id`, `name`, `form`, `required`, `readonly`, `disabled`, `placeholder`, `appearance`, `size` follow the shared field contract. All six appearances and `sm` / `md` / `lg` sizes are supported.
 
-The local part is always on the left and the domain on the right. The domain selector uses the existing `Select variant="alternative"`, including keyboard navigation, focus return and popup placement.
+The local part is always on the left and the domain on the right. The domain selector uses the existing `Select variant="typeahead"`, including keyboard navigation, focus return and popup placement.
 
 ## Editing and forms
 

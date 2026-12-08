@@ -1,6 +1,6 @@
 # PhoneInput
 
-Компонент экспортируется из `@palmui/vue-forms`; общие алгоритмы и CSS — из `@palmui/forms`. Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/forms/styles.css`.
+Компонент экспортируется из `@palmui/vue-forms`; общие алгоритмы и CSS — из `@palmui/forms`. Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css`, `@palmui/select/styles.css` и `@palmui/forms/styles.css`.
 
 `PhoneInput` uses Composition API and TypeScript. Country metadata and formatting come from [libphonenumber-js](https://github.com/catamphetamine/libphonenumber-js); flags are local SVG assets from [flag-icons](https://github.com/lipis/flag-icons), with no CDN requests.
 
@@ -21,7 +21,7 @@ const country = shallowRef<PhoneCountry>('ES')
 ```
 
 - `variant="plain"`: one international masked input. The country is supplied with `v-model:country` or `country` (default `ES`).
-- `variant="split"` (default): alternative-style country select on the left, masked national number on the right. The list shows `Испания +34`; the trigger shows `ES +34` with the calling code larger and bold.
+- `variant="split"` (default): compact typeahead country select on the left, masked national number on the right. The list shows `Испания +34`; the trigger shows `ES +34` with the calling code larger and bold.
 - `variant="combined"`: the same select and one masked telephone input inside a shared border and background. The selector stays on the left; the number stays on the right, separated by a centered 20px vertical divider. `--palm-phone-input-divider` controls its color. Focus, hover and error style the common frame.
 - `country-display="code" | "flag"`: replace ISO text with a flag in the split or combined trigger.
 - `show-calling-code`: include the dialing code in the number text. Defaults to `true` for plain and `false` for split/combined. Set it to `false` when a plain prefix slot displays the code. The model and submitted value remain international.
@@ -39,7 +39,7 @@ The default `+7` mask for Russia and Kazakhstan accepts ten national digits rega
 
 `input`, `focus` and `blur` expose native events. `change` receives `PhoneInputState` (`country`, `callingCode`, `nationalNumber`, `value`, `formatted`, `isPossible`). Exposed methods: `focus()`, `select()` and the native `input` ref.
 
-Slots `country-option` (`{ country }`) and `country-selection` (`{ country, display }`) customize list rows and the country trigger. The country picker uses the same `Select` with `variant="alternative"`; lists above 80 countries enable its common virtualization. There is no separate country-select engine.
+Slots `country-option` (`{ country }`) and `country-selection` (`{ country, display }`) customize list rows and the country trigger. The country picker uses the same `Select` with `variant="typeahead"`; lists above 80 countries enable its common virtualization. There is no separate country-select engine.
 
 The optional `prefix` slot is available in plain mode and shares the input's frame. Its scope is `{ country, flag, disabled, readonly, focus }`: `country` is a localized `PhoneCountryOption`, `flag` is a local SVG URL or `undefined`, and `focus()` focuses the number. Omitted slots create no prefix wrapper. Clicking non-interactive prefix content focuses the input; custom buttons retain their own click and focus behavior. The prefix is included in the input's accessible description.
 
