@@ -1,4 +1,17 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Locator } from '@playwright/test'
+
+// The engine owns a detached native audio element. Observe the public,
+// accessible seek control, not a private media reference or a mocked clock.
+function playbackPosition(player: Locator) {
+  return player.getByRole('slider', { name: 'Seek', exact: true })
+    .evaluate((input: HTMLInputElement) => input.valueAsNumber)
+}
+
+async function expectPlaybackAdvances(player: Locator, from: number) {
+  await expect.poll(() => playbackPosition(player), {
+    message: 'Actual playback position must advance without a seek gesture',
+  }).toBeGreaterThan(from + 0.1)
+}
 
 // Verify the browser and its native output independently of the Audio engine.
 // A failed control is evidence about the environment, not a reason to skip
@@ -70,8 +83,12 @@ for (const renderer of ['vue', 'vanilla']) {
     await expect(player).toHaveCSS('color-scheme', 'light')
     const button = player.locator('.audio-player__button--primary')
     await expect(button).toBeEnabled()
+    const seek = player.getByRole('slider', { name: 'Seek', exact: true })
+    await expect(seek).toBeEnabled()
+    expect(await playbackPosition(player)).toBe(0)
     await button.click()
     await expect(button).toHaveAttribute('aria-label', 'Pause')
+    await expectPlaybackAdvances(player, 0)
     await button.click()
     await expect(button).toHaveAttribute('aria-label', 'Play')
     await page.evaluate(() => { location.hash = 'buttons' })
@@ -104,19 +121,27 @@ for (const renderer of ['vue', 'vanilla']) {
     const player = page.locator('.preview-example .audio-player')
     const play = player.locator('.audio-player__button--primary')
     await expect(play).toBeEnabled()
+    await expect(player.getByRole('slider', { name: 'Seek', exact: true })).toBeEnabled()
     await play.click()
     await expect(play).toHaveAttribute('aria-label', 'Pause')
+    await expectPlaybackAdvances(player, 0)
+    const beforeTimeline = await playbackPosition(player)
     const inspector = page.getByRole('region', { name: 'Параметры компонента' })
     await inspector.getByRole('combobox', { name: 'timeline', exact: true }).click()
     await inspector.getByRole('option').last().click()
     await expect.poll(() => new URL(page.url()).searchParams.get('timeline')).toBe('progress')
     await expect(play).toHaveAttribute('aria-label', 'Pause')
     await expect(player).toContainText('Pulse study')
+    expect(await playbackPosition(player)).toBeGreaterThanOrEqual(beforeTimeline)
+    await expectPlaybackAdvances(player, beforeTimeline)
+    const beforeLayout = await playbackPosition(player)
     await inspector.getByRole('combobox', { name: 'layout', exact: true }).click()
     await inspector.getByRole('option').first().click()
     await expect(player).toHaveClass(/audio-player--compact/)
     await expect(play).toHaveAttribute('aria-label', 'Pause')
     await expect(player).toContainText('Pulse study')
+    expect(await playbackPosition(player)).toBeGreaterThanOrEqual(beforeLayout)
+    await expectPlaybackAdvances(player, beforeLayout)
     await play.click()
     await expect(play).toHaveAttribute('aria-label', 'Play')
     await page.evaluate(() => { location.hash = 'buttons' })
