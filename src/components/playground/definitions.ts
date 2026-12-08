@@ -20,8 +20,8 @@ const buttonEffectLabels: Record<ButtonEffect, string> = {
   none: 'Без эффекта', 'scale-fill': 'Масштабирование заливки из центра', 'inset-to-outline': 'Подложка в контур', 'radial-fill': 'Радиальная заливка',
   'fill-up': 'Заливка снизу вверх', 'fill-down': 'Заливка сверху вниз', 'fill-left': 'Заливка справа налево',
   'fill-right': 'Заливка слева направо', 'fill-x': 'Горизонтальная заливка из центра', 'fill-y': 'Вертикальная заливка из центра',
-  'shadow-grow': 'Подъём с мягкой тенью', glow: 'Свечение', 'border-draw': 'Прорисовка контура',
-  pulse: 'Пульсация тени', 'hard-shadow': 'Подъём с жёсткой тенью', 'shadow-press': 'Нажатие с жёсткой тенью',
+  'soft-shadow-lift': 'Подъём с мягкой тенью', glow: 'Свечение', 'border-draw': 'Прорисовка контура',
+  'shadow-pulse': 'Пульсация тени', 'hard-shadow-lift': 'Подъём с жёсткой тенью', 'shadow-press': 'Нажатие с жёсткой тенью',
   'shadow-slide': 'Сдвиг с тенью', 'ring-pulse': 'Расходящееся кольцо',
   'underline-left': 'Подчёркивание слева направо', 'underline-right': 'Подчёркивание справа налево',
   'underline-center': 'Подчёркивание из центра',
@@ -635,8 +635,8 @@ function baseDefinition(id: string): PlaygroundDefinition {
     ...base, component: 'Radio', family: 'misc',
     controls: [valueText('email'), text('label', 'Уведомления'), toggle('disabled')],
   }
-  if (id === 'feedback') return { ...base, component: 'Badge / Alert', family: 'misc', controls: [select('control', 'badge', ['badge', 'alert'], 'content', false), text('text', 'Изменения сохранены', 'content', false), text('title', 'Всё готово', 'content', false), tone(), toggle('icon', true, 'appearance')] }
-  if (id === 'cards') return { ...base, component: 'Card', family: 'misc', controls: [text('title', 'Palm UI', 'content', false), text('description', 'Общие компоненты для продуктов команды.', 'content', false), text('badge', 'В работе', 'content', false), text('action', 'Отслеживать', 'content', false), tone(), toggle('following', false, 'state'), toggle('showAvatar', true, 'appearance')] }
+  if (id === 'feedback') return { ...base, component: 'Badge / Alert', family: 'misc', docs: 'Badge — компонент Vue; Alert — CSS-примитив с подходящей семантической разметкой. Оба используют общие семантические тона.', controls: [select('control', 'badge', ['badge', 'alert'], 'content', false), text('text', 'Изменения сохранены', 'content', false), text('title', 'Всё готово', 'content', false), tone(), toggle('icon', true, 'appearance')] }
+  if (id === 'cards') return { ...base, component: 'Card', family: 'misc', docs: 'Card — CSS-примитив для группировки содержимого, а не отдельный экспортируемый Vue-компонент. Используйте palm-ui-card с семантической HTML-разметкой.', controls: [text('title', 'Palm UI', 'content', false), text('description', 'Общие компоненты для продуктов команды.', 'content', false), text('badge', 'В работе', 'content', false), text('action', 'Отслеживать', 'content', false), tone(), toggle('following', false, 'state'), toggle('showAvatar', true, 'appearance')] }
   if (id === 'dropdown-menu') return {
     ...base, component: 'DropdownMenu', family: 'dropdown-menu',
     note: '',

@@ -90,7 +90,7 @@ export function resolvePlaygroundRoute(url: URL) {
   if (url.hash === '#select' && params.get('variant') === 'alternative') params.set('variant', 'typeahead')
   if (url.hash === '#spinner' && params.get('variant') === 'youtube') params.set('variant', 'sweeping-arc')
   if (url.hash === '#buttons' || url.hash === '#icon-buttons') {
-    const legacyEffects = new Map([['bloom', 'scale-fill'], ['volt', 'inset-to-outline'], ['phenomenon', 'radial-fill'], ['brutalist', 'shadow-press']])
+    const legacyEffects = new Map([['bloom', 'scale-fill'], ['volt', 'inset-to-outline'], ['phenomenon', 'radial-fill'], ['brutalist', 'shadow-press'], ['shadow-grow', 'soft-shadow-lift'], ['hard-shadow', 'hard-shadow-lift'], ['pulse', 'shadow-pulse']])
     const canonical = legacyEffects.get(params.get('effect') ?? '')
     if (canonical) params.set('effect', canonical)
   }

@@ -5,10 +5,11 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const patterns = [
-  /(['"`])(?:bloom|volt|phenomenon|brutalist|alternative)\1/i,
+  /(['"`])(?:bloom|volt|phenomenon|brutalist|alternative|shadow-grow|hard-shadow)\1/i,
+  /\beffect\s*=\s*['"]pulse['"]/,
   /\bAlternativeSelect(?:ModeProps|Props|Option|Group)\b/,
   /\b(?:alternative-select|selectbox-alternative-)\b/,
-  /\b(?:effect=(?:bloom|volt|phenomenon|brutalist)|variant=alternative)\b/,
+  /\b(?:effect=(?:bloom|volt|phenomenon|brutalist|shadow-grow|hard-shadow|pulse)|variant=alternative)\b/,
 ]
 const violations = []
 function scan(dir) {

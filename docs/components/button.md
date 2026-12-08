@@ -42,9 +42,9 @@ import { Button, IconButton } from '@palmui/vue-primitives'
 | --- | --- |
 | Масштабирование подложки из центра | `scale-fill` |
 | Направленная заливка | `fill-up`, `fill-down`, `fill-left`, `fill-right`, `fill-x`, `fill-y` |
-| Подъём с тенью, свечение, прорисовка контура | `shadow-grow`, `glow`, `border-draw` |
-| Пульсация тени | `pulse` |
-| Подъём, нажатие и сдвиг с жёсткой тенью | `hard-shadow`, `shadow-press`, `shadow-slide` |
+| Подъём с тенью, свечение, прорисовка контура | `soft-shadow-lift`, `glow`, `border-draw` |
+| Пульсация тени | `shadow-pulse` |
+| Подъём, нажатие и сдвиг с жёсткой тенью | `hard-shadow-lift`, `shadow-press`, `shadow-slide` |
 | Расходящееся кольцо | `ring-pulse` |
 | Радиальная заливка из центра | `radial-fill` |
 | Переход внутренней подложки в контур | `inset-to-outline` |
