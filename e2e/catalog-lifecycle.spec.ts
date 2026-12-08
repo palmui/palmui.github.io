@@ -85,13 +85,18 @@ for(const renderer of ['vue','vanilla']){
       await expect(page.locator('.home-page')).toBeVisible()
       const session=await context.newCDPSession(page)
       try{
+        await settle(page)
         const rows=[]
         for(const item of batch){
-          await visit(page,item.id,renderer)
+          // A baseline taken only after the first mount misses one-time leaks.
+          // Compare both completed lifecycles against the untouched home state.
           const before=await listenerCounts(session)
           await visit(page,item.id,renderer)
+          const first=await listenerCounts(session)
+          await visit(page,item.id,renderer)
           const after=await listenerCounts(session)
-          rows.push({id:item.id,before,after})
+          rows.push({id:item.id,before,first,after})
+          expect.soft(first,item.id+' global listeners after first teardown').toEqual(before)
           expect.soft(after,item.id+' global listeners after repeated teardown').toEqual(before)
         }
         await session.send('HeapProfiler.collectGarbage')
