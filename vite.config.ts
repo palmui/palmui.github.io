@@ -13,6 +13,6 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // Lightning CSS Features.DirSelector replaces element direction with language selectors.
   css: { lightningcss: { exclude: 4 } },
-  build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'phone-metadata', test: /libphonenumber-js/ }] } } } },
+  build: { manifest: true, rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'phone-metadata', test: /libphonenumber-js/ }] } } } },
   server: { watch: { ignored: ['**/.npm-cache/**', '**/test-results/**', '**/playwright-report/**'] } },
 })

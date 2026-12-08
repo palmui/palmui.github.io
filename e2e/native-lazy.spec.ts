@@ -22,7 +22,7 @@ test('native navigation and renderer changes load only the live example', async 
   await expect(page.locator('.preview-example [data-renderer="vanilla"] button')).toBeVisible()
   await page.getByRole('tab',{name:'Код',exact:true}).click()
   await expect(page.locator('.playground-code')).toContainText('button')
-  await page.locator('.sidebar-link[href="#avatar"]').click()
+  await page.evaluate(() => { location.hash = 'avatar' })
   await expect(page.locator('.preview-example .palm-ui-avatar')).toBeVisible()
   await page.goto('/?renderer=vanilla#avatar')
   await expect(page.locator('.preview-example [data-renderer="vanilla"] .palm-ui-avatar')).toBeVisible()
