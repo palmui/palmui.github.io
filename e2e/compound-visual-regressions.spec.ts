@@ -51,3 +51,29 @@ for(const renderer of ['vue','vanilla']){
     expect(Math.abs(a!.y+a!.height/2-b!.y-b!.height/2)).toBeLessThan(2)
   })
 }
+
+for (const renderer of ['vue','vanilla']) {
+  test('plain email suggestions use the themed listbox and retain input focus: '+renderer,async({page})=>{
+    await page.goto('/?renderer='+renderer+'&variant=plain&suggestDomains=true&value=#email-input')
+    const root=page.locator('.preview-example .palm-ui-email-input')
+    const editor=root.locator('.palm-ui-email-input__text')
+    await editor.fill('Case@g')
+    const popup=page.locator('.palm-ui-email-input__suggestions')
+    await expect(popup).toBeVisible()
+    await expect(popup.getByRole('option',{name:'Case@gmail.com',exact:true})).toBeVisible()
+    await expect(editor).toHaveAttribute('aria-autocomplete','list')
+    await expect(editor).toBeFocused()
+    await editor.press('Enter')
+    await expect(editor).toHaveValue('Case@gmail.com')
+    await expect(popup).toHaveCount(0)
+    await editor.fill('Another@out')
+    await expect(popup).toBeVisible()
+    await editor.press('Escape')
+    await expect(popup).toHaveCount(0)
+    await expect(editor).toHaveValue('Another@out')
+    await editor.press('ArrowDown')
+    await popup.getByRole('option',{name:'Another@outlook.com',exact:true}).click()
+    await expect(editor).toHaveValue('Another@outlook.com')
+    await expect(editor).toBeFocused()
+  })
+}

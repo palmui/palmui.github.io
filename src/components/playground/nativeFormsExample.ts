@@ -37,8 +37,12 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
     const icon=flag('showIcon')?'<span class="palm-ui-email-input__prefix">'+glyph('mail',16)+'</span>':''
     const input='<input'+editor+' class="palm-ui-input palm-ui-email-input__text" type="'+(combined?'text':'email')+'"'+(combined?'':' name="email"')+placeholder+attrs+required+' inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false">'
     const domain=combined?'<div data-demo="domain" class="palm-ui-email-input__domain"></div>':''
-    const markup=root('palm-ui-email-input','<div class="palm-ui-email-input__controls'+(combined?' palm-ui-email-input__controls--combined':' palm-ui-email-input__controls--plain')+'"><div class="palm-ui-email-input__entry">'+icon+input+'</div>'+domain+'</div>'+(combined?hidden('email'):''))
-    if(!combined)return example('forms',['mountEmailInput'],markup,setup('mountEmailInput',opts,"input:el('input')"),(_,el)=>mountEmailInput({input:el<HTMLInputElement>('input'),...opts}).destroy)
+    const markup=root('palm-ui-email-input','<div class="palm-ui-email-input__controls'+(combined?' palm-ui-email-input__controls--combined':' palm-ui-email-input__controls--plain')+'"><div class="palm-ui-email-input__entry" data-demo="email-entry">'+icon+input+'</div>'+domain+'</div>'+(combined?hidden('email'):''))
+    if(!combined){
+      const popupOptions={appearance,label:t('Домен')}
+      const refs="input:el('input'), suggestionPopup:{..."+json(popupOptions)+", anchor:el('email-entry')}"
+      return example('forms',['mountEmailInput'],markup,setup('mountEmailInput',opts,refs),(_,el)=>mountEmailInput({input:el<HTMLInputElement>('input'),...opts,suggestionPopup:{...popupOptions,anchor:el('email-entry')}}).destroy,['@palmui/select/styles.css'])
+    }
     const pickerOptions={appearance,size,disabled:flag('disabled')||flag('readonly'),error:!!error,placeholder:t('Домен')}
     const source=[emailPickerSource.replaceAll('export function ','function '),"const destroy = mountEmailPicker(el('domain'), el('input'), el('hidden'), "+json(opts)+", "+json(pickerOptions)+")","// destroy() when unmounting"].join('\n')
     return example('forms',['mountEmailInput'],markup,source,(_,el)=>mountEmailPicker(el('domain'),el<HTMLInputElement>('input'),el<HTMLInputElement>('hidden'),opts,pickerOptions),['@palmui/select/styles.css'])

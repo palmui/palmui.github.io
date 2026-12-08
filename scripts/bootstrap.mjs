@@ -13,7 +13,7 @@ const pins = {
   styles: '8cc8fc3566659b084dfab461d8363f6877319a67',
   core: '0b5cd3c0a6394499a715700f7dd76bf912f3b159',
   modal: 'c858359731a818ccd8a9f92284818d9f03c95158',
-  forms: '0e691e37dfef2fa9c5ba307e83e524205722f927',
+  forms: '0547b995e5befbcf4fb74bfb5969683f8f957c2b',
   popover: 'ad0b707a2200f84f15fb6fc60f3044ebb4f8c365',
   select: 'b9a1b3a0eb82df9f5feaeaf43a957e175daf2295',
   navigation: '94f306ab0f3915a9a834a725b15b82959aeda4f8',
