@@ -87,7 +87,7 @@ export const catalogGroups: readonly { title: string; items: readonly CatalogIte
       { id: 'comment-subscription-button', title: 'CommentSubscriptionButton', description: 'Колокольчик для включения и отключения подписки на комментарии.', keywords: 'comment subscription bell подписка комментарии колокольчик уведомления' },
       { id: 'mention-input', title: 'MentionInput', description: 'Упоминания в textarea и contenteditable с асинхронным поиском.', keywords: 'mention mentionjs autocomplete @ # упоминания поиск редактор' },
       { id: 'audio-player', title: 'AudioPlayer', description: 'Аудиоплеер с плейлистом, waveform и управлением скоростью.', keywords: 'audio player waveform playlist sound аудио плеер плейлист звук' },
-      { id: 'notifications', title: 'Notifications', description: 'Всплывающие уведомления с очередью, таймером и семантическими тонами.', keywords: 'notifys notifications toast alert success error warning уведомления тост' },
+      { id: 'notifications', title: 'ToastNotifications', description: 'Всплывающие уведомления с очередью, таймером и семантическими тонами.', keywords: 'notifys notifications toast alert success error warning уведомления тост' },
     ],
   },
 ]

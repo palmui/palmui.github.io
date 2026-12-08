@@ -23,6 +23,8 @@ for (let start = 0; start < interactive.length; start += 12) {
       const preview = page.locator('.preview-example [data-renderer="vanilla"]')
       await expect(preview,item.id).toBeAttached()
       await expect(preview.locator(':scope > *').first(),item.id).toBeAttached()
+      await page.getByRole('tab',{name:'Документация',exact:true}).click()
+      await expect(page.locator('.playground-docs h2'), item.id).toHaveText(item.title)
       await page.getByRole('tab',{name:'Код',exact:true}).click()
       const source = page.locator('.playground-code')
       await expect(source,item.id).toContainText('@palmui/')

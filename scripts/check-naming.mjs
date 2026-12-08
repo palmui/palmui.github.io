@@ -46,4 +46,25 @@ for (const name of readdirSync(scope)) {
   for (const part of ['src', 'dist', 'styles']) scan(join(scope, name, part))
 }
 assert.deepEqual(violations, [], 'Legacy public UI names found outside the bookmark migration boundary')
+
+// Catalog entries representing real Vue components must match the public bridge exports.
+// CSS primitives, foundation pages and engine adapters deliberately have no component export.
+const catalogSource = readFileSync(join(root, 'src/data/catalog.ts'), 'utf8')
+const bridgeSource = readFileSync(join(root, 'src/components/ui/index.ts'), 'utf8')
+const entries = [...catalogSource.matchAll(/\bid:\s*'([^']+)',\s*title:\s*'([^']+)'/g)]
+const exceptions = new Map([
+  ['colors', 'Color system'], ['typography', 'Typography'],
+  ['feedback', 'Badge / Alert'], ['cards', 'Card'],
+  ['mention-input', 'MentionInput'], ['audio-player', 'AudioPlayer'],
+  ['notifications', 'ToastNotifications'],
+])
+const publicNames = new Set([...bridgeSource.matchAll(/^export\s*\{([^}]+)\}\s*from\s*['"]@palmui\/vue-[^'"]+['"]/gm)]
+  .flatMap(match => match[1].split(',').map(name => name.trim().split(/\s+as\s+/).at(-1))))
+assert.ok(entries.length > 50, 'Catalog naming audit must include the complete catalog')
+assert.equal(new Set(entries.map(match => match[1])).size, entries.length, 'Duplicate catalog routes')
+assert.equal(new Set(entries.map(match => match[2])).size, entries.length, 'Duplicate catalog names')
+for (const [, id, title] of entries) {
+  if (exceptions.has(id)) assert.equal(title, exceptions.get(id), id)
+  else assert.ok(publicNames.has(title), id + ': ' + title + ' is not a public Vue component export')
+}
 console.log('Public UI naming contract verified')
