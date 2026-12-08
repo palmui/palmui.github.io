@@ -148,7 +148,7 @@ export const english: Readonly<Record<string, string>> = {
   'Елена Павлова': 'Elena Pavlova',
   'Эффект': 'Effect',
   'Без эффекта': 'No effect',
-  'Масштабирование заливки из центра': 'Expanding background',
+  'Масштабирование заливки из центра': 'Scale fill from center',
   'Подложка в контур': 'Fill to outline',
   'Радиальная заливка': 'Radial fill',
   'Заливка снизу вверх': 'Fill bottom to top',

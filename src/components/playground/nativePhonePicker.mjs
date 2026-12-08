@@ -19,7 +19,7 @@ export function mountPhonePicker(host,input,hidden,options,pickerOptions,renderF
   let picker,unsubscribe
   try {
     picker=mountSelect(host,{
-      ...selectOptions,variant:'alternative',virtual:rows.length>80,nullable:false,clearable:false,toggleSelect:false,
+      ...selectOptions,variant:'typeahead',virtual:rows.length>80,nullable:false,clearable:false,toggleSelect:false,
       options:rows,modelValue:binding.getSnapshot().country,
       renderSelection(selected,{document}){
         const country=selected[0]&&byCode.get(selected[0].value)

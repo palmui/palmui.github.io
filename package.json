@@ -7,12 +7,13 @@
   "scripts": {
     "bootstrap": "node scripts/bootstrap.mjs",
     "dev": "vite",
-    "build": "npm run check:extraction && npm run check:packages && npm run type-check && vite build && npm run report:bundle && node scripts/copy-docs.mjs",
+    "build": "npm run check:extraction && npm run check:packages && npm run check:naming && npm run type-check && vite build && npm run report:bundle && node scripts/copy-docs.mjs",
     "preview": "vite preview",
     "type-check": "vue-tsc --noEmit -p tsconfig.json && vue-tsc --noEmit -p tsconfig.node.json",
     "test": "playwright test",
     "test:e2e": "playwright test",
     "check:extraction": "node scripts/check-extraction.mjs",
+    "check:naming": "node scripts/check-naming.mjs",
     "check:packages": "node --test scripts/check-packages.test.mjs && node scripts/check-packages.mjs",
     "report:bundle": "node scripts/report-bundle.mjs"
   },
