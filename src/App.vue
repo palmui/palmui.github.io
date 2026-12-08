@@ -9,6 +9,7 @@ import NavMenu from './components/ui/nav-menu/NavMenu.vue'
 import type { NavMenuItem, NavMenuLink } from './components/ui'
 import GalleryToast from './components/gallery/GalleryToast.vue'
 import GalleryPreferencesMenu from './components/gallery/GalleryPreferencesMenu.vue'
+import GalleryWordmark from './components/gallery/GalleryWordmark.vue'
 import LandingPage from './components/gallery/LandingPage.vue'
 import type { PreviewEnvironment } from './components/playground/types'
 const DocumentationPage = defineAsyncComponent(() => import('./components/gallery/DocumentationPage.vue'))
@@ -166,7 +167,7 @@ onBeforeUnmount(() => {
           @select="followTopMenu"
         >
           <template v-if="!hasComponentPreview" #brand>
-            <a href="#home" class="wordmark" :aria-label="t('Palm UI — главная')" :aria-current="active === 'home' ? 'page' : undefined" @click="follow($event, 'home')"><span class="gallery-wordmark" aria-hidden="true" /></a>
+            <a href="#home" class="wordmark" :aria-label="t('Palm UI — главная')" :aria-current="active === 'home' ? 'page' : undefined" @click="follow($event, 'home')"><GalleryWordmark /></a>
           </template>
           <template #actions>
             <GalleryPreferencesMenu />
@@ -180,7 +181,7 @@ onBeforeUnmount(() => {
       <div v-if="hasComponentPreview" class="sidebar-backdrop" :class="{ 'is-open': mobileOpen }" aria-hidden="true" @click="closeNavigation(true)" />
       <aside v-if="hasComponentPreview" id="gallery-navigation" ref="sidebar" class="gallery-sidebar" :class="{ 'is-open': mobileOpen }" :inert="sidebarInactive" @focusout="onSidebarFocusOut">
         <div class="brand-area">
-          <a href="#home" class="wordmark" :aria-label="t('Palm UI — главная')" @click="follow($event, 'home')"><span class="gallery-wordmark" aria-hidden="true" /></a>
+          <a href="#home" class="wordmark" :aria-label="t('Palm UI — главная')" @click="follow($event, 'home')"><GalleryWordmark /></a>
         </div>
         <div ref="sidebarScroll" class="sidebar-scroll">
           <nav :aria-label="t('Разделы компонентов')">

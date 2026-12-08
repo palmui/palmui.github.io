@@ -138,31 +138,46 @@ test('breadcrumb disclosure still closes on Escape and restores focus', async ({
   await expect(trigger).toBeFocused()
 })
 
-test('provided Palm UI mark retains its cutouts, theme contrast and aspect ratio', async ({ page }) => {
+test('Palm UI brand mark preserves the emblem, adapts the lettering and keeps its aspect ratio', async ({ page }) => {
   await page.goto('/')
   const logo = page.locator('.gallery-header .gallery-wordmark')
   await expect(logo).toBeVisible()
-  expect(await logo.evaluate(el => {
-    const css = getComputedStyle(el)
-    return css.maskImage.includes('palm-ui-transparent-cutout') || css.maskImage.startsWith('url("data:image/svg+xml')
-  })).toBe(true)
+  await expect(logo).toHaveAttribute('viewBox', '106 76 1922 579')
+  await expect(logo.locator('[data-brand-part="rosette"]')).toHaveCSS('fill', 'rgb(254, 199, 35)')
+  await expect(logo.locator('[data-brand-part="palm"]')).toHaveCSS('fill', 'rgb(16, 16, 16)')
+  await expect(logo.locator('[data-brand-part^="letter-"]')).toHaveCount(6)
   for (const theme of ['midnight', 'graphite', 'ember', 'slate', 'carbon', 'smoke', 'porcelain', 'paper']) {
     await page.locator('.gallery-root').evaluate((el, theme) => el.setAttribute('data-palm-theme', theme), theme)
     const metrics = await logo.evaluate(el => {
-      const css = getComputedStyle(el)
       const bounds = el.getBoundingClientRect()
       const canvas = getComputedStyle(document.querySelector('.gallery-header')!)
-      return { ratio: bounds.width / bounds.height, foreground: css.backgroundColor, surface: canvas.backgroundColor, mask: css.maskImage }
+      const lettering = [...el.querySelectorAll('[data-brand-part^="letter-"]')].map(path => getComputedStyle(path).fill)
+      return { ratio: bounds.width / bounds.height, foreground: getComputedStyle(el).color, surface: canvas.backgroundColor, lettering }
     })
-    expect(metrics.ratio).toBeCloseTo(748 / 280, 2)
+    expect(metrics.ratio).toBeCloseTo(1922 / 579, 2)
     expect(metrics.foreground).not.toBe(metrics.surface)
-    expect(metrics.mask).not.toBe('none')
+    expect(metrics.lettering).toEqual(Array(6).fill(metrics.foreground))
+    await expect(logo.locator('[data-brand-part="rosette"]')).toHaveCSS('fill', 'rgb(254, 199, 35)')
+    await expect(logo.locator('[data-brand-part="palm"]')).toHaveCSS('fill', 'rgb(16, 16, 16)')
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  for (const width of [320, 390, 500, 560, 561, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(logo).toBeVisible()
+    expect(await page.locator('.gallery-header').evaluate(header => {
+      const bounds = header.getBoundingClientRect()
+      const elements = header.querySelectorAll('.gallery-wordmark, [data-nav-trigger], .palm-ui-nav-menu__actions')
+      return [...elements].every(element => {
+        const rect = element.getBoundingClientRect()
+        return rect.width > 0 && rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 &&
+          rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1
+      })
+    }), 'Header overflow at ' + width + 'px').toBe(true)
+  }
   await page.goto('/#buttons')
   const sidebar = page.locator('.gallery-sidebar .gallery-wordmark')
   await expect(sidebar).toBeAttached()
-  expect(await sidebar.evaluate(el => getComputedStyle(el).maskImage)).not.toBe('none')
+  await expect(sidebar.locator('[data-brand-part="rosette"]')).toHaveCSS('fill', 'rgb(254, 199, 35)')
+  await expect(sidebar.locator('[data-brand-part="palm"]')).toHaveCSS('fill', 'rgb(16, 16, 16)')
 })
 
 test('form, select and popup playgrounds generate independent package imports', async ({ page }) => {

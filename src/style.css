@@ -29,7 +29,7 @@ pre { scrollbar-color: var(--palm-color-border-control) transparent; }
 .header-inner { height: 100%; display: flex; align-items: center; max-inline-size: var(--gallery-content-width); margin-inline: auto; padding-inline: var(--gallery-content-inset); }
 .brand-area { display: flex; flex-shrink: 0; align-items: center; min-height: var(--palm-space-16); padding-inline: var(--gallery-nav-inset); }
 .wordmark { display: inline-flex; text-decoration: none; }
-.gallery-wordmark { display: block; flex: none; block-size: var(--palm-space-8); aspect-ratio: 748 / 280; color: var(--palm-color-text-primary); background: currentColor; mask: url('./assets/palm-ui-transparent-cutout.svg') center / contain no-repeat; }
+.gallery-wordmark { display: block; flex: none; inline-size: auto; block-size: var(--palm-space-8); aspect-ratio: 1922 / 579; color: var(--palm-color-text-primary); }
 .header-links {
   --gallery-header-link-inset: var(--palm-space-3);
   --palm-nav-menu-hover: var(--palm-color-bg-hover);
@@ -135,7 +135,7 @@ pre { scrollbar-color: var(--palm-color-border-control) transparent; }
   .swatch-color { height: 60px; }
   .palm-ui-toast { inset-inline: var(--palm-space-4); inset-block-end: var(--palm-space-4); max-width: none; }
 }
-@media (max-width: 500px) {
+@media (max-width: 560px) {
   .gallery-root:not([data-component-page]) { --gallery-header-height: calc(var(--palm-space-16) + var(--palm-space-8)); }
   .header-links .palm-ui-nav-menu__bar:has(> .palm-ui-nav-menu__brand) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'brand links' 'actions actions'; row-gap: 0; }
 }
