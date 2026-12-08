@@ -118,7 +118,7 @@ for (const item of catalog) {
     const errors: string[] = []
     const result: unknown[] = []
     for (const entry of pages) entry.page.on('pageerror', error => errors.push(entry.renderer + ': ' + error.message))
-    const isMobile = info.project.name === 'mobile'
+    const isMobile = info.project.name === 'mobile' || info.project.name.endsWith('-narrow')
     try {
       await Promise.all(pages.map(async entry => {
         await entry.page.emulateMedia({ reducedMotion: 'reduce' })

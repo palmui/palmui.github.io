@@ -1,0 +1,43 @@
+name: Cross-browser component audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - playwright.cross-browser.config.ts
+      - .github/workflows/cross-browser.yml
+permissions:
+  contents: read
+concurrency:
+  group: palmui-cross-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm run bootstrap
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:cross-browser -- --project=${{ matrix.browser }}-desktop --project=${{ matrix.browser }}-narrow
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compatibility-${{ matrix.browser }}
+          path: |
+            test-results/**/component-audit.json
+            test-results/**/test-failed-*.png
+            test-results/**/error-context.md
+            test-results/**/trace.zip
+          retention-days: 7
+          if-no-files-found: warn

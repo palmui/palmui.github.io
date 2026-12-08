@@ -12,6 +12,7 @@
     "type-check": "vue-tsc --noEmit -p tsconfig.json && vue-tsc --noEmit -p tsconfig.node.json",
     "test": "playwright test",
     "test:e2e": "playwright test",
+    "test:cross-browser": "playwright test --config playwright.cross-browser.config.ts",
     "check:extraction": "node scripts/check-extraction.mjs",
     "check:naming": "node scripts/check-naming.mjs",
     "check:packages": "node --test scripts/check-packages.test.mjs && node scripts/check-packages.mjs",
