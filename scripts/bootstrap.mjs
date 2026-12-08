@@ -22,18 +22,18 @@ const pins = {
   slider: 'cbc7176e2b8b174f8b48a04f5d878b43efd02cd7',
   upload: '868e186f50acf84234b8186929a8c39ffea012c6',
   table: '6254ee771206a0ac53ffc55301e27c0462d41153',
-  filters: '35979dd2101eeee1af910dc6ffd11d1efb8e8412',
+  filters: 'a7a11ac91c40f4885258129bba5df7e91e2187b3',
   feedback: '95f4742d73b753d0a6c0be663a58c3bbef5ae819',
   cards: '763425b110eb34b6735e975aecf97cb4239cd85b',
-  'date-picker': '5dc91f9657da43cf17d67a09f2f41fb9d35f2d64',
-  booking: '76c6fa7e2e5b4212c63b1a41a18a00248fdad60e',
+  'date-picker': '2097e681b28bca4b402d53ec3f80e84db141cfa8',
+  booking: '93259c25233956593aceb7c72a369790abc11f64',
   'color-picker': '112af4809049f4671cece6d47be67b3559b8c748',
   carousel: 'ea31e9539f123df340f72ce37a4c431e49ec000a',
   media: '5f9cafeaea809d066f2a339f810451e625f11e98',
-  vue: '1c48dd94090ab4880fd995ff8ebf06a4387fa779',
+  vue: '02d06a9370f143bd14aa3346da99cd1cfacb702d',
 }
 const upstream = {
-  'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: 'cd4978e7c802db3da8f89357493608b30a1c2109', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
+  'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: 'edb62d1ebc8a034cd2d9c64b42057ac68ac5da7b', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
   'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },
   'audio-engine': { repo: 'Shelamkoff/audio', revision: '72b4887f51ba0997c51c1bfc1ff0784fbbbab1ac', archive: 'shelamkoff-audio-0.1.0-alpha.0.tgz' },
 }
