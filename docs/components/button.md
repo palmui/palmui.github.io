@@ -33,21 +33,21 @@ import { Button, IconButton } from '@palmui/vue-primitives'
 ```vue
 <Button effect="bloom" variant="ghost">Подписаться</Button>
 <Button effect="fill-up">Продолжить</Button>
-<Button effect="phenomenon">Обсудить проект</Button>
+<Button effect="radial-fill">Обсудить проект</Button>
 <Button effect="underline-center" variant="text">Подробнее</Button>
-<IconButton effect="volt" label="Корзина"><IconShoppingCart /></IconButton>
+<IconButton effect="inset-to-outline" label="Корзина"><IconShoppingCart /></IconButton>
 ```
 
-| Референс | `effect` |
+| Поведение | `effect` |
 | --- | --- |
-| Подложка кнопки подписки | `bloom` |
-| Colorion 01–06 | `fill-up`, `fill-down`, `fill-left`, `fill-right`, `fill-x`, `fill-y` |
-| Colorion 13–15 | `shadow-grow`, `glow`, `border-draw` |
-| Colorion 40 | `pulse` |
-| Colorion 58–60 | `hard-shadow`, `brutalist`, `shadow-slide` |
-| Colorion 63 | `ring-pulse` |
-| Главная кнопка Phenomenon Studio | `phenomenon` |
-| Кнопки шапки Volt | `volt` |
+| Масштабирование подложки из центра | `bloom` |
+| Направленная заливка | `fill-up`, `fill-down`, `fill-left`, `fill-right`, `fill-x`, `fill-y` |
+| Подъём с тенью, свечение, прорисовка контура | `shadow-grow`, `glow`, `border-draw` |
+| Пульсация тени | `pulse` |
+| Подъём, нажатие и сдвиг с жёсткой тенью | `hard-shadow`, `shadow-press`, `shadow-slide` |
+| Расходящееся кольцо | `ring-pulse` |
+| Радиальная заливка из центра | `radial-fill` |
+| Переход внутренней подложки в контур | `inset-to-outline` |
 | Подчёркивание слева направо, справа налево и из центра | `underline-left`, `underline-right`, `underline-center` |
 
-`phenomenon` раскрывает заливку из центра. Иконки передаются через слоты `leading` и `trailing`. Эффекты подчёркивания доступны с `variant="text"`. Для кнопок с одной иконкой `IconButton` поддерживает раскрытие подложки, переход в контур, направленные заливки, эффекты тени, свечение и пульсацию. Эффекты реагируют на наведение и видимый фокус клавиатуры. При `prefers-reduced-motion` оформление состояния применяется без анимации.
+`radial-fill` раскрывает заливку из центра. Иконки передаются через слоты `leading` и `trailing`. Эффекты подчёркивания доступны с `variant="text"`. Для кнопок с одной иконкой `IconButton` поддерживает раскрытие подложки, переход в контур, направленные заливки, эффекты тени, свечение и пульсацию. Эффекты реагируют на наведение и видимый фокус клавиатуры. При `prefers-reduced-motion` оформление состояния применяется без анимации.

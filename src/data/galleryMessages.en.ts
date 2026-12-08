@@ -186,7 +186,7 @@ export const english: Readonly<Record<string, string>> = {
   'days содержит доступность по датам. v-model хранит дату и ID слота. v-model:view переключает неделю и месяц. confirm передаёт выбранный слот приложению.': 'Pass daily availability in days. Bind the date and slot ID with v-model. Switch between week and month with v-model:view. The confirm event gives the selected slot to the application.',
   'Индикатор прогресса с полосой, сегментами или кольцом.': 'A progress indicator with bar, segmented, and ring layouts.',
   'Полоса загрузки перехода в верхней части страницы.': 'A loading bar for page transitions.',
-  'Индикаторы загрузки, включая кольцо в стиле YouTube.': 'Loading indicators including a YouTube-style ring.',
+  'Индикаторы загрузки, включая вращающуюся дугу переменной длины.': 'Loading indicators including a rotating arc of variable length.',
   'Пошаговое знакомство с интерфейсом и подсветкой элементов.': 'A step-by-step interface tour with a spotlight.',
   'Список задач настройки с прогрессом и действиями.': 'Setup tasks with progress and actions.',
   'Баннер cookie с выбором категорий и сохранением настроек.': 'A cookie banner with categories and saved preferences.',

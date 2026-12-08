@@ -30,3 +30,12 @@ for (const renderer of ['vue', 'vanilla']) {
     await expect(button).not.toHaveAttribute('data-effect', 'underline-center')
   })
 }
+
+for (const renderer of ['vue', 'vanilla']) {
+  for (const effect of ['inset-to-outline', 'radial-fill', 'shadow-press']) {
+    test(effect + ' is a public button effect in ' + renderer, async ({ page }) => {
+      await page.goto('/?renderer=' + renderer + '&effect=' + effect + '#buttons')
+      await expect(page.locator('.preview-example').getByRole('button')).toHaveAttribute('data-effect', effect)
+    })
+  }
+}

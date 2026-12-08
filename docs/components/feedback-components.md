@@ -6,7 +6,7 @@
 | --- | --- |
 | `Progress` | `value` и `max` задают прогресс, `null` включает неопределённое состояние. `variant` принимает `bar`, `segmented` или `ring`. Для полосы доступен `buffer`, для сегментов — `segments`. |
 | `RouteProgress` | `v-model:active` связывается с состоянием перехода или запроса. Можно передать точный `value` или использовать автоматическую оценку. `delay` задерживает появление, `finishDelay` оставляет полосу после завершения. У экземпляра есть методы `start()` и `finish()`. |
-| `Spinner` | `variant` принимает `ring`, `youtube`, `dots`, `bars`, `pulse`, `orbit` или `spokes`. Настраиваются `label`, `size`, `tone`, `speed`, `delay` и `active`. |
+| `Spinner` | `variant` принимает `ring`, `sweeping-arc`, `dots`, `bars`, `pulse`, `orbit` или `spokes`. Настраиваются `label`, `size`, `tone`, `speed`, `delay` и `active`. |
 | `Tour` | `steps` принимает `id`, `title`, необязательные `description` и `target`. `v-model` открывает тур, `v-model:step` управляет шагом. `progress` принимает `fraction`, `dots`, `bar` или `none`. События `finish` и `skip` позволяют сохранить итог. |
 | `SetupChecklist` | `items` задаёт задачи, `v-model` — массив завершённых ID. `optional` исключает задачу из общего прогресса, `done` отмечает выполненную задачу из данных приложения. Доступны `card`, `inline` и `floating`. |
 | `CookieConsent` | `categories` задаёт категории. `v-model` хранит список выбранных ID или `null`, пока выбор не сделан. `v-model:settings` открывает настройки. `storageKey` включает localStorage, `version` позволяет запросить выбор снова. |

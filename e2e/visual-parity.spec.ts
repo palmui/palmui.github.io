@@ -57,7 +57,7 @@ const cases: Scenario[] = [
   {"id":"progress","name":"ring","selector":".palm-ui-progress, .palm-ui-progress__value","params":{"variant":"ring","value":"75"},"position":true},
   {"id":"progress","name":"indeterminate","selector":".palm-ui-progress, .palm-ui-progress__track","params":{"indeterminate":"true"},"position":true},
   {"id":"spinner","name":"ring","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"ring","delay":"0","active":"true"},"position":true},
-  {"id":"spinner","name":"youtube","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"youtube","delay":"0","active":"true"},"position":true},
+  {"id":"spinner","name":"sweeping-arc","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"sweeping-arc","delay":"0","active":"true"},"position":true},
   {"id":"spinner","name":"dots","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"dots","delay":"0","active":"true"},"position":true},
   {"id":"spinner","name":"bars","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"bars","delay":"0","active":"true"},"position":true},
   {"id":"spinner","name":"pulse","selector":".palm-ui-spinner, .feedback-demo__spinner","params":{"variant":"pulse","delay":"0","active":"true"},"position":true},

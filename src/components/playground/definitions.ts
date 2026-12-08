@@ -17,11 +17,11 @@ const number = (key: string, initial: number | null, group: PropGroup = 'behavio
 const toggle = (key: string, initial = false, group: PropGroup = 'state'): PropControl => ({ key, type: 'toggle', initial, group })
 const select = (key: string, initial: string, values: readonly string[], group: PropGroup = 'appearance', prop?: false): PropControl => ({ key, type: 'select', initial, options: choices(values), group, prop })
 const buttonEffectLabels: Record<ButtonEffect, string> = {
-  none: 'Без эффекта', bloom: 'Раскрытие подложки', volt: 'Подложка в контур', phenomenon: 'Радиальная заливка',
+  none: 'Без эффекта', bloom: 'Раскрытие подложки', 'inset-to-outline': 'Подложка в контур', 'radial-fill': 'Радиальная заливка',
   'fill-up': 'Заливка снизу вверх', 'fill-down': 'Заливка сверху вниз', 'fill-left': 'Заливка справа налево',
   'fill-right': 'Заливка слева направо', 'fill-x': 'Горизонтальная заливка из центра', 'fill-y': 'Вертикальная заливка из центра',
   'shadow-grow': 'Подъём с мягкой тенью', glow: 'Свечение', 'border-draw': 'Прорисовка контура',
-  pulse: 'Пульсация тени', 'hard-shadow': 'Подъём с жёсткой тенью', brutalist: 'Нажатие с жёсткой тенью',
+  pulse: 'Пульсация тени', 'hard-shadow': 'Подъём с жёсткой тенью', 'shadow-press': 'Нажатие с жёсткой тенью',
   'shadow-slide': 'Сдвиг с тенью', 'ring-pulse': 'Расходящееся кольцо',
   'underline-left': 'Подчёркивание слева направо', 'underline-right': 'Подчёркивание справа налево',
   'underline-center': 'Подчёркивание из центра',
@@ -214,7 +214,7 @@ function baseDefinition(id: string): PlaygroundDefinition {
     controls: [text('label', 'Загрузка страницы'), number('value', null), number('delay', 150), number('finishDelay', 220), tone()] }
   if (id === 'spinner') return { ...feedback, component: 'Spinner',
     docs: 'variant задаёт форму. active управляет показом, delay откладывает появление, speed задаёт множитель скорости.',
-    controls: [text('label', 'Загрузка'), select('variant', 'youtube', ['ring', 'youtube', 'dots', 'bars', 'pulse', 'orbit', 'spokes']), size(), { ...tone(), initial: 'white' },
+    controls: [text('label', 'Загрузка'), select('variant', 'sweeping-arc', ['ring', 'sweeping-arc', 'dots', 'bars', 'pulse', 'orbit', 'spokes']), size(), { ...tone(), initial: 'white' },
       toggle('active', true), number('speed', 1), number('delay', 0)] }
   if (id === 'tour') return { ...feedback, component: 'Tour',
     docs: 'Передайте steps с заголовками и целями подсветки. v-model открывает тур, v-model:step хранит индекс шага. Цель может быть селектором, элементом или функцией.',

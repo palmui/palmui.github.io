@@ -23,3 +23,13 @@ test('native spinner replays its delayed activation without remounting the demo'
   await expect(page.locator('.playground-code')).toContainText('mountSpinner')
   await expect(page.locator('.playground-code')).not.toContainText('@palmui/vue-')
 })
+
+for (const renderer of ['vue', 'vanilla']) {
+  test('sweeping arc uses the descriptive variant in ' + renderer, async ({ page }) => {
+    await page.goto('/?renderer=' + renderer + '&variant=sweeping-arc&delay=0&active=true#spinner')
+    const spinner = page.locator('.preview-example .palm-ui-spinner')
+    await expect(spinner).toHaveAttribute('data-variant', 'sweeping-arc')
+    await expect(spinner.locator('.palm-ui-spinner__arc')).toHaveCount(1)
+    await expect(spinner.locator('.palm-ui-spinner__track')).toHaveCount(0)
+  })
+}

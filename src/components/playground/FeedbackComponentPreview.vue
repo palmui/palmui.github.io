@@ -62,7 +62,7 @@ function completeTask(item: SetupChecklistItem) {
     </div>
     <div v-else-if="id === 'spinner'" class="feedback-demo feedback-demo--center">
       <div class="feedback-demo__spinner">
-        <Spinner :key="spinnerRun" :active="flag('active')" :variant="choice('variant', ['ring', 'youtube', 'dots', 'bars', 'pulse', 'orbit', 'spokes'], 'youtube')"
+        <Spinner :key="spinnerRun" :active="flag('active')" :variant="choice('variant', ['ring', 'sweeping-arc', 'dots', 'bars', 'pulse', 'orbit', 'spokes'], 'sweeping-arc')"
           :size="size" :tone="tone" :delay="number('delay')" :speed="number('speed')" :label="text('label')" />
       </div>
       <Button variant="secondary" size="sm" @click="spinnerRun++">{{ t('Повторить') }}</Button>

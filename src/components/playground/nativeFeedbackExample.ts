@@ -25,7 +25,7 @@ const progressOptions = (v: PlaygroundValues): NativeProgressOptions => ({
   size:size(v),tone:tone(v),label:text(v,'label'),showValue:flag(v,'showValue'),
 })
 const spinnerOptions = (v: PlaygroundValues): NativeSpinnerOptions => ({
-  active:flag(v,'active'),variant:(['ring','youtube','dots','bars','pulse','orbit','spokes'] as const).find(item=>item===v.variant)??'youtube',
+  active:flag(v,'active'),variant:(['ring','sweeping-arc','dots','bars','pulse','orbit','spokes'] as const).find(item=>item===v.variant)??'sweeping-arc',
   size:size(v),tone:tone(v),label:text(v,'label'),delay:number(v,'delay'),speed:number(v,'speed'),
 })
 function nativeProgressExample(values:PlaygroundValues):NativeExample {

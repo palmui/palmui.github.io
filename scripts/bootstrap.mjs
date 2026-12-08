@@ -10,7 +10,7 @@ const packed = join(temp, 'packages')
 mkdirSync(packed)
 const pins = {
   tokens: '1cf81476c9bd078bc2ac2c74eced886d48d061e4',
-  styles: '8cc8fc3566659b084dfab461d8363f6877319a67',
+  styles: 'cb0941f5b69f8b297e7d1e8360d0b9bedd7fd8b0',
   core: '0b5cd3c0a6394499a715700f7dd76bf912f3b159',
   modal: 'c858359731a818ccd8a9f92284818d9f03c95158',
   forms: 'eeb1196970c28c91f7eb6c4949e2afed68b7856d',
@@ -23,14 +23,14 @@ const pins = {
   upload: 'e952460033a1686d40b6e0385f388ead44737679',
   table: 'd0a8c83856b0594c4049f8eae806ab5fef09235e',
   filters: '734cd0ad2ddb388e2b03b2c83e280b3d0bf25d2d',
-  feedback: '7afa4f5d15218b26f976767e60fc59e32f76a7fc',
+  feedback: '3ba18889c5c28187831084ed656629b42f01df89',
   cards: '432ae6df3ec75dc778c4e8b6b5e993e45f924aa7',
   'date-picker': '211da32ec5e7e7451bb9942061f893085fe97270',
   booking: '5dba2352b8a7a869558257c1cab30906f7880202',
   'color-picker': 'c946633c4b1309cc4808c1255f42896a2044c15e',
   carousel: 'dea9fb46662d4fe349bf9b49de285d29dff1b94e',
   media: '2adc4784ec9b85afc8a0f9fa18cea8ddcec481b3',
-  vue: '4c1fac0aeff08abb1876e38d4a93277ba0382b59',
+  vue: 'f96db6c20087ac3cb42734de39edd4e0b9aa6cee',
 }
 const upstream = {
   'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },
