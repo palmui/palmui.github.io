@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IconArrowRight } from '@tabler/icons-vue'
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 const componentDocs = Object.keys(import.meta.glob('../../../docs/components/*.md', { query: '?raw', import: 'default' })).map(path => path.split('/').pop()!).sort()
 import { firstComponentId } from '../../data/catalog'
 import { galleryThemes, useGalleryPreferences } from '../../data/galleryPreferences'
@@ -8,6 +8,12 @@ import PlaygroundCode from '../playground/PlaygroundCode.vue'
 
 const emit = defineEmits<{ notify: [message: string] }>()
 const { t } = useGalleryPreferences()
+// The first deep link can precede resolution of the lazy page. Subsequent
+// section navigation remains handled by the app's hash router.
+onMounted(() => {
+  const section = location.hash.slice(1)
+  if (section.startsWith('docs-')) document.getElementById(section)?.scrollIntoView({ block: 'start', behavior: 'instant' })
+})
 const sections = [
   { id: 'docs-start', title: 'Быстрый старт' },
   { id: 'docs-components', title: 'Компоненты' },

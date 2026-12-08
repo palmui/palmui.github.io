@@ -10,8 +10,8 @@ import type { NavMenuItem, NavMenuLink } from './components/ui'
 import GalleryToast from './components/gallery/GalleryToast.vue'
 import GalleryPreferencesMenu from './components/gallery/GalleryPreferencesMenu.vue'
 import LandingPage from './components/gallery/LandingPage.vue'
-import DocumentationPage from './components/gallery/DocumentationPage.vue'
 import type { PreviewEnvironment } from './components/playground/types'
+const DocumentationPage = defineAsyncComponent(() => import('./components/gallery/DocumentationPage.vue'))
 const ComponentPlayground = defineAsyncComponent(() => import('./components/playground/ComponentPlayground.vue'))
 const { theme, t } = provideGalleryPreferences()
 const mobileOpen = shallowRef(false), active = shallowRef('home'), toast = shallowRef('')

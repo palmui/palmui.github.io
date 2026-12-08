@@ -50,6 +50,7 @@ const initialFiles = files(initialKeys)
 const initialScripts = new Set([...initialFiles].filter(file=>file.endsWith('.js')))
 const initialStyles = new Set([...initialFiles].filter(file=>file.endsWith('.css')))
 const deferred = [
+  'src/components/gallery/DocumentationPage.vue',
   'src/components/playground/ComponentPlayground.vue',
   'src/components/playground/NativeComponentPreview.vue',
   'src/components/playground/PlaygroundSource.vue',

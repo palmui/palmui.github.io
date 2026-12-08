@@ -114,3 +114,22 @@ test('header links work on desktop and mobile, including history navigation', as
   await page.goForward()
   await expect(page.locator('.sidebar-link[aria-current="location"]')).toHaveAttribute('href', '#colors')
 })
+
+test('documentation loads on demand and deep links remain below the sticky header', async ({ page }) => {
+  const scripts: string[] = []
+  page.on('request', request => { if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname) })
+  await page.goto('/')
+  await expect(page.locator('.home-page')).toBeVisible()
+  expect(scripts.some(path => /DocumentationPage-/.test(path))).toBe(false)
+  await page.goto('/#docs-api')
+  const heading = page.locator('#docs-api h2')
+  await expect(heading).toBeInViewport()
+  await expect.poll(() => page.evaluate(() => {
+    const header = document.querySelector('.gallery-header')!.getBoundingClientRect()
+    const heading = document.querySelector('#docs-api h2')!.getBoundingClientRect()
+    return Math.max(0, header.bottom - heading.top)
+  })).toBeLessThanOrEqual(1)
+  await page.evaluate(() => { location.hash = 'docs-theme' })
+  await expect(page.locator('#docs-theme h2')).toBeInViewport()
+  await expect.poll(() => page.evaluate(() => document.querySelector('#docs-theme h2')!.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0)
+})

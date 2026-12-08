@@ -109,7 +109,7 @@
 .docs-contents a { color: var(--palm-color-text-muted); text-decoration: none; }
 .docs-contents a:hover { color: var(--palm-color-text-primary); text-decoration: underline; }
 .docs-article { grid-column: 1; grid-row: 1; min-inline-size: 0; }
-.docs-article section { display: grid; gap: var(--palm-space-3); scroll-margin-block-start: var(--palm-space-4); overflow-wrap: anywhere; }
+.docs-article section { display: grid; gap: var(--palm-space-3); scroll-margin-block-start: calc(var(--gallery-header-height) + var(--palm-space-4)); overflow-wrap: anywhere; }
 .docs-article section + section { margin-block-start: var(--palm-space-8); padding-block-start: var(--palm-space-8); border-block-start: 1px solid var(--palm-color-border-subtle); }
 .docs-article :is(p, li, dd) { color: var(--palm-color-text-secondary); }
 .docs-article code { color: var(--palm-color-text-primary); font: var(--palm-font-size-sm)/1.65 var(--palm-font-family-mono); }
