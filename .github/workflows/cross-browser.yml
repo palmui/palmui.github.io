@@ -5,7 +5,12 @@ on:
     branches: [main]
     paths:
       - playwright.cross-browser.config.ts
+      - playwright.config.ts
       - .github/workflows/cross-browser.yml
+      - scripts/bootstrap.mjs
+      - package.json
+      - 'e2e/**'
+      - 'src/**'
 permissions:
   contents: read
 concurrency:

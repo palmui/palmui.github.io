@@ -22,6 +22,8 @@ for(const renderer of ['vue','vanilla']){
      await expect(group.locator('.palm-ui-otp-input__ring')).toHaveCount(6);await expect(inputs.last()).toBeFocused()
      await inputs.first().fill('654321');await expect(group).toHaveAttribute('data-status','error')
      await expect(inputs.first()).toHaveAttribute('aria-invalid','true')
+     await expect(inputs.last()).toBeFocused()
+     expect(await inputs.evaluateAll(nodes=>nodes.map(node=>(node as HTMLInputElement).value).join(''))).toBe('654321')
    }catch(error){
      console.log('OTP_EDIT_TRACE '+JSON.stringify(await page.evaluate(()=>({events:(window as Window & {__otpTrace?:unknown[]}).__otpTrace,values:[...document.querySelectorAll<HTMLInputElement>('.preview-example .palm-ui-otp-input__native')].map(el=>el.value),active:(document.activeElement as HTMLElement|null)?.dataset.index,status:document.querySelector('.preview-example .palm-ui-otp-input')?.getAttribute('data-status')}))))
      throw error
@@ -49,13 +51,31 @@ for(const renderer of ['vue','vanilla']){
    await expect(inputs.last()).toBeFocused()
    expect(await inputs.evaluateAll(nodes=>nodes.map(node=>(node as HTMLInputElement).value).join(''))).toBe('123456')
    await inputs.first().focus()
-   await inputs.first().evaluate(input=>{
-     const data=new DataTransfer()
-     data.setData('text/plain','６５٤۳21')
-     input.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:data}))
+   const clipboard=await inputs.first().evaluate(input=>{
+     const payload='６５٤۳21', data=new DataTransfer()
+     data.setData('text/plain',payload)
+     const event=new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:data})
+     const nativePayload=event.clipboardData?.getData('text/plain')??null
+     // Some engines restrict synthetic clipboard event payloads. Supply the
+     // explicit fixture data to the real handler; keep the constructor result
+     // visible in diagnostics rather than mistaking empty test data for a bug.
+     if(nativePayload!==payload)Object.defineProperty(event,'clipboardData',{value:{getData:(type:string)=>type==='text/plain'?payload:''}})
+     const delivered=event.clipboardData?.getData('text/plain')
+     input.dispatchEvent(event)
+     return {nativePayload,delivered,prevented:event.defaultPrevented}
    })
+   console.log('OTP_CLIPBOARD_FIXTURE '+JSON.stringify(clipboard))
+   expect(clipboard.delivered).toBe('６５٤۳21')
+   expect(clipboard.prevented).toBe(true)
    await expect(group).toHaveAttribute('data-status','error')
    await expect(inputs.last()).toBeFocused()
+   expect(await inputs.evaluateAll(nodes=>nodes.map(node=>(node as HTMLInputElement).value).join(''))).toBe('654321')
+   await inputs.first().evaluate(input=>{
+     const event=new ClipboardEvent('paste',{bubbles:true,cancelable:true})
+     Object.defineProperty(event,'clipboardData',{value:{getData:()=>''}})
+     input.dispatchEvent(event)
+   })
+   await expect(group).toHaveAttribute('data-status','error')
    expect(await inputs.evaluateAll(nodes=>nodes.map(node=>(node as HTMLInputElement).value).join(''))).toBe('654321')
  })
 }
