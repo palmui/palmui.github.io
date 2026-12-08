@@ -20,7 +20,7 @@ const pins = {
   disclosure: 'f66dd6297e0ff2aff07b6e1f3bdda549db4d6108',
   choice: '9c5dff53cf98658b397b6642fc79026368786299',
   slider: '8bdb3c28f93d788f28822024f64cebcd2d338333',
-  upload: 'e952460033a1686d40b6e0385f388ead44737679',
+  upload: '0e5b90abba28a3b68b1979af55baed4a0f308bcc',
   table: 'cf7b26c562ba1ffce86a6293f6edf212106a9605',
   filters: '734cd0ad2ddb388e2b03b2c83e280b3d0bf25d2d',
   feedback: '748627d7daab4cb49787d1aad039cd3918291102',
@@ -30,7 +30,7 @@ const pins = {
   'color-picker': 'c946633c4b1309cc4808c1255f42896a2044c15e',
   carousel: 'fdf74fb3ef57cc46063eafd0d736604529900c2d',
   media: '80e232deadffcce6dba1ca7395474c803ef08b78',
-  vue: 'f0dd2e48f3b4f142563f35b986bce63e6998cc50',
+  vue: '56d767be924a930101c1097566b94b64a7bf2894',
 }
 const upstream = {
   'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },
