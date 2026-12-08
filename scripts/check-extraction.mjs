@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
 const read = path => readFileSync(new URL(path, root), 'utf8')
@@ -28,6 +28,7 @@ const absent = [
 ]
 for (const path of absent) assert.ok(!existsSync(new URL(path,root)), 'Extracted file was copied back: '+path)
 const contracts = {
+  "src/components/ui/types.ts": "export type { Tone } from '@palmui/vue-primitives'\nexport type { Appearance, FieldSize, FieldVariant, UnderlineOrigin, FieldCounterMode } from '@palmui/vue-forms'",
   "src/components/ui/video-embed/types.ts": "export type { VideoEmbedProps, VideoEmbedProvider, VideoEmbedMode, VideoEmbedRatio } from '@palmui/media'",
   "src/components/ui/video-embed/playlist.ts": "export type { VideoPlaylistItem, VideoPlaylistLayout, VideoPlaylistProps } from '@palmui/media'",
   "src/components/ui/video-card.types.ts": "export type { VideoCardProps, VideoCardLayout, VideoCardVariant, VideoCardPlayback, VideoCardPublication } from '@palmui/media'",
@@ -44,6 +45,12 @@ for (const name of ['VideoEmbed','VideoCard','VideoPlaylist']) {
   const expected = '<script lang="ts">\nimport { '+name+" } from '@palmui/vue-media'\nexport default "+name+'\n</script>'
   assert.equal(read('src/components/ui/'+name+'.vue').trim(),expected,'Media adapter must delegate to public package: '+name)
 }
+// The gallery may own demos but may not reintroduce a component implementation.
+const bridges = readdirSync(new URL('src/components/ui/', root), {recursive:true}).filter(path=>path.endsWith('.vue'))
+for (const path of bridges) {
+  const component = read('src/components/ui/'+path).trim()
+  assert.match(component, /^<script lang="ts">\s*import\s*\{\s*(\w+)\s*\}\s*from\s*['"]@palmui\/vue-[\w-]+['"]\s*;?\s*export default \1\s*;?\s*<\/script>$/, 'Gallery component must be a public-package bridge: '+path)
+}
 const css=read('src/main.ts')
 for (const name of ['video-embed','video-card','video-playlist','image-color-reveal','expanding-gallery']) assert.ok(css.includes("import '@palmui/media/"+name+".css'"), 'Missing independent media stylesheet: '+name)
 for (const name of ['booking','date-picker','color-picker','carousel']) assert.ok(css.includes("import '@palmui/"+name+"/styles.css'"), 'Missing independent stylesheet: '+name)
@@ -53,4 +60,4 @@ assert.ok(!Object.hasOwn(packageJson.dependencies ?? {}, 'plyr'), 'Plyr belongs 
 const bootstrap=read('scripts/bootstrap.mjs')
 assert.ok(bootstrap.includes("install(media, ['core', 'tokens', 'styles', 'modal']); pack(media, 'media')"), 'Media bootstrap must install the independent modal dependencies')
 for (const family of ['date-picker','color-picker','carousel','media']) assert.ok(bootstrap.includes("checkout('"+family+"')"),'Missing pinned engine owner: '+family)
-console.log('Extraction boundaries verified: '+absent.length+' retired files and '+Object.keys(contracts).length+' public contract bridges.')
+console.log('Extraction boundaries verified: '+absent.length+' retired files, '+Object.keys(contracts).length+' public contracts and '+bridges.length+' Vue bridges.')

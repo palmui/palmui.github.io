@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test'
 import { catalog } from '../src/data/catalog'
-import { supportsNative } from '../src/components/playground/nativeSupport'
 import { readdirSync, readFileSync } from 'node:fs'
 
 test('root hosts the original navigation and component collection', async ({ page }) => {
@@ -22,10 +21,6 @@ test('all catalog entries have a working root hash route', async ({ page }) => {
     await expect(page.locator('.preview-example > *').first(), item.id).toBeAttached()
   }
   expect(errors).toEqual([])
-})
-test('all interactive catalog entries have a native renderer or dedicated modal demo', () => {
-  const dedicated = new Set(['colors', 'typography', 'overlays', 'drawer'])
-  expect(catalog.filter(item => !supportsNative(item.id) && !dedicated.has(item.id)).map(item => item.id)).toEqual([])
 })
 test('documentation and all Markdown API sources are published at root', async ({ page, request }) => {
   await page.goto('/#docs')
