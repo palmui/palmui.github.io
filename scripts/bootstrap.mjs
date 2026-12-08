@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, rmSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, existsSync, readFileSync } from 'node:fs'
+import { verifySnapshotPins } from './check-snapshot-pins.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -69,6 +70,10 @@ function pack(cwd, name, workspace) {
   if (!existsSync(archive(name))) throw new Error('Missing package archive: ' + name)
 }
 try {
+  // Fail before packing dependencies if gallery and Vue use incompatible snapshots.
+  const vue = checkout('vue')
+  const checked = verifySnapshotPins(readFileSync(join(vue,'.github','workflows','ci.yml'),'utf8'),pins,upstream['date-picker-engine'].revision)
+  console.log('Verified '+checked+' dependency revisions against pinned Vue CI.')
   // Fetch exact registry releases once, rather than copying older vendor builds.
   for (const name of Object.keys(publishedEngines)) packPublished(name)
   pack(checkout('tokens'), 'tokens')
@@ -114,7 +119,6 @@ try {
   install(carousel, ['tokens', 'styles', 'carousel-engine']); pack(carousel, 'carousel')
   const media = checkout('media')
   install(media, ['core', 'tokens', 'styles', 'modal']); pack(media, 'media')
-  const vue = checkout('vue')
   install(vue, ['core', 'tokens', 'styles', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'table', 'feedback', 'filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'carousel', 'carousel-engine', 'media'])
   run(npm, ['run', 'build'], vue)
   pack(vue, 'vue-core', '@palmui/vue-core')
