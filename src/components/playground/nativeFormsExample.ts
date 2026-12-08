@@ -1,4 +1,9 @@
 import { mountEmailInput, mountPhoneInput, mountCurrencyInput, createCurrencyFormat, phoneCountry, type PhoneCountry, type CurrencyBindingOptions } from '@palmui/forms'
+import { glyph } from './nativeGlyphs'
+import { mountPhonePicker } from './nativePhonePicker.mjs'
+import phonePickerSource from './nativePhonePicker.mjs?raw'
+import { flagNode } from './nativeFlagAssets.mjs'
+import flagSource from './nativeFlagAssets.mjs?raw'
 import { example, escape, json, attr } from './nativeExampleFactory'
 import type { PlaygroundValues } from './types'
 
@@ -9,8 +14,8 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
   const str=(key:string,fallback='')=>typeof values[key]==='string'?String(values[key]):fallback
   const flag=(key:string)=>values[key]===true
   const finite=(key:string)=>typeof values[key]==='number'&&Number.isFinite(values[key])?Number(values[key]):undefined
-  const appearance=['subtle','filled','transparent','transparent-strong','borderless','borderless-raised'].includes(str('appearance'))?str('appearance'):'filled'
-  const size=['sm','md','lg'].includes(str('size'))?str('size'):'md'
+  const appearance=(['subtle','filled','transparent','transparent-strong','borderless','borderless-raised'] as const).find(v=>v===str('appearance'))??'filled'
+  const size=(['sm','md','lg'] as const).find(v=>v===str('size'))??'md'
   const label=str('label')||t('Поле'),error=str('error'),hint=str('hint')
   const description=error||hint?' aria-describedby="native-field-description"':''
   const attrs=attr('disabled',flag('disabled'))+attr('readonly',flag('readonly'))+(error?' aria-invalid="true"':'')+description
@@ -20,25 +25,30 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
   const classes=' palm-ui-field-appearance--'+appearance+' palm-ui-field-size--'+size
   const labelMarkup='<label for="native-field" class="palm-ui-field__label">'+escape(label)+(flag('required')?'<span class="palm-ui-field__required" aria-hidden="true"> *</span>':'')+'</label>'
   const help=error||hint?'<span id="native-field-description" class="palm-ui-field__'+(error?'error':'hint')+'">'+escape(error||hint)+'</span>':''
-  const root=(cls:string,contents:string)=>'<div class="input-preview"><div class="'+cls+classes+'"'+attr('data-disabled',flag('disabled'))+attr('data-readonly',flag('readonly'))+(error?' data-invalid="true"':'')+'>'+labelMarkup+contents+help+'</div></div>'
+  const root=(cls:string,contents:string)=>'<div class="input-preview"><div class="'+cls+classes+'"'+attr('data-disabled',flag('disabled'))+attr('data-readonly',flag('readonly'))+(error?' data-invalid="true"':'')+(id==='email-input'&&values.variant==='combined'?' data-local-part-align="'+(values.localPartAlign==='end'?'end':'start')+'"':'')+'>'+labelMarkup+contents+help+'</div></div>'
   const hidden=(name:string)=>'<input data-demo="hidden" name="'+name+'" type="hidden">'
   const button=(key:string,name:string,body:string,cls='palm-ui-button palm-ui-button--secondary palm-ui-button--icon')=>'<button type="button" class="'+cls+'" data-demo="'+key+'" aria-label="'+escape(name)+'"'+attr('disabled',flag('disabled'))+'>'+body+'</button>'
   const setup=(api:string,opts:unknown,refs:string)=>'const binding = '+api+'({ ...'+json(opts)+', '+refs+' })\n// binding.destroy() when unmounting'
 
   if(id==='email-input'){
     const combined=values.variant==='combined',opts={value:str('value'),domains:str('domains').split(',').map(word=>word.trim()).filter(Boolean),suggestDomains:flag('suggestDomains')}
-    const input='<input'+editor+' class="palm-ui-input palm-ui-email-input__text" type="'+(combined?'text':'email')+'"'+(combined?'':' name="email"')+placeholder+attrs+required+' autocomplete="email">'
+    const icon=flag('showIcon')?'<span class="palm-ui-email-input__prefix">'+glyph('mail',16)+'</span>':''
+    const input='<input'+editor+' class="palm-ui-input palm-ui-email-input__text" type="'+(combined?'text':'email')+'"'+(combined?'':' name="email"')+placeholder+attrs+required+' inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false">'
     const domain=combined?'<select data-demo="domain" class="palm-ui-select palm-ui-native-email-domain" aria-label="'+escape(t('Домен'))+'"></select>':''
-    const markup=root('palm-ui-email-input','<div class="palm-ui-email-input__controls'+(combined?' palm-ui-email-input__controls--combined':'')+'"><div class="palm-ui-email-input__entry">'+input+'</div>'+domain+'</div>'+(combined?hidden('email'):''))
+    const markup=root('palm-ui-email-input','<div class="palm-ui-email-input__controls'+(combined?' palm-ui-email-input__controls--combined':' palm-ui-email-input__controls--plain')+'"><div class="palm-ui-email-input__entry">'+icon+input+'</div>'+domain+'</div>'+(combined?hidden('email'):''))
     return example('forms',['mountEmailInput'],markup,setup('mountEmailInput',opts,"input:el('input')"+(combined?", domain:el('domain'), hidden:el('hidden')":"")),(_,el)=>mountEmailInput({input:el<HTMLInputElement>('input'),...opts,...(combined?{domain:el<HTMLSelectElement>('domain'),hidden:el<HTMLInputElement>('hidden')}:{})}).destroy)
   }
   if(id==='phone-input'){
     const variant=values.variant==='plain'||values.variant==='split'?values.variant:'combined',country=phoneCountry(str('country','ES') as PhoneCountry)
     const opts={value:str('value'),country,locale,international:variant==='plain',validate:flag('validate')}
-    const selector=variant==='plain'?'':'<select data-demo="country" class="palm-ui-select palm-ui-native-phone-country" aria-label="'+escape(t('Страна'))+'"></select>'
+    const selector=variant==='plain'?'':'<div data-demo="country" class="palm-ui-phone-input__country"></div>'
     const markup=root('palm-ui-phone-input','<div class="palm-ui-phone-input__controls palm-ui-phone-input__controls--'+variant+(variant==='combined'?' palm-ui-phone-input__controls--framed':'')+'">'+selector+
       '<input'+editor+' class="palm-ui-input palm-ui-phone-input__number" type="tel"'+(str('placeholder')?placeholder:'')+attrs+required+' autocomplete="'+(opts.international?'tel':'tel-national')+'"></div>'+hidden('phone'))
-    return example('forms',['mountPhoneInput'],markup,setup('mountPhoneInput',opts,"input:el('input'), hidden:el('hidden')"+(variant!=='plain'?", countrySelect:el('country')":"")),(_,el)=>mountPhoneInput({input:el<HTMLInputElement>('input'),hidden:el<HTMLInputElement>('hidden'),...opts,...(variant!=='plain'?{countrySelect:el<HTMLSelectElement>('country')}:{})}).destroy)
+    if(variant==='plain')return example('forms',['mountPhoneInput'],markup,setup('mountPhoneInput',opts,"input:el('input'), hidden:el('hidden')"),(_,el)=>mountPhoneInput({input:el<HTMLInputElement>('input'),hidden:el<HTMLInputElement>('hidden'),...opts}).destroy)
+    const display:'flag'|'code'=values.countryDisplay==='code'?'code':'flag'
+    const pickerOptions={appearance,size,disabled:flag('disabled')||flag('readonly'),error:!!error,placeholder:t('Страна'),display}
+    const source=[phonePickerSource.replaceAll('export function ','function '),flagSource.replaceAll('export function ','function '),"const destroy = mountPhonePicker(el('country'), el('input'), el('hidden'), "+json(opts)+", "+json(pickerOptions)+", flagNode)","// destroy() when unmounting"].join('\n')
+    return example('forms',['mountPhoneInput'],markup,source,(_,el)=>mountPhonePicker(el('country'),el<HTMLInputElement>('input'),el<HTMLInputElement>('hidden'),opts,pickerOptions,flagNode),['@palmui/select/styles.css'])
   }
   if(id==='currency'){
     const opts:Omit<CurrencyBindingOptions,'input'|'hidden'|'increment'|'decrement'>={

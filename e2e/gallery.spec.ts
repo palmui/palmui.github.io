@@ -255,7 +255,7 @@ test('native select, dropdown and popover are operable in the production gallery
   await page.goto('/?renderer=vanilla#dropdown-menu')
   const trigger=preview.getByRole('button',{name:'Действия',exact:false})
   await trigger.click();await preview.getByRole('menuitem',{name:'Переименовать'}).click()
-  await expect(preview.locator('output')).toHaveText('Переименовать')
+  await expect(page.locator('.gallery-toast')).toContainText('Переименовать')
   await expect(trigger).toBeFocused()
   await page.goto('/?renderer=vanilla#popover')
   await preview.getByRole('button',{name:'Настроить вид',exact:false}).click()
