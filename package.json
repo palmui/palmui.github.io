@@ -77,7 +77,10 @@
     "@palmui/carousel": "^0.1.0",
     "@palmui/vue-carousel": "^0.1.0",
     "@palmui/media": "^0.1.0",
-    "@palmui/vue-media": "^0.1.0"
+    "@palmui/vue-media": "^0.1.0",
+    "@shelamkoff/mentionjs": "2.0.0",
+    "@shelamkoff/audio": "0.1.0-alpha.0",
+    "notifys": "2.0.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",

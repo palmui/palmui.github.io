@@ -19,6 +19,10 @@ function register(ids: readonly string[], loader: Loader) {
   }
 }
 
+register(['mention-input'], () => import('./nativeMentionExample').then(({ nativeMentionExample }) => ({values, t}: Context) => nativeMentionExample(values, t)))
+register(['audio-player'], () => import('./nativeAudioExample').then(({ nativeAudioExample }) => ({values}: Context) => nativeAudioExample(values)))
+register(['notifications'], () => import('./nativeNotificationsExample').then(({ nativeNotificationsExample }) => ({values, t}: Context) => nativeNotificationsExample(values, t)))
+
 // Only the requested component family is imported, including when opening the code tab.
 register(["search-input"], () => import('./nativeSearchExample').then(({ nativeSearchExample }) => ({values, t, onUpdate, navigate}: Context) => nativeSearchExample(values, t, onUpdate, navigate)))
 register(["password-input"], () => import('./nativePasswordExample').then(({ nativePasswordExample }) => ({values, t, onUpdate}: Context) => nativePasswordExample(values, t, onUpdate)))

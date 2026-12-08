@@ -1,3 +1,4 @@
+import { engineExampleCode } from './engineExampleCode'
 import type { PlaygroundDefinition, PlaygroundValues, PreviewEnvironment, PropValue } from './types'
 import type { GalleryLanguage } from '../../data/galleryPreferences'
 import { inputCounterMode, inputLengthLimit, visibleControls, tonePickerOptions } from './controls'
@@ -94,6 +95,8 @@ function standaloneStyles(script: string, required: readonly string[]): string {
 
 /** Export a small, standalone example, not the playground implementation. */
 export function exampleCode(definition: PlaygroundDefinition, values: PlaygroundValues, t: (message: string) => string = message => message, language: GalleryLanguage = 'ru', previewRadius?: PreviewEnvironment['radius']): string {
+  const engineCode = engineExampleCode(definition.id, values, 'vue')
+  if (engineCode !== undefined) return engineCode
   if (definition.family === 'overlay' && values.renderer === 'vanilla') return nativeOverlayCode(definition.id, values, t)
   const imports = new Set<string>(), vue = new Set<string>(), declarations: string[] = []
   const id = definition.id, str = (key: string) => String(values[key] ?? '')

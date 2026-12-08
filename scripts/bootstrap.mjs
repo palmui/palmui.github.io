@@ -13,7 +13,7 @@ const pins = {
   styles: '8cc8fc3566659b084dfab461d8363f6877319a67',
   core: '0b5cd3c0a6394499a715700f7dd76bf912f3b159',
   modal: '4e15ca4c097d232856378178185569b01178b366',
-  forms: '792f3645012c656671111992e86e5867f90f03dc',
+  forms: 'bf30e02aa23d67735d46295975a5e889d33852a7',
   popover: 'b21824ca5886fd4f8162b00bc46d6f0d6be2f2a9',
   select: 'f941815b3a753bfd5c480a2e9deca3cfba453547',
   navigation: '94f306ab0f3915a9a834a725b15b82959aeda4f8',
@@ -23,26 +23,33 @@ const pins = {
   upload: '702f811ea924629e4b7c3a75bfad8f8fa8b17793',
   table: 'd0a8c83856b0594c4049f8eae806ab5fef09235e',
   filters: 'ca653688958911c10664dca2ad2c4a7e3b827e13',
-  feedback: '4e91e3e0a09c92f44c3ff07896a7e622205f84ac',
+  feedback: '88bd97183593e4fd8120c9c4228ff65bfb7dce21',
   cards: '432ae6df3ec75dc778c4e8b6b5e993e45f924aa7',
   'date-picker': '211da32ec5e7e7451bb9942061f893085fe97270',
   booking: '4329e5135f2cea633874f49ff59dae5a295ee058',
   'color-picker': 'c946633c4b1309cc4808c1255f42896a2044c15e',
   carousel: 'dea9fb46662d4fe349bf9b49de285d29dff1b94e',
-  media: 'f515b4220cf18a8cfd100cb5fb53ffa339919b4d',
-  vue: '7c151f9190e7b430b711fb73cb92cbf33b001441',
+  media: '8e7a05fa5f1af735131e31fff8a3986630668e1f',
+  vue: '4c1fac0aeff08abb1876e38d4a93277ba0382b59',
+}
+const upstream = {
+  'mention-engine': { repo: 'Shelamkoff/mentionjs', revision: '9029ec953bf7e3de791c4226a197a7cdbefcb1ec', archive: 'shelamkoff-mentionjs-2.0.0.tgz' },
+  'audio-engine': { repo: 'Shelamkoff/audio', revision: '72b4887f51ba0997c51c1bfc1ff0784fbbbab1ac', archive: 'shelamkoff-audio-0.1.0-alpha.0.tgz' },
+  'notifications-engine': { repo: 'Shelamkoff/notifys', revision: 'dd85a19b723491ba6077cd45df356bfba6443f1d', archive: 'notifys-2.0.0.tgz' },
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
-const archive = name => join(packed, name === 'date-picker-engine' ? 'shelamkoff-date-picker-0.1.0.tgz' : name === 'color-picker-engine' ? 'shelamkoff-color-picker-1.0.0.tgz' : name === 'carousel-engine' ? 'shelamkoff-carousel-1.0.0.tgz' : 'palmui-' + name + '-0.1.0.tgz')
+const archive = name => join(packed, upstream[name]?.archive ?? (name === 'date-picker-engine' ? 'shelamkoff-date-picker-0.1.0.tgz' : name === 'color-picker-engine' ? 'shelamkoff-color-picker-1.0.0.tgz' : name === 'carousel-engine' ? 'shelamkoff-carousel-1.0.0.tgz' : 'palmui-' + name + '-0.1.0.tgz'))
 function checkout(name) {
   const cwd = join(temp, name)
   mkdirSync(cwd)
   run('git', ['init', '--quiet'], cwd)
-  run('git', ['remote', 'add', 'origin', 'https://github.com/palmui/' + name + '.git'], cwd)
-  run('git', ['fetch', '--depth=1', 'origin', pins[name]], cwd)
+  const revision = upstream[name]?.revision ?? pins[name]
+  const repository = upstream[name]?.repo ?? 'palmui/' + name
+  run('git', ['remote', 'add', 'origin', 'https://github.com/' + repository + '.git'], cwd)
+  run('git', ['fetch', '--depth=1', 'origin', revision], cwd)
   run('git', ['checkout', '--quiet', '--detach', 'FETCH_HEAD'], cwd)
-  if (execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim() !== pins[name]) throw new Error('Unexpected dependency revision: ' + name)
+  if (execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim() !== revision) throw new Error('Unexpected dependency revision: ' + name)
   return cwd
 }
 function install(cwd, names = []) {
@@ -119,7 +126,14 @@ try {
   pack(vue, 'vue-color-picker', '@palmui/vue-color-picker')
   pack(vue, 'vue-carousel', '@palmui/vue-carousel')
   pack(vue, 'vue-media', '@palmui/vue-media')
-  install(root, ['tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'vue-cards', 'vue-date-picker', 'vue-booking', 'vue-color-picker', 'carousel', 'carousel-engine', 'vue-carousel', 'media', 'vue-media'])
+  // Build independent engines from their reviewed, immutable source commits.
+  for (const name of Object.keys(upstream)) {
+    const source = checkout(name)
+    run(npm, ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], source)
+    mkdirSync(join(source, 'dist'), { recursive: true })
+    pack(source, name)
+  }
+  install(root, ['mention-engine', 'audio-engine', 'notifications-engine', 'tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'vue-cards', 'vue-date-picker', 'vue-booking', 'vue-color-picker', 'carousel', 'carousel-engine', 'vue-carousel', 'media', 'vue-media'])
   console.log('Palm UI gallery dependencies installed from pinned public commits.')
 } finally {
   rmSync(temp, { recursive: true, force: true, maxRetries: 3 })

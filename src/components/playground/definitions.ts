@@ -44,6 +44,24 @@ const lengthControls = (counter: 'off' | 'progress'): PropControl[] => [
 
 function baseDefinition(id: string): PlaygroundDefinition {
   const base = { id, note: 'Меняйте параметры справа и попробуйте компонент.', docs: 'Состояние примера хранится в песочнице. Скопированный Vue-код использует компоненты Palm UI, Composition API и TypeScript.' }
+  if (id === 'mention-input') return {
+    ...base, component: 'MentionInput', family: 'mention-input',
+    note: 'Введите @ и начало имени; выберите подсказку мышью или клавиатурой.',
+    docs: 'MentionJS отвечает за поиск, выбор, границы упоминаний и жизненный цикл редактора. Palm UI добавляет оформление и адаптеры Vue и Vanilla.',
+    controls: [select('mode', 'textarea', ['textarea', 'contenteditable'], 'content', false), select('trigger', '@', ['@', '#'], 'behavior'), number('debounceDelay', 120), toggle('allowSpacesInQuery', true, 'behavior')],
+  }
+  if (id === 'audio-player') return {
+    ...base, component: 'AudioPlayer', family: 'audio-player',
+    note: 'Два локально сгенерированных звуковых сигнала. Внешние медиа не загружаются.',
+    docs: 'Audio сохраняет состояние воспроизведения и плейлист независимо от представления. Palm UI связывает его CSS-переменные с активной темой.',
+    controls: [select('layout', 'playlist', ['compact', 'standard', 'playlist'], 'layout'), select('timeline', 'waveform', ['waveform', 'progress'], 'appearance')],
+  }
+  if (id === 'notifications') return {
+    ...base, component: 'Notifications', family: 'notifications',
+    note: 'Покажите уведомления нескольких типов, измените позицию или очистите очередь.',
+    docs: 'Notifys управляет очередью, закрытием, прогрессом и временем жизни. Адаптер Palm UI выводит сообщение безопасным текстом.',
+    controls: [select('tone', 'success', ['simple', 'success', 'info', 'warning', 'error'], 'appearance', false), text('message', 'Изменения сохранены', 'content'), select('position', 'bottom-right', ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'], 'layout'), number('duration', 4000), toggle('showProgress', true, 'behavior'), toggle('pauseOnHover', true, 'behavior'), toggle('expand', false, 'appearance'), {...text('title', 'Всё готово'), visibleWhen: {key:'expand', value:true}}],
+  }
   if (id === 'link') return {
     ...base, component: 'Link', family: 'link', note: '',
     docs: 'Передайте адрес в href и текст в слот по умолчанию. Выберите сплошное или пунктирное подчёркивание. Проп preview добавляет панель с адресом, переходом и копированием.',
