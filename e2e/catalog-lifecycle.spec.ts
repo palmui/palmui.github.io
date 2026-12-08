@@ -99,3 +99,36 @@ for(const renderer of ['vue','vanilla']){
     })
   }
 }
+
+/** Image resources (including SVG flags) may have their own Document in
+ * Chromium counters. Warm up each route first, then track the same resource
+ * set over repeated activation; do not treat a one-time cache as a leak. */
+for(const renderer of ['vue','vanilla']){
+ test('country and time-zone selector retained document diagnostics: '+renderer,async({page,context},info)=>{
+   test.setTimeout(180000)
+   await page.emulateMedia({reducedMotion:'reduce'})
+   await page.goto('/')
+   await expect(page.locator('.home-page')).toBeVisible()
+   const session=await context.newCDPSession(page)
+   async function sample(){
+     await session.send('HeapProfiler.collectGarbage')
+     const resources=await page.evaluate(()=>[...new Set(performance.getEntriesByType('resource').map(entry=>entry.name).filter(name=>/\.svg(?:\?|$)/i.test(name)))].sort())
+     return {dom:await session.send('Memory.getDOMCounters'),heap:await session.send('Runtime.getHeapUsage'),listeners:await listenerCounts(session),svgResources:resources.length}
+   }
+   try{
+     for(const id of ['country-select','time-zone-select']){
+       await visit(page,id,renderer)
+       await visit(page,id,renderer)
+       const initial=await sample()
+       const rounds=[]
+       for(let i=0;i<6;i++){
+         await visit(page,id,renderer)
+         const current=await sample()
+         expect.soft(current.listeners,id+' repeated teardown '+i).toEqual(initial.listeners)
+         rounds.push(current)
+       }
+       console.log('SELECT_DOCUMENT_LIFETIME '+JSON.stringify({id,renderer,project:info.project.name,initial,rounds}))
+     }
+   }finally{await session.detach()}
+ })
+}
