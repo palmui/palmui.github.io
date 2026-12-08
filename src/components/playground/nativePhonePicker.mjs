@@ -39,7 +39,7 @@ export function mountPhonePicker(host,input,hidden,options,pickerOptions,renderF
         row.append(element(document,'span','',country.name),element(document,'span','palm-ui-phone-input__option-code',country.callingCode))
         return row
       },
-      onChange(value){if(typeof value==='string'&&byCode.has(value))binding.setCountry(value)}
+      onChange(value){if(typeof value==='string'&&byCode.has(value)){const previous=binding.getSnapshot();binding.setCountry(value);const next=binding.getSnapshot();if(next.value!==previous.value||next.country!==previous.country)options.onChange?.(next)}}
     })
     unsubscribe=binding.subscribe(()=>picker.setValue(binding.getSnapshot().country))
   } catch(error) {

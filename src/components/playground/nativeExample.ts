@@ -54,7 +54,7 @@ register(["checkbox","switcher","radio"], () => import('./nativeSelectionExample
 register(["date-picker","time-picker","period-picker","appointment-booking"], () => import('./nativeCalendarBookingExample').then(({ nativeCalendarBookingExample }) => ({id, values, t, locale, onUpdate}: Context) => nativeCalendarBookingExample(id, values, t, locale, onUpdate)))
 register(["profile-card","color-picker","time-slots"], () => import('./nativeCardColorSlotsExample').then(({ nativeCardColorSlotsExample }) => ({id, values, t, locale, onUpdate, notify}: Context) => nativeCardColorSlotsExample(id, values, t, locale, onUpdate, notify)))
 register(["file-upload","file-dropzone","image-upload"], () => import('./nativeUploadExample').then(({ nativeUploadExample }) => ({id, values, t, locale}: Context) => nativeUploadExample(id, values, t, locale)))
-register(["email-input","phone-input","currency"], () => import('./nativeFormsExample').then(({ nativeFormsExample }) => ({id, values, t, locale}: Context) => nativeFormsExample(id, values, t, locale)))
+register(["email-input","phone-input","currency"], () => import('./nativeFormsExample').then(({ nativeFormsExample }) => ({id, values, t, locale, onUpdate}: Context) => nativeFormsExample(id, values, t, locale, onUpdate)))
 register(["select","dropdown-menu","popover","tooltip","collapsible","accordion","choice-chips","category-scroller","rating-picker","tone-picker","tabs","pagination","tree-view","slider","top-menu"], () => import('./nativeInlineExample').then(({ nativeInlineExample }) => ({id, values, t, locale, onUpdate, notify}: Context) => nativeInlineExample(id, values, t, locale, onUpdate, notify)))
 
 export function hasNativeExample(id: string) { return loaders.has(id) }

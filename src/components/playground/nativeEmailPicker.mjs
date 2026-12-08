@@ -19,7 +19,7 @@ export function mountEmailPicker(host,input,hidden,options,pickerOptions) {
     picker=mountSelect(host,{
       ...pickerOptions,variant:'alternative',nullable:false,clearable:false,toggleSelect:false,
       options:rows,modelValue:domain||null,disabled:!!pickerOptions.disabled||!rows.length,
-      onChange(value){if(typeof value==='string')binding.setDomain(value)}
+      onChange(value){if(typeof value==='string'){const previous=binding.getSnapshot().value;binding.setDomain(value);const next=binding.getSnapshot();if(next.value!==previous)options.onChange?.(next)}}
     })
     unsubscribe=binding.subscribe(()=>{
       const next=binding.getSnapshot().domain
