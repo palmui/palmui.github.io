@@ -493,9 +493,17 @@ test('native chip marks and elastic grid match interactive preview state',async(
   await expect(unselected).toBeVisible();await expect(selected).toBeHidden()
   await page.goto('/?renderer=vanilla&variant=elastic&value=40#slider')
   const input=preview.getByRole('slider'),grid=preview.locator('.slider-preview__grid')
-  await expect(grid).toHaveCSS('background-size','40px 40px, 40px 40px')
+  // CSS repeats the last size across remaining background-image layers.
+  // WebKit can serialize two identical layer sizes as one pair.
+  const gridSize = () => grid.evaluate(element => {
+    const css = getComputedStyle(element)
+    const images = css.backgroundImage.match(/(?:^|,\s*)linear-gradient\(/g) ?? []
+    const sizes = css.backgroundSize.split(',').map(value => value.trim())
+    return { layers: images.length, sizes: Array.from({length:images.length}, (_,index) => sizes[index % sizes.length]) }
+  })
+  await expect.poll(gridSize).toEqual({layers:2,sizes:['40px 40px','40px 40px']})
   await input.focus();await page.keyboard.press('ArrowRight')
-  await expect(grid).toHaveCSS('background-size','41px 41px, 41px 41px')
+  await expect.poll(gridSize).toEqual({layers:2,sizes:['41px 41px','41px 41px']})
 })
 
 test('location selectors use independent packages in both renderers',async({page})=>{

@@ -161,6 +161,9 @@ async function setProfile(page:Page,profile:typeof profiles[number]){
     document.querySelector('.preview-example')!.classList.toggle('preview-example--card',p.surface==='card')
     if(p.theme==='paper'||p.theme==='porcelain') gallery.style.colorScheme='light';else gallery.style.colorScheme='dark'
   },profile)
+  // Compare equivalent resting states. The tour card can move after a
+  // pointer click; a stationary pointer may hover a different footer action.
+  await page.mouse.move(0,0)
   await settle(page)
 }
 async function measure(page:Page,selector:string){
