@@ -14,7 +14,7 @@ const pins = {
   core: '0b5cd3c0a6394499a715700f7dd76bf912f3b159',
   modal: 'c858359731a818ccd8a9f92284818d9f03c95158',
   forms: '3f6cc6a3423ecdba3095db91e72215be380568bb',
-  popover: '0f8a5aae59297d8da9744136cade21171cffe6c1',
+  popover: 'b8c0eec12215f93390d5b51cdc37b749da1c8126',
   select: '044ddd368189af3bf87fe1ffd585f3af93a682f7',
   navigation: '94f306ab0f3915a9a834a725b15b82959aeda4f8',
   disclosure: 'f66dd6297e0ff2aff07b6e1f3bdda549db4d6108',

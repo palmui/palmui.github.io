@@ -62,6 +62,7 @@ for (const scenario of scenarios) {
           for (const frame of frames) {
             expect.soft(frame.overflow, scenario.id + ' ' + renderer + ' animation viewport overflow').toBeLessThanOrEqual(1)
             expect.soft(Number.isFinite(frame.width) && Number.isFinite(frame.height)).toBe(true)
+            if (reducedMotion === 'reduce') expect.soft(frame.animations, scenario.id + ' ' + renderer + ' reduced motion').toEqual([])
           }
           const prefix = 'audit-motion-' + renderer + '-' + reducedMotion
           await page.screenshot({ path: info.outputPath(prefix + '.png'), animations: 'allow', caret: 'hide' })
