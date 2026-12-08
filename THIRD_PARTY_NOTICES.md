@@ -26,7 +26,7 @@ SOFTWARE.
 
 ## Date picker
 
-The gallery uses the MIT-licensed @shelamkoff/date-picker 0.1.0 archive retained in `palmui/date-picker/vendor/date-picker-6de3c1e-range.tgz` (Git blob `4cf9db7261616c494bb2875019b239bc6f96172f`). The archive includes source and its original MIT license; it is installed from the pinned date-picker repository by bootstrap. A byte-identical fixture remains in the filters package for its own tests. See the date-picker repository's THIRD_PARTY_NOTICES.md for provenance.
+The gallery uses the unified MIT-licensed `@shelamkoff/date-picker@0.2.0` engine. Until registry publication, bootstrap builds the reviewed upstream [source revision](https://github.com/Shelamkoff/date-picker/commit/3c4485d567c25f458aac6ce2ad3f0d27565f7990) once and installs the same archive throughout the package graph. The old modified 0.1.0 fixture is no longer used.
 
 ## Carousel and color picker
 
