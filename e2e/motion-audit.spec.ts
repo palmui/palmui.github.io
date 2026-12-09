@@ -51,6 +51,44 @@ async function takeMotionStarts(page: Page) {
   return page.evaluate(() => (window as Window & { __palmMotionStarts?: string[] }).__palmMotionStarts?.splice(0) ?? [])
 }
 
+// Event recording catches CSS motion that finishes between sampled frames.
+// The public DOM event stream is used rather than replacing animation APIs.
+async function observeScopedMotion(page: Page) {
+  await page.evaluate(() => {
+    const scope = '.preview-example, dialog, .notify__container, [role=menu], [role=tooltip], .palm-ui-popover__panel'
+    const audit = window as Window & { __palmScopedMotion?: string[] }
+    audit.__palmScopedMotion = []
+    document.addEventListener('animationstart', event => {
+      if (event.target instanceof Element && event.target.closest(scope))
+        audit.__palmScopedMotion!.push('animation:' + event.animationName)
+    }, true)
+    document.addEventListener('transitionrun', event => {
+      if (event.target instanceof Element && event.target.closest(scope))
+        audit.__palmScopedMotion!.push('transition:' + event.propertyName)
+    }, true)
+  })
+}
+async function scopedMotionStarts(page: Page) {
+  return page.evaluate(() => (window as Window & { __palmScopedMotion?: string[] }).__palmScopedMotion)
+}
+
+test('motion observer records completed CSS animations and transitions only inside the audited surface', async ({page}) => {
+  await page.setContent('<style>@keyframes audit-inside { from { opacity: .4 } to { opacity: 1 } } @keyframes audit-outside { from { opacity: .4 } to { opacity: 1 } }</style><div class="preview-example"><div id="inside" style="opacity:1">inside</div><div id="transition" style="opacity:1">transition</div></div><div id="outside">outside</div>')
+  await observeScopedMotion(page)
+  await page.evaluate(async () => {
+    const inside=document.getElementById('inside')!, outside=document.getElementById('outside')!, transition=document.getElementById('transition')!
+    const finished=(node:Element,type:string)=>new Promise<void>(resolve=>node.addEventListener(type,()=>resolve(),{once:true}))
+    const ends=[finished(inside,'animationend'),finished(outside,'animationend'),finished(transition,'transitionend')]
+    transition.style.transition='opacity 20ms linear'
+    getComputedStyle(transition).opacity
+    inside.style.animation='audit-inside 1ms linear'
+    outside.style.animation='audit-outside 1ms linear'
+    transition.style.opacity='.5'
+    await Promise.all(ends)
+  })
+  expect((await scopedMotionStarts(page))?.sort()).toEqual(['animation:audit-inside','transition:opacity'])
+})
+
 async function snapshot(page: Page) {
   return page.evaluate(() => {
     const scope = '.preview-example, dialog[open], .notify__container, [role=menu], [role=tooltip], .palm-ui-popover__panel'
@@ -85,6 +123,7 @@ for (const scenario of scenarios) {
           const before = await snapshot(page)
           const surface = surfaces[scenario.id]
           if (surface) await observeSurfaceMotion(page, surface.eventTarget)
+          if (reducedMotion === 'reduce') await observeScopedMotion(page)
           // Sample real animation frames rather than fast-forwarding CSS transitions.
           await target.click()
           const frames = [await snapshot(page)]
@@ -123,7 +162,9 @@ for (const scenario of scenarios) {
               if(reducedMotion==='reduce')expect.soft(frame.animations,scenario.id+' reduced exit motion').toEqual([])
             }
           }
-          result.push({ renderer, reducedMotion, before, frames, exitFrames, openingStarts, closingStarts })
+          const scopedStarts = reducedMotion === 'reduce' ? await scopedMotionStarts(page) : undefined
+          if (reducedMotion === 'reduce') expect.soft(scopedStarts, scenario.id + ' ' + renderer + ' no transient CSS motion under reduced motion').toEqual([])
+          result.push({ renderer, reducedMotion, before, frames, exitFrames, openingStarts, closingStarts, scopedStarts })
         }
       }
       expect(errors).toEqual([])
