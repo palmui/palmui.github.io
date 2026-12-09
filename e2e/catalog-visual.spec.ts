@@ -35,6 +35,7 @@ async function load(page: Page, id: string, renderer: string) {
   await expect(page.locator('.sidebar-link[aria-current="location"]')).toHaveAttribute('href', '#' + id)
   const host = page.locator(preview)
   await expect(host).toBeVisible()
+  await expect(host.locator('[data-renderer="vanilla"]'),id+' '+renderer+' renderer').toHaveCount(renderer==='vanilla'?1:0)
   if (renderer === 'vanilla') await expect(host.locator('[data-renderer="vanilla"] > *').first()).toBeVisible()
   else await expect(host.locator(':scope > *').first()).toBeVisible()
   await page.evaluate(async () => {

@@ -220,7 +220,8 @@ for(const scenario of cases){
     const rows:unknown[]=[]
     try{
       await Promise.all([page.goto('/?'+params(scenario,'vue')+'#'+scenario.id),vanilla.goto('/?'+params(scenario,'vanilla')+'#'+scenario.id)])
-      await expect(vanilla.locator(preview+' [data-renderer="vanilla"]')).toBeAttached()
+      await expect(page.locator(preview+' [data-renderer="vanilla"]'),scenario.id+' Vue renderer').toHaveCount(0)
+      await expect(vanilla.locator(preview+' [data-renderer="vanilla"]'),scenario.id+' Vanilla renderer').toHaveCount(1)
       await Promise.all([page.emulateMedia({reducedMotion:'reduce'}),vanilla.emulateMedia({reducedMotion:'reduce'})])
       if(scenario.opened)await Promise.all([openScenario(page,scenario),openScenario(vanilla,scenario)])
       // All selectors are evaluated inside the preview; open dialogs are real top-layer surfaces.

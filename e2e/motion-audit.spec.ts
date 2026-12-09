@@ -80,6 +80,7 @@ for (const scenario of scenarios) {
           await page.goto('/?renderer=' + renderer + '&' + scenario.params + '#' + scenario.id)
           const target = page.locator('.preview-example').locator(scenario.target).nth(scenario.nth)
           await expect(target).toBeVisible()
+          await expect(page.locator('.preview-example [data-renderer="vanilla"]'),scenario.id+' '+renderer+' renderer').toHaveCount(renderer==='vanilla'?1:0)
           await target.scrollIntoViewIfNeeded()
           const before = await snapshot(page)
           const surface = surfaces[scenario.id]

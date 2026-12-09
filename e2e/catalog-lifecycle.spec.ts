@@ -76,6 +76,7 @@ async function visit(page:Page,id:string,renderer:string,settings:Record<string,
   await route(page,id,renderer,settings)
   await expect(page.locator('.sidebar-link[aria-current="location"]'),id).toHaveAttribute('href','#'+id)
   const host=page.locator('.preview-example')
+  await expect(host.locator('[data-renderer="vanilla"]'),id+' '+renderer+' renderer').toHaveCount(renderer==='vanilla'&&!foundations.has(id)?1:0)
   const preview=renderer==='vanilla'&&!foundations.has(id) ? host.locator('[data-renderer="vanilla"] > *').first() : host.locator(':scope > *').first()
   await expect(preview,id+' mounted').toBeVisible()
   // Exercise active surfaces as well as default mounts. Leave them open;
