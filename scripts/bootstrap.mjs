@@ -28,11 +28,11 @@ const pins = {
   feedback: 'aec68180647e808a6a5f4aa058f513be41c0cb4f',
   cards: '897afb8e98931458876d39fcf2fda5eb6c70ddf3',
   'date-picker': '9200f4d7a4506c3e334a2d7ad445db2bac733228',
-  booking: 'fd0c0711e57e4f11731962c2417ecf5f920388d6',
+  booking: '5af130e6a525d4beac85bc88015abf07fa478803',
   'color-picker': 'd4ba5b217f6abc4791f2a96673542626beeaf946',
   carousel: '0d4b87d78280479c5e0151feb65dc0a72810893e',
   media: '470ab09d8a5f234b16385a0bfcdc7acecea67083',
-  vue: 'e29a42399899ac84b3cfcc7442b197577f4ecc27',
+  vue: '63db00a749029b30da349c9d03ec021a17daaecd',
 }
 const upstream = {
   'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: '96a56259e1fb91c1c69c913c2ef36fdb3c817c8c', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
