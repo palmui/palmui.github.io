@@ -8,7 +8,10 @@ async function listenerCounts(session: CDPSession) {
   const counts: Record<string, number> = {}
   for (const expression of targets) {
     const { result } = await session.send('Runtime.evaluate', { expression, objectGroup:'palmui-lifecycle' })
-    if (!result.objectId) continue
+    if (!result.objectId) {
+      if (expression==='window.visualViewport' && result.subtype==='null') continue
+      throw new Error('CDP failed to resolve listener target: '+expression)
+    }
     try {
       const { listeners } = await session.send('DOMDebugger.getEventListeners', { objectId:result.objectId })
       for (const listener of listeners) {
@@ -19,6 +22,37 @@ async function listenerCounts(session: CDPSession) {
     } finally { await session.send('Runtime.releaseObjectGroup', { objectGroup:'palmui-lifecycle' }) }
   }
   return counts
+}
+
+// Prove the census can detect and release a known listener on each target.
+async function assertListenerCensus(page:Page,session:CDPSession) {
+  const baseline=await listenerCounts(session)
+  const controls=await page.evaluate(()=>{
+    const entries:[string,EventTarget,string,boolean][]=[
+      ['window',window,'resize',false],
+      ['document',document,'keydown',true],
+    ]
+    if(window.visualViewport)entries.push(['window.visualViewport',window.visualViewport,'scroll',false])
+    const handler=()=>{}
+    for(const [,target,type,capture] of entries)target.addEventListener(type,handler,capture)
+    const audit=window as Window & {__palmListenerCensusCleanup?:()=>void}
+    audit.__palmListenerCensusCleanup=()=>{
+      for(const [,target,type,capture] of entries)target.removeEventListener(type,handler,capture)
+      delete audit.__palmListenerCensusCleanup
+    }
+    return entries.map(([name,,type,capture])=>name+':'+type+':'+capture)
+  })
+  try{
+    const expected={...baseline}
+    for(const key of controls)expected[key]=(expected[key]??0)+1
+    expect(await listenerCounts(session),'listener census positive control').toEqual(expected)
+  }finally{
+    await page.evaluate(()=>{
+      const audit=window as Window & {__palmListenerCensusCleanup?:()=>void}
+      audit.__palmListenerCensusCleanup?.()
+    })
+  }
+  expect(await listenerCounts(session),'listener census cleanup control').toEqual(baseline)
 }
 
 async function route(page:Page,id:string,renderer:string,settings:Record<string,string>={}) {
@@ -86,6 +120,7 @@ for(const renderer of ['vue','vanilla']){
       const session=await context.newCDPSession(page)
       try{
         await settle(page)
+        await assertListenerCensus(page,session)
         const rows=[]
         for(const item of batch){
           // A baseline taken only after the first mount misses one-time leaks.
@@ -161,6 +196,7 @@ for(const renderer of ['vue','vanilla']){
      return {dom,heap,listeners:await listenerCounts(session),svgResources:resources,previewImages:[...imageUrls].sort(),detachedWrappers:retained}
    }
    try{
+     await assertListenerCensus(page,session)
      const cold=await sample()
      await cycle()
      await cycle()
