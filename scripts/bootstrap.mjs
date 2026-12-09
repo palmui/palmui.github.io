@@ -30,9 +30,9 @@ const pins = {
   'date-picker': '9200f4d7a4506c3e334a2d7ad445db2bac733228',
   booking: '5af130e6a525d4beac85bc88015abf07fa478803',
   'color-picker': 'd4ba5b217f6abc4791f2a96673542626beeaf946',
-  carousel: '0d4b87d78280479c5e0151feb65dc0a72810893e',
-  media: '470ab09d8a5f234b16385a0bfcdc7acecea67083',
-  vue: 'faf95d9fde29db3e9a394cfbeee8c50d2e0ecd63',
+  carousel: '9a1664b63b84ce266b574b7cc907e704d478f2c0',
+  media: 'e0e6eb1f0365d434294c035179bf91647be11537',
+  vue: 'a50ac811ba927514fb15d3e08ce034a015947faa',
 }
 const upstream = {
   'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: '96a56259e1fb91c1c69c913c2ef36fdb3c817c8c', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
