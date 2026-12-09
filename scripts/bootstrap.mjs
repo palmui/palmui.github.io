@@ -23,7 +23,7 @@ const pins = {
   choice: 'a5c940f5fe59d62289e3972cb78ea460be6ed973',
   slider: 'b33fc02c9b1c926c1fda1e4f674d7a299b7fadc7',
   upload: '1afde2daad0eb1e6b291520ebb3f0e369a8bca30',
-  table: '0a57002286d8a237907053516649bd849c5e7848',
+  table: '9d354cbdb11a30fb4829dcd2963167f41b7bf13d',
   filters: '3d7688f60e13a020f1d56fe0b405a298e2047828',
   feedback: 'aec68180647e808a6a5f4aa058f513be41c0cb4f',
   cards: '897afb8e98931458876d39fcf2fda5eb6c70ddf3',
@@ -32,7 +32,7 @@ const pins = {
   'color-picker': 'd4ba5b217f6abc4791f2a96673542626beeaf946',
   carousel: '9a1664b63b84ce266b574b7cc907e704d478f2c0',
   media: 'e0e6eb1f0365d434294c035179bf91647be11537',
-  vue: '8ead0912522593f73483df65dcf404f4e444ff81',
+  vue: '9151d85205fc6e919179556236db189f17295fdd',
 }
 const upstream = {
   'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: '96a56259e1fb91c1c69c913c2ef36fdb3c817c8c', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
