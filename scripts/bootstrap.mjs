@@ -17,8 +17,8 @@ const pins = {
   modal: '02b17e9e0f355e00ecd36267352bb477116dcccd',
   forms: 'd473c01416d26638cece1db49a16d01b8853afc0',
   popover: '4f70c007ca2a0ce2873283342e79c4469b5f1bd5',
-  select: 'c6cdfb91e620e093ae6292fd4532c9a97af7d21b',
-  navigation: '306b054d8cd403b8721ec489bda7e950ca9a5c78',
+  select: '0d5554ed0535eef28c5ef2badba4589ec744a619',
+  navigation: '4dee640ad857a497085eca31c54379869bea5e60',
   disclosure: 'c0b064dcc0991fe623ceb7068c468d5aefe7ee1d',
   choice: 'a5c940f5fe59d62289e3972cb78ea460be6ed973',
   slider: 'b33fc02c9b1c926c1fda1e4f674d7a299b7fadc7',
@@ -32,7 +32,7 @@ const pins = {
   'color-picker': 'd4ba5b217f6abc4791f2a96673542626beeaf946',
   carousel: '9a1664b63b84ce266b574b7cc907e704d478f2c0',
   media: 'e0e6eb1f0365d434294c035179bf91647be11537',
-  vue: 'a50ac811ba927514fb15d3e08ce034a015947faa',
+  vue: '8ead0912522593f73483df65dcf404f4e444ff81',
 }
 const upstream = {
   'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: '96a56259e1fb91c1c69c913c2ef36fdb3c817c8c', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
