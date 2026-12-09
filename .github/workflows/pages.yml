@@ -6,13 +6,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: palmui-pages-${{ github.ref }}
-  # A new push must not interrupt a running production deployment.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Build validation must not wait behind a running production deployment.
+    # A running main-branch audit is retained; newer pending builds coalesce.
+    concurrency:
+      group: palmui-pages-build-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -22,8 +24,12 @@ jobs:
           node-version: '24'
       - run: npm run bootstrap
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - name: Install Chromium and OS dependencies
+        timeout-minutes: 15
+        run: npx playwright install --with-deps chromium
+      - name: Run full Chromium audit
+        timeout-minutes: 45
+        run: npm test
       - name: Upload bundle audit
         if: always()
         uses: actions/upload-artifact@v4
@@ -72,18 +78,41 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
-    runs-on: ubuntu-latest
+    # Keep the existing deployment group so in-flight production runs remain
+    # serialized even across this workflow migration.
+    concurrency:
+      group: palmui-pages-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Check that the tested revision is still current
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          test -n "$latest"
+          if [ "$latest" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Not deploying superseded revision $GITHUB_SHA; current main is $latest"
+          fi
       - name: Deploy root organization site
+        if: steps.revision.outputs.current == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
       - name: Verify published production site
+        if: steps.revision.outputs.current == 'true'
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
