@@ -32,7 +32,7 @@ const pins = {
   'color-picker': 'd4ba5b217f6abc4791f2a96673542626beeaf946',
   carousel: '19f95640d6d9d2b96b00348d2a3c148225250c30',
   media: 'e0e6eb1f0365d434294c035179bf91647be11537',
-  vue: '56d6262c32720edd78d60d976edd3e390229a933',
+  vue: '50a1a1f125c8f55a3964c09b2b5bbb550defdd50',
 }
 const upstream = {
   'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: '96a56259e1fb91c1c69c913c2ef36fdb3c817c8c', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
