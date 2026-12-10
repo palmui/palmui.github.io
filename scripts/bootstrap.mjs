@@ -21,7 +21,7 @@ const pins = {
   navigation: '8c01f2db1d6bfeb990cdaab98ede5cbd6547790e',
   disclosure: 'c0b064dcc0991fe623ceb7068c468d5aefe7ee1d',
   choice: 'a5c940f5fe59d62289e3972cb78ea460be6ed973',
-  slider: 'd9d4d6131b3ac2781fc308e6ca489c7e06e3df79',
+  slider: 'b33fc02c9b1c926c1fda1e4f674d7a299b7fadc7',
   upload: '1afde2daad0eb1e6b291520ebb3f0e369a8bca30',
   table: '91a559b8cda5101832ed5b7e631d4337039c5328',
   filters: '3d7688f60e13a020f1d56fe0b405a298e2047828',
