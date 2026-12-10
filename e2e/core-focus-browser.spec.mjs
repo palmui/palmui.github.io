@@ -44,6 +44,28 @@ async function runFocusCase({ prefix, name }) {
       outerControl: button(outer), outside: button(sandbox), unrelated: button(other) };
   }
   const cases = {
+    'focus in a shadow root attached to body must not be mistaken for lost document focus': () => {
+      for (const outerMode of ['open', 'closed']) for (const innerMode of ['open', 'closed']) {
+        const frame = document.createElement('iframe'); document.body.append(frame);
+        try {
+          const doc = frame.contentDocument;
+          const outer = doc.body.attachShadow({ mode: outerMode });
+          const [, inner] = shadow(outer, innerMode);
+          const host = button(inner), previous = button(inner), sibling = button(outer);
+          previous.focus();
+          eq(activeElementInTree(host), previous, 'previous control owns local focus');
+          eq(canRestoreFocus(host, previous), true, 'explicit previous focus accepted');
+          sibling.focus();
+          eq(doc.activeElement, doc.body, 'document retargets focus to body');
+          eq(outer.activeElement, sibling, 'intermediate root owns newer focus');
+          eq(activeElementInTree(host), null, 'inner root no longer has focus');
+          eq(canRestoreFocus(host, previous), false, 'new intermediate focus must win');
+          sibling.blur();
+          eq(outer.activeElement, null, 'intermediate root has lost focus');
+          eq(canRestoreFocus(host, previous), true, 'genuinely lost focus permits restoration');
+        } finally { frame.remove(); }
+      }
+    },
     'nested open and closed roots expose local active elements and preserve newer focus': () => {
       for (const outerMode of ['open', 'closed']) for (const innerMode of ['open', 'closed']) {
         const f = fixture(outerMode, innerMode);
@@ -112,6 +134,7 @@ async function runFocusCase({ prefix, name }) {
 }
 
 for (const name of [
+  'focus in a shadow root attached to body must not be mistaken for lost document focus',
   'nested open and closed roots expose local active elements and preserve newer focus',
   'lost focus after removing the active control permits restoration until another control takes focus',
   'detached and reattached subtree reports only its current focus context',
