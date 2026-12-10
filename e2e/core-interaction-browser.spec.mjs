@@ -43,6 +43,60 @@ test('Core outside interaction honors native shadow event and lifecycle contract
     }
     const pointer = (composed = true) => new PointerEvent('pointerdown', { bubbles: true, composed });
     const cases = {
+      'outside event on nested light DOM hosts is delivered once even when both roots are bypassed': (listenOutsideInteraction) => {
+        const sandbox = document.createElement('section'); document.body.append(sandbox);
+        const outerHost = document.createElement('div'); sandbox.append(outerHost);
+        const outerProtected = document.createElement('button'); outerHost.attachShadow({mode:'closed'}).append(outerProtected);
+        const innerHost = document.createElement('div'); outerHost.append(innerHost);
+        const innerProtected = document.createElement('button'); innerHost.attachShadow({mode:'closed'}).append(innerProtected);
+        const calls = [];
+        const stop = listenOutsideInteraction([outerProtected,innerProtected],event=>calls.push(event));
+        try {
+          const event=pointer(); innerHost.dispatchEvent(event); eq(calls.length,1,'outside delivered once'); eq(calls[0],event,'original event');
+          innerHost.dispatchEvent(event); eq(calls.length,2,'repeat outside delivered once');
+          innerProtected.dispatchEvent(pointer()); eq(calls.length,2,'inside inner root');
+          outerProtected.dispatchEvent(pointer()); eq(calls.length,2,'inside outer root');
+        } finally { stop(); sandbox.remove(); }
+      },
+      'outside interaction agrees with native capture across nested slots and mixed shadow modes': (listenOutsideInteraction) => {
+        // Observe actual propagation on the protected surfaces themselves. This
+        // oracle is independent of the interaction helper's host bookkeeping.
+        let runs = 0;
+        for (const aMode of ['open', 'closed']) for (const bMode of ['open', 'closed']) for (const cMode of ['open', 'closed']) {
+          const sandbox = document.createElement('section'); document.body.append(sandbox);
+          function el(name, parent, tag='div') { const n=document.createElement(tag); n.id=name; parent.append(n); return n; }
+          try {
+            const a=el('a',sandbox), ar=a.attachShadow({mode:aMode}), ap=el('ap',ar);
+            const b=el('b',ar), br=b.attachShadow({mode:bMode}), bp=el('bp',br), bw=el('bw',br), bs=el('bs',bw,'slot');
+            const as=el('as',b,'slot'), aw=el('aw',ar), otherA=el('otherA',ar);
+            const c=el('c',a), cr=c.attachShadow({mode:cMode}), cp=el('cp',cr), otherC=el('otherC',cr);
+            const lightC=el('lightC',c), otherB=el('otherB',br), lightA=el('lightA',a), outside=el('outside',sandbox);
+            const nodes=[a,ap,b,bp,bw,bs,as,aw,otherA,c,cp,otherC,lightC,otherB,lightA,outside];
+            for (let i=0;i<nodes.length;i++) for (let j=i+1;j<nodes.length;j++) {
+              const surfaces=[nodes[i],nodes[j]];
+              let inside=false, received=[];
+              const hit=()=>{inside=true;};
+              for (const root of surfaces) root.addEventListener('pointerdown',hit,true);
+              const stop=listenOutsideInteraction(surfaces,event=>received.push(event));
+              try {
+                for (const target of nodes) {
+                  inside=false; received=[];
+                  const event=pointer();
+                  target.dispatchEvent(event);
+                  runs++;
+                  const context=[aMode,bMode,cMode,surfaces.map(n=>n.id).join('+'),target.id].join('/');
+                  eq(received.length,inside?0:1,context+' callback count');
+                  if (!inside) eq(received[0],event,context+' original event');
+                }
+              } finally {
+                stop();
+                for (const root of surfaces) root.removeEventListener('pointerdown',hit,true);
+              }
+            }
+          } finally { sandbox.remove(); }
+        }
+        eq(runs,15360,'all topology combinations exercised');
+      },
       'outside interaction is detected before target handlers can stop bubbling': (listenOutsideInteraction) => {
         const f = fixture(); const order = [];
         const stop = listenOutsideInteraction([f.protectedNode], event => order.push(['outside', event]));
@@ -226,6 +280,6 @@ test('Core outside interaction honors native shadow event and lifecycle contract
     });
   }, modulePrefix);
 
-  expect(results).toHaveLength(15);
+  expect(results).toHaveLength(17);
   expect(results.filter(result => !result.ok)).toEqual([]);
 });
