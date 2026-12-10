@@ -43,6 +43,59 @@ test('Core outside interaction honors native shadow event and lifecycle contract
     }
     const pointer = (composed = true) => new PointerEvent('pointerdown', { bubbles: true, composed });
     const cases = {
+      'outside interaction is detected before target handlers can stop bubbling': (listenOutsideInteraction) => {
+        const f = fixture(); const order = [];
+        const stop = listenOutsideInteraction([f.protectedNode], event => order.push(['outside', event]));
+        const event = pointer();
+        f.sibling.addEventListener('pointerdown', e => { order.push(['target', e]); e.stopPropagation(); }, { once: true });
+        try {
+          f.sibling.dispatchEvent(event);
+          eq(order.length, 2, 'delivery despite stopped bubbling');
+          eq(order[0][0], 'outside', 'outside delivered during capture');
+          eq(order[0][1], event, 'original event');
+          eq(order[1][0], 'target', 'target follows capture');
+        } finally { stop(); f.sandbox.remove(); }
+      },
+      'slotted shadow hosts do not turn protected interactions into outside interactions': (listenOutsideInteraction) => {
+        for (const outerMode of ['open', 'closed']) {
+          for (const innerMode of ['open', 'closed']) {
+            const sandbox = document.createElement('section'); document.body.append(sandbox);
+            const outerHost = document.createElement('div'); sandbox.append(outerHost);
+            const outer = outerHost.attachShadow({ mode: outerMode });
+            const slot = document.createElement('slot'), outerProtected = document.createElement('button'); outer.append(slot, outerProtected);
+            const innerHost = document.createElement('div'); outerHost.append(innerHost);
+            const inner = innerHost.attachShadow({ mode: innerMode });
+            const innerProtected = document.createElement('button'), sibling = document.createElement('button'); inner.append(innerProtected, sibling);
+            const calls = [];
+            const stop = listenOutsideInteraction([outerProtected, innerProtected], event => calls.push(event));
+            try {
+              outerProtected.dispatchEvent(pointer()); eq(calls.length, 0, 'outer protected');
+              innerProtected.dispatchEvent(pointer()); eq(calls.length, 0, 'inner protected ' + outerMode + '/' + innerMode);
+              const descendant = document.createElement('span'); innerProtected.append(descendant);
+              descendant.dispatchEvent(pointer()); eq(calls.length, 0, 'protected descendant');
+              for (const [i, node] of [sibling, innerHost, outerHost].entries()) {
+                const event = pointer(); node.dispatchEvent(event); eq(calls.length, i+1, 'outside exactly once'); eq(calls.at(-1), event, 'original event');
+              }
+            } finally { stop(); sandbox.remove(); }
+          }
+        }
+      },
+      'a protected closed-root slot ancestor remains inside when a deeper listener cannot see it': (listenOutsideInteraction) => {
+        const sandbox = document.createElement('section'); document.body.append(sandbox);
+        const outerHost = document.createElement('div'); sandbox.append(outerHost);
+        const outer = outerHost.attachShadow({ mode: 'closed' });
+        const wrapper = document.createElement('div'); outer.append(wrapper); wrapper.append(document.createElement('slot'));
+        const innerHost = document.createElement('div'); outerHost.append(innerHost);
+        const inner = innerHost.attachShadow({ mode: 'closed' });
+        const protectedNode = document.createElement('button'), sibling = document.createElement('button'); inner.append(protectedNode, sibling);
+        let count = 0;
+        const stop = listenOutsideInteraction([wrapper, protectedNode], () => count++);
+        try {
+          sibling.dispatchEvent(pointer()); eq(count, 0, 'protected composed ancestor');
+          innerHost.dispatchEvent(pointer()); eq(count, 0, 'protected slot descendant');
+          outerHost.dispatchEvent(pointer()); eq(count, 1, 'outside wrapper');
+        } finally { stop(); sandbox.remove(); }
+      },
       'closed shadow internal and outside pointer routing': (listenOutsideInteraction) => {
         const f = fixture(); const calls = [];
         const stop = listenOutsideInteraction([f.protectedNode], event => calls.push(event));
@@ -173,6 +226,6 @@ test('Core outside interaction honors native shadow event and lifecycle contract
     });
   }, modulePrefix);
 
-  expect(results).toHaveLength(12);
+  expect(results).toHaveLength(15);
   expect(results.filter(result => !result.ok)).toEqual([]);
 });

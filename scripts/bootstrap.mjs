@@ -13,7 +13,7 @@ mkdirSync(packed)
 const pins = {
   tokens: 'cec025b13bd1e868267120438fcc9e8a80a22f0b',
   styles: 'b6b24507e07c162606d1979ced55af71cc1e6596',
-  core: 'e448c392789bfbc3134b89ffef12686d9a1bda8c',
+  core: '9de2b8c91296cad52965f2bd3aeeb121f54a8191',
   modal: '02b17e9e0f355e00ecd36267352bb477116dcccd',
   forms: 'd473c01416d26638cece1db49a16d01b8853afc0',
   popover: '2c80f606f54e1fc9669e04e41f75b3e54356286a',
