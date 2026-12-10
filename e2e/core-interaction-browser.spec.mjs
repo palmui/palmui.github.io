@@ -1,0 +1,178 @@
+import { test, expect } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
+
+// Serve the installed, pinned package's real ESM entry and its relative
+// modules to an isolated document. The gallery UI and framework adapters
+// are intentionally absent; this is a native browser integration seam.
+const coreDirectory = new URL('./', import.meta.resolve('@palmui/core'));
+const modulePrefix = '/__palm_core_interaction_test__/';
+
+test('Core outside interaction honors native shadow event and lifecycle contracts', async ({ page }) => {
+  await page.route('**/__palm_core_interaction_test__/**', async route => {
+    const name = new URL(route.request().url()).pathname.slice(modulePrefix.length);
+    if (name === 'index.html') {
+      await route.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset="utf-8"><body></body>' });
+      return;
+    }
+    if (!/^[a-z][a-z0-9-]*\.js$/.test(name)) {
+      await route.abort();
+      return;
+    }
+    await route.fulfill({
+      contentType: 'text/javascript',
+      path: fileURLToPath(new URL(name, coreDirectory)),
+    });
+  });
+  await page.goto(modulePrefix + 'index.html');
+
+  const results = await page.evaluate(async prefix => {
+    const { listenOutsideInteraction } = await import(prefix + 'index.js');
+    const eq = (actual, expected, message) => {
+      if (actual !== expected) throw new Error(`${message}: expected ${expected}, got ${actual}`);
+    };
+    function fixture(mode = 'closed') {
+      const sandbox = document.createElement('section');
+      document.body.append(sandbox);
+      function button(parent) { const result = document.createElement('button'); result.textContent = 'target'; parent.append(result); return result; }
+      function shadow(parent) { const host = document.createElement('div'); parent.append(host); return [host, host.attachShadow({ mode })]; }
+      const [outerHost, outer] = shadow(sandbox);
+      const [innerHost, inner] = shadow(outer);
+      const protectedNode = button(inner), sibling = button(inner), outerSibling = button(outer), outside = button(sandbox);
+      const light = button(innerHost), outerLight = button(outerHost);
+      return { sandbox, outerHost, outer, innerHost, inner, protectedNode, sibling, outerSibling, outside, light, outerLight };
+    }
+    const pointer = (composed = true) => new PointerEvent('pointerdown', { bubbles: true, composed });
+    const cases = {
+      'closed shadow internal and outside pointer routing': (listenOutsideInteraction) => {
+        const f = fixture(); const calls = [];
+        const stop = listenOutsideInteraction([f.protectedNode], event => calls.push(event));
+        try {
+          f.protectedNode.dispatchEvent(pointer()); eq(calls.length, 0, 'inside');
+          for (const [i, node] of [f.sibling, f.outerSibling, f.innerHost, f.outerHost, f.light, f.outerLight, f.outside].entries()) {
+            const event = pointer(); node.dispatchEvent(event); eq(calls.length, i+1, 'outside exactly once'); eq(calls.at(-1), event, 'original event');
+          }
+        } finally { stop(); f.sandbox.remove(); }
+      },
+      'open shadow internal and outside pointer routing': (listenOutsideInteraction) => {
+        const f = fixture('open'); const calls = [];
+        const stop = listenOutsideInteraction([f.protectedNode], event => calls.push(event));
+        try {
+          f.protectedNode.dispatchEvent(pointer()); eq(calls.length, 0, 'inside');
+          for (const [i, node] of [f.sibling, f.outerSibling, f.innerHost, f.outerHost, f.outside].entries()) {
+            node.dispatchEvent(pointer()); eq(calls.length, i+1, 'outside exactly once');
+          }
+        } finally { stop(); f.sandbox.remove(); }
+      },
+      'noncomposed root-only redispatch starts a fresh decision': (listenOutsideInteraction) => {
+        const f = fixture(); let count=0;
+        const stop = listenOutsideInteraction([f.protectedNode], () => count++);
+        try {
+          const event = pointer(false);
+          f.protectedNode.dispatchEvent(event); eq(count,0,'inside');
+          f.sibling.dispatchEvent(event); eq(count,1,'outside');
+          f.sibling.dispatchEvent(event); eq(count,2,'repeat outside');
+          f.protectedNode.dispatchEvent(event); eq(count,2,'inside again');
+          f.outerSibling.dispatchEvent(event); eq(count,3,'outer root only');
+        } finally { stop(); f.sandbox.remove(); }
+      },
+      'real focus moves within and between closed roots': (listenOutsideInteraction) => {
+        const f = fixture(); const calls=[];
+        const stop = listenOutsideInteraction([f.protectedNode], event => calls.push(event));
+        try {
+          f.protectedNode.focus(); eq(f.inner.activeElement,f.protectedNode,'focused inside'); eq(calls.length,0,'inside');
+          f.sibling.focus(); eq(f.inner.activeElement,f.sibling,'focused sibling'); eq(calls.length,1,'sibling');
+          f.protectedNode.focus(); eq(calls.length,1,'inside again');
+          f.outerSibling.focus(); eq(f.outer.activeElement,f.outerSibling,'outer sibling focused'); eq(calls.length,2,'outer sibling');
+          f.outside.focus(); eq(document.activeElement,f.outside,'outside focused'); eq(calls.length,3,'outside');
+          eq(calls.every(event=>event.type==='focusin'),true,'focus events');
+        } finally { stop(); f.sandbox.remove(); }
+      },
+      'pointer-only watch does not subscribe to focus': (listenOutsideInteraction) => {
+        const f = fixture(); let count=0;
+        const stop = listenOutsideInteraction([f.protectedNode], () => count++, false);
+        try {
+          f.protectedNode.focus(); f.sibling.focus(); f.outside.focus(); eq(count,0,'no focus notification');
+          f.sibling.dispatchEvent(pointer()); eq(count,1,'pointer');
+        } finally { stop(); f.sandbox.remove(); }
+      },
+      'mixed roots protect both surfaces and descendants': (listenOutsideInteraction) => {
+        const f=fixture(); const child=document.createElement('span'); f.protectedNode.append(child); let count=0;
+        const stop=listenOutsideInteraction([f.protectedNode, f.outerSibling, f.outside],()=>count++);
+        try {
+          child.dispatchEvent(pointer()); f.outerSibling.dispatchEvent(pointer()); f.outside.dispatchEvent(pointer()); eq(count,0,'protected descendants and surfaces');
+          f.sibling.dispatchEvent(pointer()); eq(count,1,'sibling');
+          f.innerHost.dispatchEvent(pointer()); eq(count,2,'host');
+        } finally {stop();f.sandbox.remove();}
+      },
+      'slotted light DOM remains distinguishable from closed-root protected surfaces': (listenOutsideInteraction) => {
+        const f=fixture(); const slot=document.createElement('slot'); f.inner.append(slot); const slotted=document.createElement('span'); f.innerHost.append(slotted); let count=0;
+        const stop=listenOutsideInteraction([f.protectedNode,slotted],()=>count++);
+        try {
+          slotted.dispatchEvent(pointer());eq(count,0,'protected slot child');
+          f.light.dispatchEvent(pointer());eq(count,1,'outside slot child');
+          f.protectedNode.dispatchEvent(pointer());eq(count,1,'inside shadow');
+        } finally {stop();f.sandbox.remove();}
+      },
+      'detach between document capture and host fallback suppresses delivery': (listenOutsideInteraction) => {
+        const f=fixture();let count=0;
+        const stop=listenOutsideInteraction([f.protectedNode],()=>count++);
+        const detach=()=>f.protectedNode.remove();
+        f.innerHost.addEventListener('pointerdown',detach,{capture:true,once:true});
+        try {
+          f.innerHost.dispatchEvent(pointer());eq(count,0,'detached before fallback');
+          f.inner.append(f.protectedNode);f.innerHost.dispatchEvent(pointer());eq(count,1,'restored');
+          stop();f.innerHost.dispatchEvent(pointer());eq(count,1,'disposed');
+        } finally {stop();f.sandbox.remove();}
+      },
+      'disconnect before local capture suppresses root delivery': (listenOutsideInteraction) => {
+        const f=fixture();let count=0;
+        const stop=listenOutsideInteraction([f.protectedNode],()=>count++);
+        f.innerHost.addEventListener('pointerdown',()=>f.protectedNode.remove(),{capture:true,once:true});
+        try {
+          f.sibling.dispatchEvent(pointer());eq(count,0,'detached before root capture');
+          f.inner.append(f.protectedNode);f.sibling.dispatchEvent(pointer());eq(count,1,'restored');
+        } finally {stop();f.sandbox.remove();}
+      },
+      'watch can stop while an event is propagating': (listenOutsideInteraction) => {
+        const f=fixture();let count=0;
+        const stop=listenOutsideInteraction([f.protectedNode],()=>count++);
+        f.innerHost.addEventListener('pointerdown',stop,{capture:true,once:true});
+        try {
+          f.innerHost.dispatchEvent(pointer());eq(count,0,'stopped before fallback');
+          f.outside.dispatchEvent(pointer());eq(count,0,'stopped after dispatch');
+        } finally {stop();f.sandbox.remove();}
+      },
+      'invalid roots are rejected before observing a document': (listenOutsideInteraction) => {
+        const f=fixture();let count=0;
+        const otherDocument=document.implementation.createHTMLDocument();
+        const other=otherDocument.createElement('button');otherDocument.body.append(other);
+        const detached=document.createElement('button');
+        try {
+          for(const roots of [[],[detached],[f.protectedNode,other],[f.protectedNode,detached]]){
+            let error;let stop;
+            try{stop=listenOutsideInteraction(roots,()=>count++);}catch(cause){error=cause;}
+            stop?.();eq(error instanceof TypeError,true,'invalid roots must throw TypeError');
+          }
+          f.outside.dispatchEvent(pointer());eq(count,0,'no leaked observers');
+        }finally{f.sandbox.remove();}
+      },
+      'independent watchers own their own subscriptions': (listenOutsideInteraction) => {
+        const f=fixture();let first=0,second=0;
+        const a=listenOutsideInteraction([f.protectedNode],()=>first++);
+        const b=listenOutsideInteraction([f.protectedNode],()=>second++);
+        try {
+          const event=pointer();f.sibling.dispatchEvent(event);eq(first,1,'first watcher');eq(second,1,'second watcher');
+          a();a();f.sibling.dispatchEvent(event);eq(first,1,'first disposed');eq(second,2,'second still active');
+          b();f.sibling.dispatchEvent(event);eq(first,1,'first remains disposed');eq(second,2,'second disposed');
+        }finally{a();b();f.sandbox.remove();}
+      },
+    };
+    return Object.entries(cases).map(([name, fn]) => {
+      try { fn(listenOutsideInteraction); return { name, ok: true }; }
+      catch (error) { return { name, ok: false, error: String(error) }; }
+    });
+  }, modulePrefix);
+
+  expect(results).toHaveLength(12);
+  expect(results.filter(result => !result.ok)).toEqual([]);
+});
