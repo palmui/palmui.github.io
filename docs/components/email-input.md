@@ -29,6 +29,8 @@ Import `@palmui/tokens/palm.css`, `@palmui/styles/index.css`, `@palmui/select/st
 - `defaultDomain?: string`: used initially for an empty composed input; otherwise the first valid suggestion is used. An existing address takes precedence.
 - `showIcon`: defaults to `true`; Tabler Mail, 16px. Custom `prefix` content takes precedence.
 - `domainLabel`: accessible name of the select, defaults to `Домен email`.
+- `domainListLabel` and `domainPlaceholder`: localized listbox name and placeholder for the combined-mode selector.
+- `domainDescription`: shared description of the local part and domain selector. The component replaces `{domain}` with the selected domain or `emptyDomainLabel`.
 - `label`, `hint`, `error`, `id`, `name`, `form`, `required`, `readonly`, `disabled`, `placeholder`, `appearance`, `size` follow the shared field contract. All six appearances and `sm` / `md` / `lg` sizes are supported.
 
 The local part is always on the left and the domain on the right. The domain selector uses the existing `Select variant="typeahead"`, including keyboard navigation, focus return and popup placement.

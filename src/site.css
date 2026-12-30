@@ -39,6 +39,7 @@
 .home-intro { display: grid; min-inline-size: 0; gap: var(--palm-space-5); }
 .home-intro h1 {
   max-inline-size: 13ch;
+  overflow-wrap: anywhere;
   font-size: clamp(2.75rem, 5.1vw, 5.5rem);
   font-weight: var(--palm-font-weight-semibold);
   line-height: .99;
@@ -114,7 +115,7 @@
 .docs-article :is(p, li, dd) { color: var(--palm-color-text-secondary); }
 .docs-article code { color: var(--palm-color-text-primary); font: var(--palm-font-size-sm)/1.65 var(--palm-font-family-mono); }
 .docs-article .playground-code code { color: inherit; font: inherit; }
-.docs-command { margin: 0; padding: var(--palm-space-4); border-radius: var(--palm-radius-md); background: var(--palm-color-bg-surface); }
+.docs-command { margin: 0; padding: var(--palm-space-4); border-radius: var(--palm-radius-md); background: var(--palm-color-bg-surface); white-space: pre-wrap; overflow-wrap: anywhere; }
 .docs-article dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--palm-space-2) var(--palm-space-4); margin: var(--palm-space-2) 0; }
 .docs-article dd { margin: 0; }
 .docs-article ol { display: grid; gap: var(--palm-space-2); margin: 0; padding-inline-start: var(--palm-space-5); }

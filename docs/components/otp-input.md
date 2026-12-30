@@ -26,6 +26,7 @@ Import the generated token stylesheet, shared component/field styles and OTP sty
 - `appearance`: all six field appearances. `size`: `sm`, `md` (default), `lg`. The square cells shrink evenly to the row's available width. Radius comes from the independent Palm UI radius axis.
 - `autofocus`: false by default. Initial focus is opt-in.
 - `slotLabel`: accessible position template, defaults to `Символ {index} из {length}`. The field label prefixes every position.
+- `successLabel` and `errorLabel`: localized live status messages. A supplied `error` message takes precedence over `errorLabel`.
 
 ## Interaction and events
 

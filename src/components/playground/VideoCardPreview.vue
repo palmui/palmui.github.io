@@ -30,7 +30,7 @@ const labels = computed(() => videoCardLabels(t))
       :src="text('src')"
       :playback="choice('playback', ['inline', 'dialog'], 'inline')"
       :provider="provider === 'auto' ? undefined : provider"
-      :mode="choice('mode', ['native', 'plyr'], 'native')"
+      :mode="choice('mode', ['native', 'enhanced'], 'native')"
       :labels="labels"
       :href="href"
     />

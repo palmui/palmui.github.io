@@ -65,12 +65,12 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
     return example('forms',['mountPhoneInput'],markup,source,(_,el)=>mountPhonePicker(el('country'),el<HTMLInputElement>('input'),el<HTMLInputElement>('hidden'),{...opts,onChange},pickerOptions,flagNode),['@palmui/select/styles.css'])
   }
   if(id==='currency'){
+    const layout=str('steppers','none'),steppers=layout!=='none'
     const opts:Omit<CurrencyBindingOptions,'input'|'hidden'|'increment'|'decrement'>={
       value:finite('value')??null,currency:str('currency','RUB'),locale:str('locale','ru-RU'),currencyDisplay:values.currencyDisplay==='symbol'||values.currencyDisplay==='code'?values.currencyDisplay:'narrowSymbol',
-      precision:finite('precision'),useGrouping:flag('useGrouping'),min:finite('min'),max:finite('max'),step:finite('step'),largeStep:finite('largeStep'),allowNegative:flag('allowNegative'),holdToRepeat:flag('holdToRepeat')
+      precision:finite('precision'),useGrouping:flag('useGrouping'),min:finite('min'),max:finite('max'),step:finite('step'),largeStep:finite('largeStep'),allowNegative:flag('allowNegative'),keyboardStepping:steppers,holdToRepeat:flag('holdToRepeat')
     }
     const format=createCurrencyFormat(opts),position=values.currencyPosition==='start'||values.currencyPosition==='end'?values.currencyPosition:format.position
-    const layout=str('steppers','none'),steppers=layout!=='none'
     const stacked=layout==='stacked',split=layout==='split'
     const icons={minus:glyph('minus'),plus:glyph('plus'),down:glyph('chevron-down',14),up:glyph('chevron-up',14)}
     const stepperClass=(edge:string)=>'palm-ui-stepper-button'+(split?' palm-ui-stepper-button--split palm-ui-stepper-button--'+edge:'')

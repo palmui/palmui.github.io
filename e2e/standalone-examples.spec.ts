@@ -314,6 +314,8 @@ const formCases: ConsumerCase[] = [
     id: 'email-input', params: { variant: 'combined' },
     async verify(page) {
       const domain = page.getByRole('combobox').first()
+      const vue = page.url().endsWith('-vue.html')
+      await expect(domain).toHaveAccessibleName(vue ? 'Email domain' : 'Domain')
       const before = await domain.boundingBox()
       await domain.click()
       await expect(page.getByRole('option').first()).toBeVisible()
@@ -342,6 +344,7 @@ test('plain email suggestions match the field width in independent consumers', a
       await page.locator('main').evaluate(el => { el.style.maxWidth = 'min(640px, 100vw - 32px)' })
       await input.fill('audit@')
       await expect(popup).toBeVisible()
+      await expect(page.getByRole('listbox', { name: page.url().endsWith('-vue.html') ? 'Email domain' : 'Domain' })).toBeVisible()
       const options = popup.getByRole('option')
       await expect(options).toHaveCount(2)
       await expect(options.first()).toHaveCSS('display', 'flex')
@@ -627,6 +630,49 @@ test('native category arrows control their viewport without changing selection',
   }], 'en', ['vanilla'])
 })
 
+for (const renderer of ['vue', 'vanilla']) {
+  test('category scroll recovers focus when the edge choice cannot receive it in ' + renderer, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/?renderer=' + renderer + '&example=long#category-picker')
+    const picker = page.locator('.preview-example .palm-ui-category-picker')
+    const viewport = picker.locator('.palm-ui-category-picker__viewport')
+    const right = picker.locator('.palm-ui-category-picker__edge--right button')
+    const choices = viewport.locator('[role="radio"]')
+    await expect(choices.first()).toHaveAttribute('aria-checked', 'true')
+    await picker.evaluate(element => { (element as HTMLElement).style.maxInlineSize = '360px' })
+    await choices.last().evaluate(element => { (element as HTMLElement).style.visibility = 'hidden' })
+    await expect(right).toBeVisible()
+    // Place the viewport a single step from its physical end, then use a real keyboard action.
+    await viewport.evaluate(element => { element.scrollLeft = element.scrollWidth - element.clientWidth - 80 })
+    await right.focus()
+    await expect(right).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(choices.nth(-2)).toBeFocused()
+    await expect(choices.first()).toHaveAttribute('aria-checked', 'true')
+  })
+
+  test('switch thumb follows HTML direction overrides in ' + renderer, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/?renderer=' + renderer + '&value=false#switcher')
+    const input = page.locator('.preview-example .palm-ui-switch__input').first()
+    await expect(input).not.toBeChecked()
+    await input.evaluate(element => {
+      element.closest('label')!.dir = 'ltr'
+      element.closest('.preview-example')!.setAttribute('dir', 'rtl')
+    })
+    await input.press('Space')
+    await expect(input).toBeChecked()
+    const travel = () => input.evaluate(element => {
+      const transform = getComputedStyle(element, '::before').transform
+      return new DOMMatrixReadOnly(transform).m41
+    })
+    await expect.poll(travel).toBeGreaterThan(0)
+    await input.evaluate(element => { (element as HTMLInputElement).dir = 'rtl' })
+    await expect.poll(travel).toBeLessThan(0)
+    await expect(input).toBeFocused()
+  })
+}
+
 test('native NPS group describes both endpoints only for the full scale', async ({ page }, info) => {
   const scenarios = ['nps','compact'].map((variant): ConsumerCase => ({
     id: 'rating-picker', params: { variant, minLabel: 'Very unlikely', maxLabel: 'Very likely' },
@@ -756,8 +802,123 @@ for (const renderer of ['vue', 'vanilla']) {
   })
 }
 
+test('copied Collapsible restores focus to its host when the trigger is hidden', async ({ page }, info) => {
+  await exerciseConsumers(page, info, [{
+    id: 'collapsible',
+    params: { open: 'true', animate: 'false' },
+    async verify(page) {
+      const section = page.locator('.palm-ui-collapsible')
+      const trigger = section.locator('.palm-ui-disclosure__trigger')
+      const input = section.getByRole('textbox')
+      await input.focus()
+      await expect(input).toBeFocused()
+      // Programmatic activation closes the panel while focus is still inside it.
+      await trigger.evaluate(element => {
+        const button = element as HTMLButtonElement
+        button.style.visibility = 'hidden'
+        button.click()
+      })
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+      await expect(section).toBeFocused()
+    },
+  }], 'en')
+})
+
 for (const language of ['ru', 'en'] as const) {
   const en = language === 'en'
+  test('localized Field and OTP announcements and text-mode Currency in ' + language, async ({ page }, info) => {
+    const scenarios: ConsumerCase[] = [{
+      id: 'fields',
+      params: { control: 'textarea', limitLength: 'true', maxlength: '8', counter: 'text', value: '' },
+      async verify(page) {
+        const status = page.locator('.palm-ui-field-counter').getByRole('status')
+        const field = page.locator('.palm-ui-field').filter({ has: status }).getByRole('textbox')
+        await field.pressSequentially('123456789')
+        await expect(field).toHaveValue('12345678')
+        await expect(field).toHaveAccessibleDescription(/8 \/ 8/)
+        await expect(status).toHaveText(en ? 'Character limit reached: 8.' : 'Достигнут лимит: 8 символов.')
+        await field.press('Backspace')
+        await expect(field).toHaveAccessibleDescription(/7 \/ 8/)
+        await expect(status).toBeEmpty()
+      },
+    }, {
+      id: 'currency',
+      params: { currency: 'USD', locale: 'en-US', steppers: 'none', value: '-1.25', step: '0.25' },
+      async verify(page) {
+        const currency = page.locator('.palm-ui-currency-input')
+        const input = currency.getByRole('textbox')
+        await expect(currency.getByRole('button')).toHaveCount(0)
+        await expect(input).toHaveAccessibleDescription(en ? 'Currency: USD.' : 'Валюта: USD.')
+        await input.press('ArrowUp')
+        await expect(input).toHaveValue('-1.25')
+        await input.press('ArrowDown')
+        await expect(input).toHaveValue('-1.25')
+        await expect(input).not.toHaveAttribute('aria-valuenow')
+      },
+    }, ...(['success', 'error'] as const).map((status): ConsumerCase => ({
+      id: 'otp-input',
+      params: { status, length: '4', value: '12' },
+      async verify(page) {
+        const otp = page.locator('.palm-ui-otp-input')
+        const cells = otp.getByRole('textbox')
+        await expect(cells).toHaveCount(4)
+        await expect(cells.first()).toHaveAccessibleName(en ? /Character 1 of 4$/ : /Символ 1 из 4$/)
+        await expect(cells.last()).toHaveAccessibleName(en ? /Character 4 of 4$/ : /Символ 4 из 4$/)
+        await expect(otp.getByRole('status')).toHaveText(status === 'success'
+          ? (en ? 'Code accepted.' : 'Код принят.')
+          : (en ? 'Check the verification code.' : 'Проверьте код подтверждения.'))
+      },
+    }))]
+    await page.addInitScript(lang => localStorage.setItem('palmui.gallery-preferences', JSON.stringify({ language: lang })), language)
+    test.setTimeout(180000)
+    for (const scenario of scenarios) {
+      for (const renderer of ['vue', 'vanilla']) {
+        await page.goto('/?' + new URLSearchParams({ ...scenario.params, renderer }) + '#' + scenario.id)
+        await scenario.verify(page)
+      }
+    }
+    await exerciseConsumers(page, info, scenarios, language)
+  })
+
+  test('localized selector names in copied Vue form examples in ' + language, async ({ page }, info) => {
+    const options = en ? 'Options' : 'Список опций'
+    await exerciseConsumers(page, info, [{
+      id: 'input-group',
+      params: { start: 'select', value: 'sample.test' },
+      async verify(page) {
+        const protocol = page.getByRole('combobox', { name: en ? 'Protocol' : 'Протокол' })
+        await protocol.press('Enter')
+        await expect(page.getByRole('listbox', { name: options })).toBeVisible()
+        await page.getByRole('option', { name: 'http://' }).click()
+        await expect(protocol).toBeFocused()
+        await protocol.press('Enter')
+        await expect(page.getByRole('listbox', { name: options })).toBeVisible()
+        await expect(page.getByRole('textbox')).toHaveValue('sample.test')
+      },
+    }, {
+      id: 'email-input',
+      params: { variant: 'combined', value: 'audit@example.test', domains: 'example.test, sample.test' },
+      async verify(page) {
+        const domain = page.getByRole('combobox', { name: en ? 'Email domain' : 'Домен email', exact: true })
+        const input = page.locator('.palm-ui-email-input__text')
+        const describe = (value: string) => en ? 'Part of the address before @. Domain: ' + value + '.' : 'Часть адреса до @. Домен: ' + value + '.'
+        await expect(input).toHaveAccessibleDescription(describe('example.test'))
+        await domain.press('Enter')
+        await expect(page.getByRole('listbox', { name: options })).toBeVisible()
+        await page.getByRole('option', { name: /sample\.test/ }).click()
+        await expect(input).toHaveAccessibleDescription(describe('sample.test'))
+      },
+    }, {
+      id: 'phone-input',
+      params: { variant: 'combined', country: 'ES', countryDisplay: 'code' },
+      async verify(page) {
+        const country = page.getByRole('combobox', { name: en ? /Country for phone number.*Spain/ : /Страна телефона.*Испания/ })
+        await country.press('Enter')
+        await expect(page.getByRole('listbox', { name: options })).toBeVisible()
+      },
+    }], language, ['vue'])
+  })
+
   test('copied breadcrumb only handles Escape while open in ' + language, async ({ page }, info) => {
     await exerciseConsumers(page, info, [{
       id: 'breadcrumb', params: { variant: 'dropdown' },

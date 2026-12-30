@@ -383,18 +383,18 @@ function baseDefinition(id: string): PlaygroundDefinition {
           { value: 'inline', label: 'В карточке' }, { value: 'dialog', label: 'В модальном окне' },
         ] },
         select('provider', 'auto', ['auto', 'youtube', 'vimeo', 'file'], 'behavior'),
-        select('mode', 'native', ['native', 'plyr'], 'behavior'),
+        select('mode', 'native', ['native', 'enhanced'], 'behavior'),
       ],
     }
   }
   if (id === 'video-embed') return {
     ...base, component: 'VideoEmbed', family: 'video-embed', note: '',
-    docs: 'mode выбирает нативный плеер или Plyr. Оба режима принимают ссылки YouTube, Vimeo и видеофайлы. Для ID или адреса файла без расширения задайте provider. poster задаёт обложку, duration принимает секунды или ISO 8601, ratio задаёт пропорции. showTitle показывает title под видео.',
+    docs: 'mode выбирает нативный плеер или расширенные контролы. Оба режима принимают ссылки YouTube, Vimeo и видеофайлы. Для ID или адреса файла без расширения задайте provider. poster задаёт обложку, duration принимает секунды или ISO 8601, ratio задаёт пропорции. showTitle показывает title под видео.',
     controls: [
       { ...select('example', 'youtube', [], 'content', false), options: [{ value: 'youtube', label: 'YouTube' }, { value: 'vimeo', label: 'Vimeo' }, { value: 'file', label: 'MP4' }] },
       text('src'), text('title'), { ...toggle('showTitle', false, 'content'), label: 'Показывать заголовок' }, text('poster'), text('duration'),
       select('provider', 'auto', ['auto', 'youtube', 'vimeo', 'file'], 'behavior'),
-      select('mode', 'native', ['native', 'plyr'], 'behavior'),
+      select('mode', 'native', ['native', 'enhanced'], 'behavior'),
       select('ratio', '16:9', ['16:9', '4:3', '1:1', '9:16']),
     ],
   }
@@ -404,7 +404,7 @@ function baseDefinition(id: string): PlaygroundDefinition {
       text('title', videoPlaylistTitle),
       { ...select('value', 'spring', [], 'content', false), options: videoPlaylistItems.map(item => ({ value: item.id, label: item.title })) },
       { ...select('layout', 'side', []), label: 'Расположение списка', options: [{ value: 'side', label: 'Справа' }, { value: 'bottom', label: 'Снизу горизонтально' }] },
-      select('mode', 'native', ['native', 'plyr'], 'behavior'),
+      select('mode', 'native', ['native', 'enhanced'], 'behavior'),
     ],
   }
   if (id === 'image-color-reveal') return {

@@ -106,6 +106,23 @@ test('narrow home scrolls only when content needs it and keeps links reachable',
   await expect(page.locator('.home-footer')).toBeInViewport()
 })
 
+test('home and documentation reflow at 320px with double-sized text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  for (const language of ['ru', 'en']) {
+    await page.goto('/')
+    await page.evaluate(lang => localStorage.setItem('palmui.gallery-preferences', JSON.stringify({ language: lang })), language)
+    await page.reload()
+    await expect(page.locator('.home-page')).toBeVisible()
+    await page.evaluate(() => { document.documentElement.style.fontSize = '32px' })
+    await expect(page.locator('html')).toHaveCSS('font-size', '32px')
+    await page.evaluate(() => document.fonts.ready)
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321)
+    await page.locator('.gallery-header [data-nav-trigger="docs"]').click()
+    await expect(page.locator('.docs-page')).toBeVisible()
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321)
+  }
+})
+
 test('header links work on desktop and mobile, including history navigation', async ({ page }) => {
   await page.goto('/')
   const header = page.locator('.gallery-header .header-links')

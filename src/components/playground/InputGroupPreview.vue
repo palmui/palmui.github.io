@@ -29,7 +29,7 @@ function clear(): void {
       :disabled="flag('disabled')" :readonly="flag('readonly')" :size="choice<FieldSize>('size', ['sm', 'md', 'lg'], 'md')"
       :appearance="choice<Appearance>('appearance', ['subtle', 'filled', 'transparent', 'transparent-strong', 'borderless', 'borderless-raised'], 'filled')">
       <template v-if="text('start') !== 'none'" #start="{ disabled, readonly }">
-        <Select v-if="text('start') === 'select'" v-model="protocol" :options="protocols" :aria-label="t('Протокол')"
+        <Select v-if="text('start') === 'select'" v-model="protocol" :options="protocols" :aria-label="t('Протокол')" :list-aria-label="t('Список опций')"
           :disabled="disabled || readonly" :searchable="false" :clearable="false" :toggle-select="false" />
         <span v-else class="palm-ui-input-group__addon">
           <IconLink v-if="text('start') === 'icon'" :size="16" aria-hidden="true" />

@@ -33,7 +33,7 @@ export function nativeVideoExample(id: string, values: PlaygroundValues, t: Tran
         ...(typeof v.duration === 'number' && Number.isFinite(v.duration) ? { duration: v.duration } : {}),
         variant, layout: choice(v, 'layout', ['vertical', 'horizontal'], 'vertical'),
         playback: choice(v, 'playback', ['inline', 'dialog'], 'inline'),
-        mode: choice(v, 'mode', ['native', 'plyr'], 'native'),
+        mode: choice(v, 'mode', ['native', 'enhanced'], 'native'),
         ...(variant === 'publication' ? { publication: publicationDetails(v) } : {}),
         ...(provider === 'auto' ? {} : { provider }),
         labels: videoCardLabels(tr), href: '?value=' + encodeURIComponent(videoPlaylistItems[0].id) + '#video-playlist',

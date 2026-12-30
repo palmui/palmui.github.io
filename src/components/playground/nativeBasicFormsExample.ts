@@ -33,6 +33,7 @@ export function nativeBasicFormsExample(id:string,values:PlaygroundValues,t:Tran
    const settings=(v:PlaygroundValues):InputFieldOptions=>({
      ...metadata(v),type:flag(v,'masked')?'text':choice(v,'type',['text','email','password','search','url','tel'],'text'),
      mask:flag(v,'masked')?text(v,'mask'):undefined,unmask:flag(v,'unmask'),maxlength:inputLengthLimit(v),counter:inputCounterMode(v),
+     limitMessage:t('Достигнут лимит: {limit} символов.'),
      variant:v.control==='input'&&v.variant==='underline'?'underline':'standard',underlineOrigin:choice(v,'underlineOrigin',['left','center','right'],'center'),
      onChange:value=>onUpdate('value',value)
    })

@@ -21,7 +21,7 @@ export function videoPlaylistExample(values: PlaygroundValues): VideoPlaylistPro
     items: videoPlaylistItems,
     title: typeof values.title === 'string' && values.title.trim() ? values.title : videoPlaylistTitle,
     layout: values.layout === 'bottom' ? 'bottom' : 'side',
-    mode: values.mode === 'plyr' ? 'plyr' : 'native',
+    mode: values.mode === 'enhanced' ? 'enhanced' : 'native',
     modelValue: typeof values.value === 'string' ? values.value : videoPlaylistItems[0]?.id,
   }
 }

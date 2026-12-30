@@ -20,7 +20,8 @@ On focus the input shows an ungrouped editable number. Blur or Enter commits the
 | Prop | Default | Meaning |
 |---|---|---|
 | `currency` | `RUB` | Three-letter currency code. |
-| `locale` | `ru-RU` | Number formatting, separators and grouping. UI label/hint language inherits the document. |
+| `locale` | `ru-RU` | Number formatting, separators and grouping. |
+| `currencyLabel` | `Валюта` | Localized prefix for the accessible currency description. The currency code is appended automatically. |
 | `currencyDisplay` | `narrowSymbol` | `narrowSymbol`, `symbol` or `code`. |
 | `currencyPosition` | `auto` | Locale order, or logical `start` / `end`. Numeric text is isolated with LTR direction. |
 | `precision` | currency metadata | Override with an integer from 0 to 8. |
@@ -74,3 +75,5 @@ The controls share the existing decimal integer arithmetic with NumberInput; the
 Native `form.reset()` restores the initial amount, its localized display and decimal form value, using the current currency precision. Cancelled resets and controlled vetoes are respected. A changed `form` prop switches form ownership; unmounted controls release their reset listener.
 
 Vanilla `mountCurrencyInput` accepts `holdToRepeat: true` to reuse the independent pointer repetition binding, including bound checks and release/teardown cleanup. Omit the option for single-click steps.
+
+Pass `keyboardStepping: false` for a Vanilla textbox with ordinary editing keys. The explicit `step()` method stays available.

@@ -1,5 +1,6 @@
 import { mountOtpField, type OtpFieldOptions } from '@palmui/forms'
 import { example, json, type NativeExample } from './nativeExampleFactory'
+import { otpExampleLabels } from './formExampleLabels'
 import type { PlaygroundValues, PropValue } from './types'
 
 type Translate = (message:string)=>string
@@ -19,7 +20,7 @@ export function nativeOtpExample(values:PlaygroundValues,t:Translate,onUpdate:(k
     status:choice(v,'status',['idle','success','error'],'idle'),mask:flag(v,'mask'),
     appearance:choice(v,'appearance',['subtle','filled','transparent','transparent-strong','borderless','borderless-raised'],'filled'),
     size:choice(v,'size',['sm','md','lg'],'md'),required:flag(v,'required'),disabled:flag(v,'disabled'),readonly:flag(v,'readonly'),
-    slotLabel:tr('Символ {index} из {length}'),successLabel:tr('Код принят.'),errorLabel:tr('Проверьте код подтверждения.'),
+    ...otpExampleLabels(tr),
     onChange:value=>onUpdate('value',value),onComplete:complete,
   })
   const initial=settings(values,t)

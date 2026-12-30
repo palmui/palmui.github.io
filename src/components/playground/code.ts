@@ -10,6 +10,7 @@ import { categoryPickerLabels, categoryPickerOptions } from './categoryPickerExa
 import { exampleDate, exampleDays, exampleSlots } from './bookingExample'
 import { checklistExample, checklistLabels, consentExample, consentLabels, tourExample, tourLabels } from './feedbackExample'
 import { passwordInputLabels } from './passwordInputExample'
+import { emailExampleLabels, otpExampleLabels } from './formExampleLabels'
 import { exampleFilterLabels, exampleOperatorLabels, filterExampleFields, filterExampleRows, initialFilter } from './dataFiltersExample'
 import { localizedAccordionExample } from './disclosureExample'
 import { selectExample } from './selectExample'
@@ -396,7 +397,7 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
       imports.add('type SelectModelValue')
       declarations.push("const protocol = shallowRef<SelectModelValue>('https://')",
         "const protocols = ['https://', 'http://'].map(value => ({ value, label: value }))")
-      leading = `  <template #start="{ disabled, readonly }">\n    <Select v-model="protocol" :options="protocols" aria-label="${html(t('Протокол'))}" :disabled="disabled || readonly" :searchable="false" :clearable="false" :toggle-select="false" />\n  </template>\n`
+      leading = `  <template #start="{ disabled, readonly }">\n    <Select v-model="protocol" :options="protocols" aria-label="${html(t('Протокол'))}" list-aria-label="${html(t('Список опций'))}" :disabled="disabled || readonly" :searchable="false" :clearable="false" :toggle-select="false" />\n  </template>\n`
     } else if (start === 'text' || start === 'icon') {
       if (start === 'icon') icons.push('IconLink')
       leading = `  <template #start><span class="palm-ui-input-group__addon">${start === 'icon' ? '<IconLink :size="16" aria-hidden="true" />' : 'https://'}</span></template>\n`
@@ -513,7 +514,7 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
       input = component('Input', ['type', 'disabled', 'readonly', 'required', 'placeholder', 'mask', 'unmask'], limitedBinding, slots.length ? slots.join('') : undefined)
       if (control === 'group') input = `<div class="palm-ui-input-group"><span class="palm-ui-input-group__addon">palm /</span>${input}</div>`
     }
-    template = `<Field v-slot="field" ${attrs(fieldKeys)}${inputCounterMode(values) ? ` :value="value" ${attrs(['counter'])}` : ''}${activeKeys.has('underlineOrigin') ? ` ${attrs(['variant', 'underlineOrigin'])}` : ''}>\n  ${input}\n</Field>`
+    template = `<Field v-slot="field" ${attrs(fieldKeys)}${inputCounterMode(values) ? ` :value="value" limit-message="${html(t('Достигнут лимит: {limit} символов.'))}" ${attrs(['counter'])}` : ''}${activeKeys.has('underlineOrigin') ? ` ${attrs(['variant', 'underlineOrigin'])}` : ''}>\n  ${input}\n</Field>`
   } else if (id === 'search-input') {
     const binding = model(str('value'))
     const fields = ['label', 'placeholder', 'appearance', 'size', 'clearable', 'disabled', 'readonly']
@@ -764,13 +765,13 @@ const groups = computed(() => scopes
   } else if (definition.family === 'input') {
     const keys = [...meta, 'placeholder']
     let binding = model(id === 'password-input' ? '' : values.value ?? null)
-    if (id === 'currency') binding += ' ' + stepperLabels
+    if (id === 'currency') binding += ` ${stepperLabels} currency-label="${html(t('Валюта'))}"`
     if (id === 'currency') keys.push('currency', 'locale', 'currencyDisplay', 'currencyPosition', 'precision', 'useGrouping', 'allowNegative', ...steps)
-    if (id === 'email-input') { keys.push('variant', 'localPartAlign', 'showIcon', 'suggestDomains'); if (activeKeys.has('domains')) { declarations.push(`const domains = ${js(str('domains').split(',').map(v => v.trim()).filter(Boolean))}`); binding += ' :domains="domains"' } }
+    if (id === 'email-input') { keys.push('variant', 'localPartAlign', 'showIcon', 'suggestDomains'); declarations.push(`const emailLabels = ${js(emailExampleLabels(t))}`); binding += ' v-bind="emailLabels"'; if (activeKeys.has('domains')) { declarations.push(`const domains = ${js(str('domains').split(',').map(v => v.trim()).filter(Boolean))}`); binding += ' :domains="domains"' } }
     if (id === 'phone-input') {
-      keys.push('variant', 'countryDisplay', 'validate'); vue.add('shallowRef'); declarations.push(`const country = shallowRef<PhoneCountry>(${js(str('country'))} as PhoneCountry)`); imports.add('type PhoneCountry'); binding += ` v-model:country="country" locale="${language}" country-label="${html(t('Страна телефона'))}"`
+      keys.push('variant', 'countryDisplay', 'validate'); vue.add('shallowRef'); declarations.push(`const country = shallowRef<PhoneCountry>(${js(str('country'))} as PhoneCountry)`); imports.add('type PhoneCountry'); binding += ` v-model:country="country" locale="${language}" country-label="${html(t('Страна телефона'))}" country-list-label="${html(t('Список опций'))}"`
     }
-    if (id === 'otp-input') { keys.splice(keys.indexOf('placeholder'), 1); keys.push('length', 'type', 'status', 'mask') }
+    if (id === 'otp-input') { keys.splice(keys.indexOf('placeholder'), 1); keys.push('length', 'type', 'status', 'mask'); declarations.push(`const otpLabels = ${js(otpExampleLabels(t))}`); binding += ' v-bind="otpLabels"' }
     if (id === 'password-input') {
       // Never embed a password typed into the demo in its copyable source.
       keys.push('variant', 'underlineOrigin', 'autocomplete', 'showIcon', 'showToggle', 'showStrength', 'strengthVariant', 'strengthDebounce')

@@ -20,7 +20,7 @@ export function videoEmbedExample(values: PlaygroundValues): VideoEmbedProps {
   const { provider } = values
   return {
     src: src || example.src,
-    mode: values.mode === 'plyr' ? 'plyr' : 'native',
+    mode: values.mode === 'enhanced' ? 'enhanced' : 'native',
     provider: provider === 'youtube' || provider === 'vimeo' || provider === 'file' ? provider : undefined,
     title: text('title') || (src ? undefined : example.title),
     ...(values.showTitle === true ? { showTitle: true } : {}),

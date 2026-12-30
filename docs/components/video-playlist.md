@@ -18,7 +18,7 @@ const items: VideoPlaylistItem[] = [
 </script>
 
 <template>
-  <VideoPlaylist v-model="selected" :items="items" title="Blender Open Movies" mode="plyr" layout="bottom" />
+  <VideoPlaylist v-model="selected" :items="items" title="Blender Open Movies" mode="enhanced" layout="bottom" />
 </template>
 ```
 
@@ -26,7 +26,7 @@ const items: VideoPlaylistItem[] = [
 - `poster` задаёт обложку плеера. `thumbnail` переопределяет миниатюру списка. По умолчанию список использует `poster` или превью YouTube. `duration` принимает секунды или ISO 8601.
 - `v-model` управляет выбранным ID. Без модели `defaultValue` задаёт начальный ID. Если ID отсутствует в списке, отображается первый ролик. Пустой список показывает сообщение `labels.empty`.
 - `layout="side"` по умолчанию размещает вертикальный список справа на широких контейнерах и под плеером на узких. `layout="bottom"` размещает ролики в одном прокручиваемом ряду под плеером при любой ширине.
-- `mode` выбирает `native` или `plyr`, `ratio` задаёт пропорции плеера. `formatCount` локализует счётчик, `labels` переопределяет надписи `VideoEmbed` и пустого состояния.
+- `mode` выбирает `native` или `enhanced`, `ratio` задаёт пропорции плеера. `formatCount` локализует счётчик, `labels` переопределяет надписи `VideoEmbed` и пустого состояния.
 
 Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/media/styles.css`.
 
