@@ -1,11 +1,12 @@
 # Drawer / Drawer
 
-`Drawer` is a typed facade of the shared native `Dialog` renderer. It uses the same focus trap, document layer stack, scroll lock, close guards, lifecycle and nested-window ownership. Import generated `dist/palm.css`, `styles/components.css` and `styles/drawer.css` once.
+`Drawer` is a typed facade of the shared native `Dialog` renderer. It uses the same focus trap, document layer stack, scroll lock, close guards, lifecycle and nested-window ownership. Import `@palmui/tokens/palm.css`, `@palmui/styles/index.css` and `@palmui/modal/styles.css` once.
 
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { Drawer, Button } from './components/ui'
+import { Drawer } from '@palmui/vue-modal'
+import { Button } from '@palmui/vue-primitives'
 const open = shallowRef(false)
 </script>
 <template>

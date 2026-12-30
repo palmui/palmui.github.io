@@ -1,4 +1,5 @@
 export const english: Readonly<Record<string, string>> = {
+  'Разместите файлы постеров в /art/posters/ на своём сайте или замените src своими URL.': 'Serve the poster files from /art/posters/ on your site or replace src with your own URLs.',
   'Теги с вводом, вставкой списка, подсказками и редактированием.': 'Editable tags from typing, pasting a list, or choosing suggestions.',
   'v-model хранит массив тегов. Enter, запятая и точка с запятой завершают ввод. Стрелки выбирают подсказку, F2 редактирует тег, Escape отменяет редактирование.': 'Use v-model for the tag array. Enter, comma and semicolon finish a tag. Use the arrow keys for suggestions, F2 to edit a tag, and Escape to cancel editing.',
   'Теги': 'Tags',

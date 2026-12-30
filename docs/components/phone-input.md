@@ -62,7 +62,7 @@ Use `@tabler/icons-vue` for icons in `prefix`, as elsewhere in the kit. Prefix i
 
 The default flag/ISO and calling code replay a scale-and-rotation entrance when the country or display mode changes, following the [AIMRAN phone-prefix reference](https://library.aimran.es/blocks/uv-in-phone-prefix). There is no initial page-load animation. `--palm-phone-input-prefix-motion-duration` and `--palm-phone-input-prefix-motion-easing` control the effect; `prefers-reduced-motion` switches immediately without movement. Custom `country-selection` slots own their presentation.
 
-Import `styles/phone-input.css` after the canonical token, component, form and select styles. The sandbox under `#phone-input` switches between variants, prefix slots and page/card preview surfaces.
+Import `@palmui/forms/phone-input.css` after the canonical token, component, form and select styles. The sandbox under `#phone-input` switches between variants, prefix slots and page/card preview surfaces.
 
 When updating flag-icons, run `node scripts/generate-phone-flags.mjs` to refresh the static imports. The SVG files stay in the dependency; only URLs enter JavaScript, and images are fetched when displayed.
 

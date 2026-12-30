@@ -44,6 +44,41 @@ const cases = [
     },
   },
   {
+    id: 'image-color-reveal',
+    params: { animate: 'false' },
+    async verify(page: Page) {
+      const expected = page.url().endsWith('-vue.html') ? 1 : 7
+      const posters = page.locator('.palm-ui-image-color-reveal')
+      await expect(posters).toHaveCount(expected)
+      for (const poster of await posters.all()) {
+        await poster.scrollIntoViewIfNeeded()
+        await expect(poster.locator('.palm-ui-image-color-reveal__fallback')).toBeVisible()
+      }
+      // Supply only the assets documented by the snippet. Keep the bundle unchanged.
+      await page.route('http://palm-examples.test/art/posters/*.svg', async route => {
+        const path = new URL(route.request().url()).pathname
+        expect(path).toMatch(/^\/art\/posters\/[1-7]\.svg$/)
+        await route.fulfill({ path: join('public', path) })
+      })
+      try {
+        await page.reload()
+        await expect(posters).toHaveCount(expected)
+        for (const poster of await posters.all()) {
+          await poster.scrollIntoViewIfNeeded()
+          const image = poster.locator('.palm-ui-image-color-reveal__image--base')
+          await image.evaluate(node => (node as HTMLImageElement).decode())
+          await expect(image).toBeVisible()
+          await expect(poster.locator('.palm-ui-image-color-reveal__fallback')).toHaveCount(0)
+        }
+        await posters.first().press('Space')
+        await expect(posters.first()).toHaveAttribute('aria-pressed', 'true')
+        await page.keyboard.press('Space')
+        await expect(posters.first()).toHaveAttribute('aria-pressed', 'false')
+        await expect(posters.first()).toBeFocused()
+      } finally { await page.unroute('http://palm-examples.test/art/posters/*.svg') }
+    },
+  },
+  {
     id: 'select',
     params: { scenario: 'single', variant: 'default', searchable: 'false', disabled: 'false', value: 'design' },
     async verify(page: Page) {
@@ -74,6 +109,7 @@ test('copied Vue and Vanilla examples build and work in independent consumers', 
         await expect(code).toContainText('@palmui/')
         const source = await code.textContent()
         if (!source?.trim()) throw new Error('Empty example: ' + key)
+        if (scenario.id === 'image-color-reveal') expect(source).toContain('Разместите файлы постеров в /art/posters/')
         if (renderer === 'vue') {
           await writeFile(join(root, key + '.vue'), source)
           await writeFile(join(root, key + '.js'),
@@ -121,6 +157,9 @@ test('copied Vue and Vanilla examples build and work in independent consumers', 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const example of examples) {
     await test.step('Run independent consumer ' + example.key, async () => {
+      if (example.key.startsWith('image-color-reveal-')) {
+        await page.route(origin + '/art/posters/*.svg', route => route.fulfill({ status: 404 }))
+      }
       const response = await page.goto(origin + '/' + example.key + '.html')
       expect(response?.ok(), 'consumer HTML').toBe(true)
       await example.verify(page)

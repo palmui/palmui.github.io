@@ -14,7 +14,7 @@ const timeZone = shallowRef<string | null>('Europe/Moscow')
 </script>
 
 <template>
-  <TimeZoneSelect v-model="timeZone" name="timezone" label="Часовой пояс" group-by="offset" show-time />
+  <TimeZoneSelect :model-value="timeZone" @update:model-value="timeZone = $event ?? null" name="timezone" label="Часовой пояс" group-by="offset" show-time />
 </template>
 ```
 

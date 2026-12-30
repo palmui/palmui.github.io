@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { shallowRef, useTemplateRef, watch } from 'vue'
-import { useGalleryPreferences } from '../../data/galleryPreferences'
-const emit = defineEmits<{ notify: [message: string] }>()
+import { useGalleryPreferences, type GalleryNotice } from '../../data/galleryPreferences'
+const emit = defineEmits<{ notify: [message: GalleryNotice] }>()
 const { theme, t } = useGalleryPreferences()
 const root = useTemplateRef<HTMLElement>('root')
 const surfaces = [
@@ -33,7 +33,7 @@ watch([root, theme], ([element]) => {
 }, { flush: 'post' })
 async function copy(token: string) {
   try { await navigator.clipboard.writeText(`var(--palm-${token})`); emit('notify', 'CSS-переменная скопирована') }
-  catch { emit('notify', 'Не удалось скопировать. Имя переменной указано под цветом.') }
+  catch { emit('notify', { error: 'Не удалось скопировать. Имя переменной указано под цветом.' }) }
 }
 </script>
 

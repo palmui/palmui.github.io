@@ -15,7 +15,7 @@ const country = shallowRef<PhoneCountry | null>('ES')
 </script>
 
 <template>
-  <CountrySelect v-model="country" name="country" label="Страна" />
+  <CountrySelect :model-value="country" @update:model-value="country = $event ?? null" name="country" label="Страна" />
 </template>
 ```
 

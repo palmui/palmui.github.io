@@ -2,8 +2,9 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { IconBrandGithub, IconLayoutSidebar, IconLayoutSidebarLeftCollapse } from '@tabler/icons-vue'
 import { catalog, catalogGroups, firstComponentId } from './data/catalog'
-import { resolvePlaygroundRoute } from './data/playgroundRoutes'
-import { provideGalleryPreferences } from './data/galleryPreferences'
+import { canRestoreFocus } from '@palmui/core'
+import { componentHref, resolvePlaygroundRoute } from './data/playgroundRoutes'
+import { provideGalleryPreferences, type GalleryNotice } from './data/galleryPreferences'
 import ModalProvider from './components/ui/ModalProvider.vue'
 import NavMenu from './components/ui/nav-menu/NavMenu.vue'
 import type { NavMenuItem, NavMenuLink } from './components/ui'
@@ -15,7 +16,7 @@ import type { PreviewEnvironment } from './components/playground/types'
 const DocumentationPage = defineAsyncComponent(() => import('./components/gallery/DocumentationPage.vue'))
 const ComponentPlayground = defineAsyncComponent(() => import('./components/playground/ComponentPlayground.vue'))
 const { theme, t } = provideGalleryPreferences()
-const mobileOpen = shallowRef(false), active = shallowRef('home'), toast = shallowRef('')
+const mobileOpen = shallowRef(false), active = shallowRef('home'), toast = shallowRef<GalleryNotice>('')
 const environment = ref<PreviewEnvironment>({ viewport: 'desktop', density: 'comfortable', radius: 'soft', surface: 'page' })
 const main = useTemplateRef<HTMLElement>('main')
 const sidebar = useTemplateRef<HTMLElement>('sidebar')
@@ -83,20 +84,30 @@ function onSidebarFocusOut(event: FocusEvent) {
   }
 }
 
-function notify(message: string) { toast.value = t(message) }
+function notify(message: GalleryNotice) {
+  toast.value = typeof message === 'string' ? t(message) : { error: t(message.error) }
+}
 function navigate(id: string) {
   mobileOpen.value = false
+  if (hasComponentPreview.value && active.value === id) return
   const url = new URL(window.location.href); url.search = ''; url.hash = id
   if (url.href !== window.location.href) window.history.pushState(null, '', url)
   active.value = id
   window.scrollTo({ top: 0, behavior: 'instant' })
 }
 function follow(event: MouseEvent, id: string) {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   event.preventDefault()
+  const origin = event.currentTarget
   const fromMobileSidebar = mobileOpen.value
+  const fromPreview = origin instanceof HTMLElement && origin === document.activeElement && main.value?.contains(origin)
   navigate(id)
   if (fromMobileSidebar) main.value?.focus({ preventScroll: true })
+  else if (fromPreview) void nextTick(() => {
+    if (active.value === id && !origin.isConnected && main.value && canRestoreFocus(main.value)) {
+      main.value.focus({ preventScroll: true })
+    }
+  })
 }
 function followTopMenu(item: NavMenuLink, event: MouseEvent) {
   follow(event, item.value)
@@ -127,8 +138,10 @@ function onKeydown(event: KeyboardEvent) {
 }
 let mobileLayout: MediaQueryList | undefined
 function onLayoutChange(event: MediaQueryListEvent) {
+  const hadSidebarFocus = sidebar.value?.contains(document.activeElement)
   isMobileLayout.value = event.matches
   closeNavigation()
+  if (hadSidebarFocus && sidebarInactive.value) sidebarToggle.value?.focus({ preventScroll: true })
 }
 onMounted(() => {
   syncLocation()
@@ -189,7 +202,7 @@ onBeforeUnmount(() => {
               <h2 v-if="index > 0" class="nav-caption">{{ t(group.title) }}</h2>
               <ul class="nav-list">
                 <li v-for="item in group.items" :key="item.id">
-                  <a :href="`#${item.id}`" class="sidebar-link" :aria-current="active === item.id ? 'location' : undefined" @click="follow($event, item.id)">{{ item.title }}</a>
+                  <a :href="active === item.id ? `#${item.id}` : componentHref(item.id)" class="sidebar-link" :aria-current="active === item.id ? 'location' : undefined" @click="follow($event, item.id)">{{ item.title }}</a>
                 </li>
               </ul>
             </div>
@@ -199,7 +212,7 @@ onBeforeUnmount(() => {
       <main id="main" ref="main" class="playground-main" tabindex="-1">
         <LandingPage v-if="active === 'home'" :repository="repository" />
         <DocumentationPage v-else-if="active === 'docs'" @notify="notify" />
-        <ComponentPlayground v-else-if="selected" :key="selected.id" v-model:environment="environment" :item="selected" :previous="catalog[selectedIndex - 1]" :next="catalog[selectedIndex + 1]" @navigate="navigate" @notify="notify">
+        <ComponentPlayground v-else-if="selected" :key="selected.id" v-model:environment="environment" :item="selected" :previous="catalog[selectedIndex - 1]" :next="catalog[selectedIndex + 1]" @navigate="navigate" @follow="follow" @notify="notify">
           <template #sidebar-toggle>
             <button
               ref="sidebarToggle"

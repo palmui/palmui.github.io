@@ -7,7 +7,12 @@ on:
       - playwright.cross-browser.config.ts
       - playwright.config.ts
       - .github/workflows/cross-browser.yml
-      - scripts/bootstrap.mjs
+      - 'scripts/**'
+      - 'public/**'
+      - 'styles/**'
+      - index.html
+      - vite.config.ts
+      - 'tsconfig*.json'
       - package.json
       - 'e2e/**'
       - 'src/**'
@@ -88,6 +93,8 @@ jobs:
           path: |
             test-results/**/component-audit.json
             test-results/**/parity.json
+            test-results/**/*-vue.png
+            test-results/**/*-vanilla.png
             test-results/**/vue.png
             test-results/**/vanilla.png
             test-results/**/test-failed-*.png

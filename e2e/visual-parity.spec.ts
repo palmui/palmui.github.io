@@ -227,6 +227,8 @@ for(const scenario of cases){
       // All selectors are evaluated inside the preview; open dialogs are real top-layer surfaces.
       await expect(page.locator(preview).locator(scenario.selector).first()).toBeVisible()
       await expect(vanilla.locator(preview).locator(scenario.selector).first()).toBeVisible()
+      // Include a small, deterministic paint sample in every profile, even when geometry matches.
+      const allProfiles = scenario.id === 'icon-buttons' && scenario.name === 'outline-sm'
       for(const [index,profile] of profiles.entries()){
         await Promise.all([setProfile(page,profile),setProfile(vanilla,profile)])
         const [vue,native]=await Promise.all([measure(page,scenario.selector),measure(vanilla,scenario.selector)])
@@ -257,7 +259,7 @@ for(const scenario of cases){
         expect.soft(native.documentOverflow,`${scenario.id} ${profile.theme} native document overflow`).toBeLessThanOrEqual(1)
         expect.soft(differences,`${scenario.id}/${scenario.name} ${profile.theme} measured visual parity`).toEqual([])
         if(differences.length)console.log('PARITY_DIFF '+JSON.stringify({id:scenario.id,variant:scenario.name,project:testInfo.project.name,profile,differences}))
-        if(index===0||index===profiles.length-1||differences.length&&index===1){
+        if(allProfiles||index===0||index===profiles.length-1||differences.length&&index===1){
           const name=profile.theme+'-'+profile.viewport
           const [vuePng,nativePng] = await Promise.all([
             page.locator(scenario.capture??preview).screenshot({path:testInfo.outputPath(name+'-vue.png'),animations:'disabled',caret:'hide'}),
@@ -268,6 +270,19 @@ for(const scenario of cases){
           const label=scenario.id+'/'+scenario.name+' '+profile.theme+' '+browserName
           expect.soft(result.pixels.comparable,label+' equal screenshot dimensions').toBe(true)
           expect.soft(result.pixels.mismatchPercent??Infinity,label+' pixel regression (%)').toBeLessThanOrEqual(limit)
+          if (allProfiles && profile.theme === 'graphite') {
+            // A paint-only regression on one renderer must fail the same pixel gate.
+            const button = vanilla.locator(preview).locator(scenario.selector).first()
+            const before = await button.boundingBox()
+            const paint = await vanilla.addStyleTag({ content: preview + ' .palm-ui-button { box-shadow: inset 0 0 0 4px #f09 !important; }' })
+            try {
+              const changed = await vanilla.locator(preview).screenshot({ animations: 'disabled', caret: 'hide' })
+              expect(await button.boundingBox()).toEqual(before)
+              const control = await comparePixels(page, vuePng, changed)
+              expect(control.comparable).toBe(true)
+              expect(control.mismatchPercent).toBeGreaterThan(limit)
+            } finally { await paint.evaluate(node => node.parentNode?.removeChild(node)) }
+          }
           console.log('PARITY_PIXELS '+JSON.stringify({id:scenario.id,variant:scenario.name,project:testInfo.project.name,profile,...result.pixels}))
         }
       }

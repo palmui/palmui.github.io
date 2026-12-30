@@ -5,7 +5,7 @@
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { Table, type TableColumn, type TableSort } from '@palmui/vue'
+import { Table, type TableColumn, type TableSort } from '@palmui/vue-table'
 
 const rows = [
   { id: 'design', name: 'Дизайн-система', budget: 420000 },
@@ -20,7 +20,8 @@ const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB
 </script>
 
 <template>
-  <Table caption="Проекты" :rows="rows" :columns="columns" :row-key="row => row.id" v-model:sort="sort" locale="ru-RU">
+  <Table caption="Проекты" :rows="rows" :columns="columns" :row-key="row => row.id"
+    :sort="sort" @update:sort="sort = $event ?? null" locale="ru-RU">
     <template #cell-budget="{ row }">{{ money.format(row.budget) }}</template>
   </Table>
 </template>
@@ -47,15 +48,32 @@ const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB
 Слот `bulk-actions` включает панель со счётчиком и кнопкой сброса, когда `selectable` включён и есть выбранные ключи. Слот получает `selectedKeys`, `visibleSelectedRows`, `count`, `pending` и `clearSelection`. `selectedKeys` охватывает весь выбор, включая другие страницы и скрытые фильтром строки. `visibleSelectedRows` возвращает только записи, переданные в `rows`.
 
 ```vue
-<Table v-model:selected-keys="selection" selectable :bulk-actions-pending="saving"
-  :bulk-actions-options="{ position: 'inline', align: 'end' }"
-  caption="Сотрудники" :rows="rows" :columns="columns" :row-key="row => row.id">
-  <template #bulk-actions="{ selectedKeys, pending }">
-    <Button variant="danger" size="sm" :disabled="pending" @click="requestRemoval(selectedKeys)">
-      Удалить
-    </Button>
-  </template>
-</Table>
+<script setup lang="ts">
+import { shallowRef } from 'vue'
+import { Button } from '@palmui/vue-primitives'
+import { Table, type TableColumn, type TableRowKey } from '@palmui/vue-table'
+
+defineProps<{ saving: boolean }>()
+const emit = defineEmits<{ requestRemoval: [keys: readonly TableRowKey[]] }>()
+const rows = [{ id: 'employee-1', name: 'Алексей' }, { id: 'employee-2', name: 'Мария' }]
+const columns: TableColumn<(typeof rows)[number]>[] = [
+  { key: 'name', label: 'Имя', value: row => row.name, rowHeader: true },
+]
+const selection = shallowRef<readonly TableRowKey[]>([])
+</script>
+
+<template>
+  <Table :selected-keys="selection" @update:selected-keys="selection = $event ?? []"
+    selectable :bulk-actions-pending="saving"
+    :bulk-actions-options="{ position: 'inline', align: 'end' }"
+    caption="Сотрудники" :rows="rows" :columns="columns" :row-key="row => row.id">
+    <template #bulk-actions="{ selectedKeys, pending }">
+      <Button variant="danger" size="sm" :disabled="pending" @click="emit('requestRemoval', selectedKeys)">
+        Удалить
+      </Button>
+    </template>
+  </Table>
+</template>
 ```
 
 Обработчик приложения подтверждает и выполняет операцию по ключам. `bulkActionsPending` блокирует выбор строк и встроенный сброс, а действия слота получают этот флаг через `pending`. Подписи панели задаются через `bulkActionsLabel`, `selectedCountLabel` и `clearSelectionLabel`.

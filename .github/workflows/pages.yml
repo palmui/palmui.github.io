@@ -45,12 +45,8 @@ jobs:
           name: visual-parity
           path: |
             test-results/**/parity.json
-            test-results/**/midnight-*-vue.png
-            test-results/**/midnight-*-vanilla.png
-            test-results/**/graphite-*-vue.png
-            test-results/**/graphite-*-vanilla.png
-            test-results/**/paper-*-vue.png
-            test-results/**/paper-*-vanilla.png
+            test-results/**/*-vue.png
+            test-results/**/*-vanilla.png
           retention-days: 7
           if-no-files-found: warn
       - name: Upload component visual and motion audit

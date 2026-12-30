@@ -2,7 +2,19 @@
 
 Vue-компоненты экспортируются из `@palmui/vue-date-picker`, независимые Vanilla-поля — из `@palmui/date-picker`.
 
-Подключите общие токены и стили, а также `@palmui/date-picker/styles.css` и `@palmui/popover/dropdown-menu.css`. Календарный движок `@shelamkoff/date-picker` 0.1.0 устанавливается из проверенного архива независимого пакета.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css`, `@palmui/date-picker/styles.css` и `@palmui/popover/dropdown-menu.css`. Адаптер требует `@shelamkoff/date-picker` версии `^0.2.0`. Галерея собирает версию `0.2.0` из [закреплённой ревизии движка](https://github.com/Shelamkoff/date-picker/tree/96a56259e1fb91c1c69c913c2ef36fdb3c817c8c).
+
+Чтобы установить ту же сборку, в отдельном каталоге выполните следующие команды.
+
+```sh
+git clone https://github.com/Shelamkoff/date-picker.git
+cd date-picker
+git checkout --detach 96a56259e1fb91c1c69c913c2ef36fdb3c817c8c
+npm ci --ignore-scripts
+npm pack
+```
+
+В проекте приложения выполните `npm install /path/to/date-picker/shelamkoff-date-picker-0.2.0.tgz`, указав путь к собранному архиву.
 
 ```vue
 <script setup lang="ts">
@@ -15,10 +27,10 @@ const period = shallowRef<string | null>('2026-11')
 </script>
 
 <template>
-  <DatePicker v-model="range" label="Период" format="iso"
+  <DatePicker :model-value="range" @update:model-value="range = $event ?? { start: null, end: null }" label="Период" format="iso"
     :options="{ view: 'calendar', mode: 'range', months: 2, presets: true, confirm: true, locale: 'ru' }" />
-  <TimePicker v-model="time" label="Время" :options="{ minuteStep: 15, locale: 'ru' }" />
-  <PeriodPicker v-model="period" label="Месяц" :options="{ precision: 'month', locale: 'ru' }" />
+  <TimePicker :model-value="time" @update:model-value="time = $event ?? null" label="Время" :options="{ minuteStep: 15, locale: 'ru' }" />
+  <PeriodPicker :model-value="period" @update:model-value="period = $event ?? null" label="Месяц" :options="{ precision: 'month', locale: 'ru' }" />
 </template>
 ```
 

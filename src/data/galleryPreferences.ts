@@ -12,6 +12,7 @@ export const galleryThemes = {
   porcelain: 'Porcelain',
   paper: 'Paper',
 } as const
+export type GalleryNotice = string | { error: string }
 export type GalleryLanguage = keyof typeof galleryLanguages
 export type GalleryTheme = keyof typeof galleryThemes
 

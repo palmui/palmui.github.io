@@ -5,14 +5,14 @@
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { Field, Input } from './components/ui'
+import { Field, Input } from '@palmui/vue-forms'
 
 const project = shallowRef('')
 </script>
 
 <template>
   <Field v-slot="field" label="Название проекта" variant="underline" underline-origin="left" size="md">
-    <Input :id="field.id" v-model="project" placeholder="Введите название" />
+    <Input v-bind="{ id: field.id }" v-model="project" placeholder="Введите название" />
   </Field>
 </template>
 ```
@@ -33,4 +33,4 @@ const project = shallowRef('')
 
 Движение длится 450 мс через `transform: scaleX()`. Исходный [визуальный ориентир AIMRAN](https://library.aimran.es/blocks/uv-in-line) раскрывает линию из центра; боковые направления используют ту же анимацию с другой точкой начала. JavaScript-анимация, таймеры и измерения DOM не используются. В reduced-motion режиме линия появляется сразу; forced colors использует системные цвета и сохраняет индикацию фокуса.
 
-Канонические стили: `design-tokens/styles/field-effects.css`; подключайте после `dist/palm.css` и `styles/components.css`. Песочница на Vue импортирует этот файл в `src/main.ts`. Цвета и размеры задаются семантическими алиасами в `tokens/components.json`; generated CSS собирается командой `npm run tokens:build`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/forms/field-effects.css`. Если уже подключён `@palmui/forms/styles.css`, отдельный импорт эффектов не нужен.

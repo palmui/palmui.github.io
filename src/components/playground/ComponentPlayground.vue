@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import './componentStyles'
-import { computed, shallowRef, useId, defineAsyncComponent } from 'vue'
+import { computed, nextTick, shallowRef, useId, defineAsyncComponent } from 'vue'
 import { IconDeviceDesktop, IconDeviceTablet, IconDeviceMobile, IconRotateClockwise, IconChevronLeft, IconChevronRight, IconSandbox, IconBook, IconCode } from '@tabler/icons-vue'
+import { canRestoreFocus } from '@palmui/core'
+import { componentHref } from '../../data/playgroundRoutes'
 import type { CatalogItem } from '../../data/catalog'
-import { useGalleryPreferences } from '../../data/galleryPreferences'
+import { useGalleryPreferences, type GalleryNotice } from '../../data/galleryPreferences'
 import { definitionFor } from './definitions'
 import { usePlayground } from './usePlayground'
 import { previewFor, type PreviewBindings } from './previews'
@@ -26,7 +28,7 @@ const PlaygroundSource = defineAsyncComponent(() => import('./PlaygroundSource.v
 const props = defineProps<{ item: CatalogItem; previous?: CatalogItem; next?: CatalogItem }>()
 defineSlots<{ 'sidebar-toggle'?: () => unknown }>()
 const environment = defineModel<PreviewEnvironment>('environment', { required: true })
-const emit = defineEmits<{ navigate: [id: string]; notify: [message: string] }>()
+const emit = defineEmits<{ navigate: [id: string]; follow: [event: MouseEvent, id: string]; notify: [message: GalleryNotice] }>()
 const { t } = useGalleryPreferences()
 const { definition, values, changedCount, revision, patch, reset, restart } = usePlayground(() => definitionFor(props.item.id))
 const preview = computed(() => previewFor(definition.value))
@@ -57,6 +59,16 @@ function updateEnvironment(key: 'surface' | 'radius' | 'density', value: SelectM
   if (key === 'radius' && (value === 'soft' || value === 'sharp' || value === 'smooth' || value === 'rounded')) environment.value.radius = value
   if (key === 'density' && (value === 'comfortable' || value === 'compact')) environment.value.density = value
 }
+function resetProps(event: MouseEvent) {
+  const button = event.currentTarget
+  const focused = button instanceof HTMLButtonElement && button === document.activeElement
+  reset()
+  if (focused) void nextTick(() => {
+    if (!button.disabled || !canRestoreFocus(button, button)) return
+    const inspector = button.closest('.playground-inspector')
+    inspector?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true })
+  })
+}
 const uid = useId()
 </script>
 <template>
@@ -84,14 +96,14 @@ const uid = useId()
           <component v-else :is="preview.component" :key="revision" v-bind="previewBindings" />
         </div></div><p v-if="definition.note" class="preview-note">{{ t(definition.note) }}</p>
       </div></div>
-      <footer class="preview-footer"><a v-if="previous" :href="`#${previous.id}`" @click.prevent="emit('navigate', previous.id)"><IconChevronLeft :size="16" aria-hidden="true" />{{ previous.title }}</a><span v-else></span><a v-if="next" :href="`#${next.id}`" @click.prevent="emit('navigate', next.id)">{{ next.title }}<IconChevronRight :size="16" aria-hidden="true" /></a></footer>
+      <footer class="preview-footer"><a v-if="previous" :href="componentHref(previous.id)" @click="emit('follow', $event, previous.id)"><IconChevronLeft :size="16" aria-hidden="true" />{{ previous.title }}</a><span v-else></span><a v-if="next" :href="componentHref(next.id)" @click="emit('follow', $event, next.id)">{{ next.title }}<IconChevronRight :size="16" aria-hidden="true" /></a></footer>
     </section>
     <section class="playground-inspector" role="region" :aria-label="t('Параметры компонента')">
       <Tabs v-model="tab" :items="tabs" :label="t('Панель компонента')" variant="segmented" data-palm-radius="rounded" full-width :animate-content="false" class="inspector-tabs-root">
       <template #after-list>
         <div v-if="tab !== 'code'" class="inspector-actions">
           <span>{{ t(tab === 'playground' ? 'Текущие параметры' : 'API компонента') }}</span>
-          <button v-if="tab === 'playground'" type="button" :aria-label="t('Сбросить параметры')" :disabled="!changedCount" @click="reset">
+          <button v-if="tab === 'playground'" type="button" :aria-label="t('Сбросить параметры')" :disabled="!changedCount" @click="resetProps">
             <IconRotateClockwise :size="14" aria-hidden="true" />{{ t('Сбросить') }}
             <span v-if="changedCount" class="change-count">{{ changedCount }}</span>
           </button>

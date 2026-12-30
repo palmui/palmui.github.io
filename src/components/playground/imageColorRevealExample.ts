@@ -1,5 +1,7 @@
 export const imageColorRevealDocs = 'src задаёт изображение, title и subtitle — подпись, label — доступное имя. aspectRatio задаёт пропорции, position — кадрирование, animate управляет переходами. Нажатие закрепляет цвет, повторное нажатие сбрасывает его.'
 
+export const posterSetup = 'Разместите файлы постеров в /art/posters/ на своём сайте или замените src своими URL.'
+
 const imageBase = `${import.meta.env.BASE_URL}art/posters/`
 export const posterImages = [
   { title: 'Fight Club', subtitle: '1999', src: `${imageBase}1.svg` },

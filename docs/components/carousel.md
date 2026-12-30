@@ -27,7 +27,7 @@ const items: CarouselItem[] = [
 - `loop` замыкает последовательность. `mouseDrag` управляет перетаскиванием мышью. Свайпы на сенсорных экранах доступны в обоих случаях.
 - `transition` принимает [14 встроенных эффектов или пользовательский эффект](https://github.com/Shelamkoff/carousel#transitions). `transitionDuration` задаёт длительность в миллисекундах, `parallax` добавляет смещение изображения. При `fade` несколько видимых слайдов переключаются сдвигом.
 
-Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/carousel/styles.css`. Последний импорт включает стили движка. Проверенный архив `@shelamkoff/carousel` 1.0.0 хранится в независимом репозитории [palmui/carousel](https://github.com/palmui/carousel/tree/main/vendor); версия движка и локальные исправления сохранены при переносе.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/carousel/styles.css`. Последний импорт включает стили движка. Адаптер требует `@shelamkoff/carousel` версии `^2.0.0`. Для установки проверенной в галерее версии выполните `npm install @shelamkoff/carousel@2.0.0`.
 
 ## Vanilla JavaScript
 

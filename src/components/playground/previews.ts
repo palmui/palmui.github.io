@@ -1,11 +1,12 @@
 import { defineAsyncComponent, type AsyncComponentLoader } from 'vue'
+import type { GalleryNotice } from '../../data/galleryPreferences'
 import type { PlaygroundDefinition, PlaygroundValues, PropValue } from './types'
 
 export interface PreviewBindings {
   id: string
   values: PlaygroundValues
   onUpdate: (key: string, value: PropValue | undefined) => void
-  onNotify: (message: string) => void
+  onNotify: (message: GalleryNotice) => void
   onNavigate: (id: string) => void
 }
 

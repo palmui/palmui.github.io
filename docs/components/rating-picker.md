@@ -23,4 +23,4 @@ const rating = shallowRef<number | null>(null)
 
 В `nps` ячейки окрашиваются до выбранной оценки, а выбранная ячейка приподнимается. Подписи краёв задаются через `minLabel` и `maxLabel`. Пустая строка скрывает соответствующую подпись. Системная настройка уменьшенного движения отключает смещение и масштабирование.
 
-Подключите `dist/palm.css`, `styles/choice-chips.css` и `styles/rating-picker.css` из репозитория токенов. Демо доступно в разделе `#rating-picker`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/choice/styles.css`. Демо доступно в разделе `#rating-picker`.

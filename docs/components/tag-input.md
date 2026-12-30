@@ -14,7 +14,7 @@ const suggestions = ['Vue', 'TypeScript', { value: 'pinia', label: 'Pinia', desc
 </script>
 
 <template>
-  <TagInput v-model="tags" name="tags" :suggestions="suggestions" :max="8" clearable />
+  <TagInput :model-value="tags" @update:model-value="tags = $event ?? []" name="tags" :suggestions="suggestions" :max="8" clearable />
 </template>
 ```
 

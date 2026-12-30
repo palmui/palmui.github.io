@@ -29,4 +29,4 @@ const items: AccordionItem[] = [
 </template>
 ```
 
-Оба компонента сохраняют состояние содержимого при закрытии. `heading-level` задаёт уровень заголовков. `:animate="false"` и системная настройка уменьшенного движения отключают анимацию. Подключите `dist/palm.css` и `styles/disclosure.css`. Демо доступны в разделах `#collapsible` и `#accordion`.
+Оба компонента сохраняют состояние содержимого при закрытии. `heading-level` задаёт уровень заголовков. `:animate="false"` и системная настройка уменьшенного движения отключают анимацию. Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/disclosure/disclosure.css`. Демо доступны в разделах `#collapsible` и `#accordion`.

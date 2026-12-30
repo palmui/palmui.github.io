@@ -2,16 +2,17 @@
 
 `Dialog` is the only modal renderer. It adapts the header/body/footer layout and controller boundaries of [Shelamkoff/blog](https://github.com/Shelamkoff/blog/tree/798e2f18cbdf4b01eb2aafd9225717e07918e59f/frontend/src/components/ui), with Palm UI tokens, native top-layer presentation and a maintained focus trap. Source revision and review: [architecture review](../reviews/modal-architecture.md). Target contracts: [specification](../specs/modal.md).
 
-Import canonical `dist/palm.css` and `styles/components.css` once in the application entry. The browser must support native HTML dialog; no application-global DOM access occurs during SSR.
+Import `@palmui/tokens/palm.css`, `@palmui/styles/index.css` and `@palmui/modal/dialog.css` once in the application entry. The browser must support native HTML dialog; no application-global DOM access occurs during SSR.
 
-For an edge panel use [Drawer](drawer.md) and import `styles/drawer.css`. The same service opens drawers with `side` and `size`; omitting side retains the centered dialog. Both presentations share one focus/layer/scroll lifecycle.
+For an edge panel use [Drawer](drawer.md) and import `@palmui/modal/drawer.css`. The same service opens drawers with `side` and `size`; omitting side retains the centered dialog. Both presentations share one focus/layer/scroll lifecycle.
 
 ## Declarative usage
 
 ```vue
 <script setup lang="ts">
 import { shallowRef, useTemplateRef } from 'vue'
-import { Dialog, Button } from './components/ui'
+import { Dialog } from '@palmui/vue-modal'
+import { Button } from '@palmui/vue-primitives'
 const open = shallowRef(false)
 const dialog = useTemplateRef<InstanceType<typeof Dialog>>('dialog')
 function openFromCode() { dialog.value?.open() }

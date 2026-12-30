@@ -3,10 +3,10 @@ import { IconArrowRight } from '@tabler/icons-vue'
 import { computed, onMounted } from 'vue'
 const componentDocs = Object.keys(import.meta.glob('../../../docs/components/*.md', { query: '?raw', import: 'default' })).map(path => path.split('/').pop()!).sort()
 import { firstComponentId } from '../../data/catalog'
-import { galleryThemes, useGalleryPreferences } from '../../data/galleryPreferences'
+import { galleryThemes, useGalleryPreferences, type GalleryNotice } from '../../data/galleryPreferences'
 import PlaygroundCode from '../playground/PlaygroundCode.vue'
 
-const emit = defineEmits<{ notify: [message: string] }>()
+const emit = defineEmits<{ notify: [message: GalleryNotice] }>()
 const { t } = useGalleryPreferences()
 // The first deep link can precede resolution of the lazy page. Subsequent
 // section navigation remains handled by the app's hash router.

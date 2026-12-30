@@ -5,7 +5,7 @@
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { Field, Input } from '@/components/ui'
+import { Field, Input } from '@palmui/vue-forms'
 
 const description = shallowRef('')
 </script>
@@ -20,11 +20,9 @@ const description = shallowRef('')
     counter="progress"
   >
     <Input
-      :id="field.id"
+      v-bind="{ id: field.id, 'aria-describedby': field.describedBy, 'aria-invalid': field.invalid }"
       v-model="description"
       :maxlength="field.maxlength"
-      :aria-describedby="field.describedBy"
-      :aria-invalid="field.invalid"
     />
   </Field>
 </template>
@@ -44,6 +42,6 @@ const description = shallowRef('')
 
 Счётчик включён в `aria-describedby` вместе с активной подсказкой/ошибкой. Достижение лимита объявляется через отдельный `status`; число не объявляется живым сообщением при каждом нажатии. При 85% появляется цвет предупреждения, при достижении лимита — цвет лимита. Эти состояния не меняют текст, фокус или границу самого инпута. Полоса декоративная, информация доступна текстом. Учитываются reduced motion и forced colors.
 
-Стили находятся в `design-tokens/styles/components.css`. Алиасы `--palm-field-counter-{foreground,track,fill,warning,limit,height}` генерируются из `tokens/components.json` и следуют Midnight/Graphite.
+Подключите `@palmui/tokens/palm.css` и `@palmui/styles/index.css`. При выборочном подключении стили счётчика доступны в `@palmui/styles/field.css`.
 
 В демо Input и PasswordInput включите «Ограничить длину». Появится поле `maxlength` со значением 80. При допустимом лимите настройка `counter` предлагает текст, прогресс или отключение. В режиме маски с `unmask` счётчик скрыт, поскольку в модели хранится строка без разделителей.

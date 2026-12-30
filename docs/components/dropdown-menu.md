@@ -34,7 +34,7 @@ const groups: DropdownMenuGroup[] = [
 
 Меню раскрывается со стороны кнопки или точки вызова и быстрее закрывается. Во время закрытия фокус сразу возвращается к доступным элементам страницы. Настройка `prefers-reduced-motion` отключает переход.
 
-Подключите `dist/palm.css`, `styles/components.css` и `styles/dropdown-menu.css` из репозитория токенов. В демо оба способа открытия доступны в разделе `#dropdown-menu`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/popover/dropdown-menu.css`. В демо оба способа открытия доступны в разделе `#dropdown-menu`.
 
 ## Vanilla JS
 

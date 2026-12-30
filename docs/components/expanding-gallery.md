@@ -24,7 +24,7 @@ const items: ExpandingGalleryItem[] = [
 - `orientation` принимает `horizontal` или `vertical`. Горизонтальные панели складываются в колонку при ширине контейнера меньше 29 rem.
 - `animate` управляет переходами. При `prefers-reduced-motion: reduce` панели меняют размер сразу.
 
-Подключите сгенерированные токены и `styles/expanding-gallery.css`. В демонстрации использованы фотографии парусников с [Unsplash](https://unsplash.com/s/photos/sailboats).
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/media/expanding-gallery.css`. В демонстрации использованы фотографии парусников с [Unsplash](https://unsplash.com/s/photos/sailboats).
 
 ## Vanilla JS
 

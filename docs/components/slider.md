@@ -24,4 +24,4 @@ const price = shallowRef<readonly number[]>([200, 800])
 - Стрелки меняют значение. Shift со стрелкой или Page Up и Page Down в `track` используют десять шагов. Home и End переводят к доступным границам. `commit` в `track` срабатывает после завершения изменения.
 - `name` и `form` подключают ползунок к форме. Для нескольких бегунков значения отправляются полями `name[]` в порядке возрастания.
 
-Подключите `dist/palm.css` и `styles/slider.css` из репозитория токенов. Демо доступно в разделе `#slider`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/slider/slider.css`. Демо доступно в разделе `#slider`.

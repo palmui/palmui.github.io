@@ -37,4 +37,4 @@ const options = [
 
 `:animate="false"` отключает пружинный отклик. Системная настройка уменьшенного движения отключает анимации автоматически.
 
-Подключите `dist/palm.css` и `styles/choice-chips.css` из репозитория токенов. Демо доступно в разделе `#choice-chips`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/choice/choice-chips.css`. Демо доступно в разделе `#choice-chips`.

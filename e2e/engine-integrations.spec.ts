@@ -120,6 +120,24 @@ for (const renderer of ['vue', 'vanilla']) {
     await page.goto('/?renderer=' + renderer + '&layout=playlist&timeline=waveform#audio-player')
     const player = page.locator('.preview-example .audio-player')
     const play = player.locator('.audio-player__button--primary')
+    // The pinned engine renders absolute amplitudes. Pulse study has 80 bins
+    // of 2,400 PCM frames. Its quiet and loud bins must retain that scale.
+    const waveform = player.locator('.audio-player__waveform > svg')
+    await expect(waveform).toBeVisible()
+    await expect(waveform).toHaveAttribute('viewBox', '0 0 320 100')
+    const bars = await waveform.locator('rect').evaluateAll(rects => rects.map(rect => ({
+      height: Number(rect.getAttribute('height')), y: Number(rect.getAttribute('y')),
+      pixels: rect.getBoundingClientRect().height,
+    })))
+    expect(bars).toHaveLength(80)
+    const svgHeight = (await waveform.boundingBox())!.height
+    expect(Math.max(...bars.map(bar => bar.height))).toBeCloseTo(94 * 9000 / 32768, 4)
+    for (const [index, peak] of [[14, 2601], [31, 9000]] as const) {
+      const expected = 94 * peak / 32768
+      expect(bars[index]!.height).toBeCloseTo(expected, 4)
+      expect(bars[index]!.y).toBeCloseTo((100 - expected) / 2, 4)
+      expect(bars[index]!.pixels).toBeCloseTo(svgHeight * expected / 100, 1)
+    }
     await expect(play).toBeEnabled()
     await expect(player.getByRole('slider', { name: 'Seek', exact: true })).toBeEnabled()
     await play.click()
@@ -147,4 +165,46 @@ for (const renderer of ['vue', 'vanilla']) {
     await page.evaluate(() => { location.hash = 'buttons' })
     await expect(player).toHaveCount(0)
   })
+}
+
+for (const renderer of ['vue', 'vanilla']) {
+  for (const duration of [0, 1500]) {
+    test('modal validation keeps feedback inside the dialog ' + renderer + ' duration ' + duration, async ({ page }) => {
+      await page.goto('/?renderer=' + renderer + '&tone=error&message=Page+notice&duration=' + duration + '#notifications')
+      const show = page.getByTestId('show-notification')
+      await expect(show).toBeVisible()
+      // Exercise the real gallery adapter while a native modal isolates its body portal.
+      await show.evaluate(trigger => {
+        const dialog = document.createElement('dialog')
+        dialog.innerHTML = '<button>Validate</button><p role="status"></p><button>Close dialog</button>'
+        dialog.querySelector('button')!.onclick = () => {
+          dialog.querySelector('p')!.textContent = 'Check the form'
+          ;(trigger as HTMLButtonElement).click()
+        }
+        dialog.querySelector<HTMLButtonElement>('button:last-child')!.onclick = () => dialog.close()
+        document.body.append(dialog)
+        dialog.showModal()
+      })
+      const dialog = page.locator('dialog:modal')
+      const notice = page.locator('.notify.palm-ui-notification')
+      await dialog.getByRole('button', { name: 'Validate' }).press('Enter')
+      await expect(notice).toContainText('Page notice')
+      await expect(dialog.getByRole('status')).toHaveText('Check the form')
+      const close = dialog.getByRole('button', { name: 'Close dialog' })
+      await page.keyboard.press('Tab')
+      await expect(close).toBeFocused()
+      expect(await notice.evaluate(el => {
+        const rect = el.getBoundingClientRect()
+        return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))
+      })).toBe(false)
+      if (duration) await expect(notice).toHaveCount(0)
+      await expect(dialog.getByRole('status')).toHaveText('Check the form')
+      await close.press('Enter')
+      await expect(dialog).toHaveCount(0)
+      if (!duration) {
+        await notice.getByRole('button', { name: 'Close notification' }).click()
+        await expect(notice).toHaveCount(0)
+      }
+    })
+  }
 }

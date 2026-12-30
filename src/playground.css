@@ -153,6 +153,9 @@
   --palm-field-appearance-hover: var(--palm-field-hover-page);
   --palm-field-appearance-focus: var(--palm-field-focus-page);
 }
+@media (forced-colors: active) {
+  .preview-tools button[aria-pressed=true] { border: 2px solid ButtonText; }
+}
 @media (forced-colors: none) {
   [data-palm-theme="paper"] .prop-row > :is(.prop-input-editor, .palm-ui-selectbox) {
     --palm-radius-control: var(--palm-radius-md);

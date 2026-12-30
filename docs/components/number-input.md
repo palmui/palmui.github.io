@@ -7,14 +7,15 @@
 import { shallowRef } from 'vue'
 import { Field, NumberInput } from '@palmui/vue-forms'
 
-const quantity = shallowRef<number | null | undefined>(2)
+const quantity = shallowRef<number | null>(2)
 </script>
 
 <template>
   <Field v-slot="field" label="Количество" hint="От 0 до 10">
     <NumberInput
       :id="field.id"
-      v-model="quantity"
+      :model-value="quantity"
+      @update:model-value="quantity = $event ?? null"
       name="quantity"
       :min="0"
       :max="10"

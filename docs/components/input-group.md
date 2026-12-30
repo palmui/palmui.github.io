@@ -13,8 +13,9 @@ const domain = shallowRef('example.com')
   <InputGroup label="Адрес сайта">
     <template #start><span class="palm-ui-input-group__addon">https://</span></template>
     <template #default="{ id, describedBy, invalid, disabled, readonly, required }">
-      <Input :id="id" v-model="domain" name="domain" :aria-describedby="describedBy"
-        :aria-invalid="invalid" :disabled="disabled" :readonly="readonly" :required="required" />
+      <Input v-model="domain" name="domain"
+        v-bind="{ id, 'aria-describedby': describedBy, 'aria-invalid': invalid }"
+        :disabled="disabled" :readonly="readonly" :required="required" />
     </template>
   </InputGroup>
 </template>
@@ -23,7 +24,7 @@ const domain = shallowRef('example.com')
 - Слоты `start` и `end` принимают текст, иконку, кнопку или `Select`. Используйте `palm-ui-input-group__addon` для текста и иконок, `palm-ui-input-group__action` для нативной кнопки.
 - `showDividers` по умолчанию показывает внутренние разделители. Передайте `:show-dividers="false"`, чтобы скрыть их и сохранить общую рамку.
 - Слот по умолчанию получает `id`, `describedBy`, `invalid`, `required`, `disabled` и `readonly`. Свяжите их с редактором, а `readonly` также привяжите к действиям, изменяющим значение. Нативные элементы группы блокируются через `fieldset`, если задан `disabled`.
-- `appearance` и `size` управляют общей рамкой. Подключите `styles/forms.css` вместе со стилями используемых контролов.
+- `appearance` и `size` управляют общей рамкой. Подключите `@palmui/forms/forms.css` вместе со стилями используемых контролов.
 
 ## Vanilla
 

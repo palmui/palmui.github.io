@@ -15,7 +15,7 @@ const items: TreeNode[] = [
     { id: 'api', label: 'API' },
   ] },
 ]
-const checked = shallowRef<readonly string[]>(['api'])
+const checked = shallowRef<readonly string[] | undefined>(['api'])
 </script>
 
 <template>

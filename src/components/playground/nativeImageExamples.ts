@@ -1,6 +1,6 @@
 import { mountImageColorReveal, mountExpandingGallery, type ImageColorRevealBinding, type ExpandingGalleryBinding } from '@palmui/media'
 import { example, escape, json, type NativeExample } from './nativeExampleFactory'
-import { posterImages } from './imageColorRevealExample'
+import { posterImages, posterSetup } from './imageColorRevealExample'
 import { expandingGalleryExample } from './expandingGalleryExample'
 import type { PlaygroundValues, PropValue } from './types'
 
@@ -14,6 +14,7 @@ export function nativeImageColorRevealExample(values:PlaygroundValues,t:Translat
   const code=[
     '// Demo layout only; component styles come from @palmui/media.',
     'const style = document.createElement("style"); style.textContent = '+json(demoCss)+'; root.append(style)',
+    '// ' + t(posterSetup),
     'const images = '+json(posterImages),
     'const bindings = images.map((image,index) => mountImageColorReveal(el("poster-"+index), {...image, animate:'+json(animate)+'}))',
     '// bindings.forEach(binding => binding.destroy()) when unmounting',

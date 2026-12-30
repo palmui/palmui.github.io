@@ -14,8 +14,9 @@ test('integrations remain discoverable through the normal component catalog', as
   await home.locator('.home-discover > a').click()
   await expect(page.locator('.gallery-sidebar')).toBeAttached()
   for (const [id, title] of integrations) {
-    const link = page.locator('.gallery-sidebar').locator('a[href="#' + id + '"]')
+    const link = page.locator('.gallery-sidebar').locator('a[href$="#' + id + '"]')
     await expect(link).toHaveText(title)
+    await expect(link).toHaveJSProperty('href', new URL('/#' + id, page.url()).href)
     if (await page.evaluate(() => matchMedia('(max-width: 900px)').matches)) {
       const toggle = page.locator('.sidebar-toggle')
       await expect(toggle).toHaveAttribute('aria-expanded', 'false')

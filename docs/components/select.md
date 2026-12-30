@@ -5,8 +5,8 @@ Select перенесён из [Shelamkoff/blog](https://github.com/Shelamkoff/b
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { Select } from '@palmui/vue-select'
-const project = shallowRef<string | number | null>(null)
+import { Select, type SelectModelValue } from '@palmui/vue-select'
+const project = shallowRef<SelectModelValue>(null)
 const options = [{ value: 'kit', label: 'Palm UI' }, { value: 'site', label: 'Сайт' }]
 </script>
 

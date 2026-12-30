@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useGalleryPreferences } from '../../data/galleryPreferences'
+import { useGalleryPreferences, type GalleryNotice } from '../../data/galleryPreferences'
 import PlaygroundCode from './PlaygroundCode.vue'
 import { exampleCode } from './code'
 import { supportsNative } from './nativeSupport'
@@ -8,7 +8,7 @@ import { useNativeExampleFactory } from './useNativeExampleFactory'
 import type { PlaygroundDefinition, PlaygroundValues, PreviewEnvironment } from './types'
 
 const { definition, values, radius } = defineProps<{ definition: PlaygroundDefinition; values: PlaygroundValues; radius: PreviewEnvironment['radius'] }>()
-const emit = defineEmits<{ notify: [message: string] }>()
+const emit = defineEmits<{ notify: [message: GalleryNotice] }>()
 const { t, language } = useGalleryPreferences()
 const native = computed(() => values.renderer === 'vanilla' && supportsNative(definition.id))
 const { loaded, failed, retry } = useNativeExampleFactory(() => native.value ? definition.id : undefined)

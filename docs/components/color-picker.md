@@ -10,7 +10,7 @@ const color = shallowRef<string | null>('#7c5cff')
 </script>
 
 <template>
-  <ColorPicker v-model="color" label="Цвет" locale="ru" clearable />
+  <ColorPicker :model-value="color" @update:model-value="color = $event ?? null" label="Цвет" locale="ru" clearable />
 </template>
 ```
 
@@ -26,4 +26,4 @@ const picker = mountColorPicker(document.querySelector('#color'), {
 // picker.destroy()
 ```
 
-Проверенный архив движка `@shelamkoff/color-picker` 1.0.0 хранится в [palmui/color-picker](https://github.com/palmui/color-picker/tree/main/vendor). Изменение значения через update не отправляет пользовательское событие.
+Адаптер требует `@shelamkoff/color-picker` версии `^1.1.0`. Для установки проверенной в галерее версии выполните `npm install @shelamkoff/color-picker@1.1.0`. Изменение значения через `update` не отправляет пользовательское событие.

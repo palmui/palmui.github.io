@@ -1,3 +1,8 @@
+/** Fresh component links must not inherit another preview's query in a new tab. */
+export function componentHref(id: string) {
+  return window.location.pathname + '#' + id
+}
+
 /** Translate bookmarked demo routes into options on their canonical page. */
 export function resolvePlaygroundRoute(url: URL) {
   const params = url.searchParams

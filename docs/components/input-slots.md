@@ -12,7 +12,8 @@ const query = shallowRef('')
 
 <template>
   <Field v-slot="field" label="Поиск">
-    <Input :id="field.id" v-model="query" :aria-describedby="field.describedBy" :aria-invalid="field.invalid">
+    <Input v-model="query"
+      v-bind="{ id: field.id, 'aria-describedby': field.describedBy, 'aria-invalid': field.invalid }">
       <template #leading><IconSearch :size="16" aria-hidden="true" /></template>
       <template #trailing="{ disabled, readonly, focus }">
         <button type="button" class="palm-ui-input-action" aria-label="Очистить поиск"

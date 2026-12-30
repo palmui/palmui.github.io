@@ -16,7 +16,7 @@ import { countrySelectValue, suggestedTimeZones, timeZoneExampleDate } from './l
 import { videoEmbedExample } from './videoEmbedExample'
 import { publicationDetails, videoCardLabels } from './videoCardExample'
 import { videoPlaylistExample, videoPlaylistItems } from './videoPlaylistExample'
-import { posterImages } from './imageColorRevealExample'
+import { posterImages, posterSetup } from './imageColorRevealExample'
 import { expandingGalleryExample } from './expandingGalleryExample'
 import { carouselLabel, carouselLabels, carouselSettings, localizedCarouselItems } from './carouselExample'
 import { searchCards, searchCatalog, searchScopes } from './searchInputExample'
@@ -442,7 +442,7 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
     declarations.push(`const options = ${js(options)} as const`)
     template = '<VideoPlaylist v-model="value" :items="items" v-bind="options" />'
   } else if (id === 'image-color-reveal') {
-    declarations.push(`const image = ${js(posterImages[0])}`)
+    declarations.push('// ' + t(posterSetup), `const image = ${js(posterImages[0])}`)
     template = component('ImageColorReveal', ['animate'], 'v-bind="image"')
   } else if (id === 'expanding-gallery') {
     const example = expandingGalleryExample(values, t)

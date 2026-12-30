@@ -29,4 +29,4 @@ const compact = shallowRef(false)
 - `side` выбирает сторону, `align` выравнивает панель вдоль кнопки. При нехватке места панель меняет сторону и ограничивает высоту. Ширина настраивается переменной `--palm-ui-popover-width`.
 - При открытии фокус переходит на панель. `initialFocus` принимает CSS-селектор или функцию, возвращающую элемент внутри панели. Escape и закрытие из панели возвращают фокус кнопке. Клик и уход фокуса наружу закрывают панель по умолчанию. За это отвечает `closeOnOutside`.
 
-Подключите `dist/palm.css`, `styles/components.css` и `styles/popover.css` из токенов. Демо `#popover`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/popover/popover.css`. Демо `#popover`.

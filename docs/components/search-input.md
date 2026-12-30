@@ -15,7 +15,7 @@ const results = computed(() => components.filter(item => item.toLowerCase().incl
 </script>
 
 <template>
-  <SearchInput v-model="query" label="Поиск компонентов" name="q">
+  <SearchInput v-model="query" label="Поиск компонентов" v-bind="{ name: 'q' }">
     <template #clear>Очистить</template>
     <template #dropdown="{ close }">
       <ul v-if="results.length">
@@ -38,7 +38,7 @@ const results = computed(() => components.filter(item => item.toLowerCase().incl
 - Передавайте `:loading="pending"` на время асинхронного поиска. Лупа или содержимое `#leading` временно заменяется индикатором. `loadingLabel` настраивает текст для скринридера.
 - `appearance` и `size` используют общие стили полей. Атрибуты `name`, `form`, `id` и ARIA передаются нативному полю. Через ref доступны `focus()` и `select()`.
 
-Подключите `dist/palm.css`, `styles/components.css` и `styles/search-input.css`. В демо `#search-input` формат «Карточки» показывает секции «Видео», «Статьи» и «Пользователи». Для видео используется [VideoCard](video-card.md). Включите «Фильтры поиска» для множественного выбора областей. При пустом выборе или выборе всех чипов поиск идёт по всем областям.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/forms/styles.css`. В демо `#search-input` формат «Карточки» показывает секции «Видео», «Статьи» и «Пользователи». Для видео используется [VideoCard](video-card.md). Включите «Фильтры поиска» для множественного выбора областей. При пустом выборе или выборе всех чипов поиск идёт по всем областям.
 
 ## Vanilla JavaScript
 

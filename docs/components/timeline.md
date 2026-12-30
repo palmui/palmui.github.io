@@ -22,7 +22,7 @@ const items: TimelineEvent[] = [
 - `details` раскрывается по нажатию на заголовок. Для собственного слота `details` задайте событию `expandable: true`. Начальный набор задаётся `defaultExpandedKeys`, управляемый — `v-model:expanded-keys`.
 - Слоты `marker`, `title`, `description`, `details`, `empty` и `footer` позволяют менять содержимое. `hasMore` показывает кнопку с событием `load-more`, а `loading` показывает статус загрузки.
 
-Подключите `dist/palm.css`, `styles/components.css` и `@palmui/feedback/timeline.css` из токенов. Пример доступен в песочнице `#timeline`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/feedback/timeline.css`. Пример доступен в песочнице `#timeline`.
 
 
 Общие стили и независимые модели поставляются через `@palmui/feedback`; Vue-компоненты — через `@palmui/vue-feedback`.

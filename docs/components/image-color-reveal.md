@@ -17,7 +17,7 @@ import { ImageColorReveal } from '@palmui/vue-media'
 - `aspectRatio` принимает пропорции CSS, по умолчанию `2 / 3`. `position` задаёт кадрирование через `object-position`.
 - `animate` управляет переходами. Компонент также учитывает `prefers-reduced-motion`.
 
-Подключите сгенерированные токены и `styles/image-color-reveal.css`.
+Подключите `@palmui/tokens/palm.css`, `@palmui/styles/index.css` и `@palmui/media/image-color-reveal.css`.
 
 ## Vanilla JS
 

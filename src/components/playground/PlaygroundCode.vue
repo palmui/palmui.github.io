@@ -1,26 +1,32 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { IconCheck, IconCopy } from '@tabler/icons-vue'
 import IconButton from '../ui/IconButton.vue'
 import type { highlightVue } from './highlightVue'
-import { useGalleryPreferences } from '../../data/galleryPreferences'
+import { useGalleryPreferences, type GalleryNotice } from '../../data/galleryPreferences'
 
 const { source, language = 'vue' } = defineProps<{ source: string; language?: 'vue' | 'javascript' }>()
-const emit = defineEmits<{ notify: [message: string] }>()
+const emit = defineEmits<{ notify: [message: GalleryNotice] }>()
 const { t } = useGalleryPreferences()
 const tokenize = shallowRef<typeof highlightVue>()
 const copied = shallowRef(false)
 
-watch(() => source, () => { copied.value = false })
+let attempt = 0
+watch(() => source, () => { attempt++; copied.value = false })
+onBeforeUnmount(() => { attempt++ })
 
 async function copyCode() {
+  const current = ++attempt
   const text = source
   try {
     await navigator.clipboard.writeText(text)
-    copied.value = text === source
+    if (current !== attempt || text !== source) return
+    copied.value = true
     emit('notify', language === 'vue' ? 'Vue-пример скопирован' : 'Пример JavaScript скопирован')
   } catch {
-    emit('notify', 'Не удалось скопировать. Выделите и скопируйте код вручную.')
+    if (current !== attempt || text !== source) return
+    copied.value = false
+    emit('notify', { error: 'Не удалось скопировать. Выделите и скопируйте код вручную.' })
   }
 }
 
