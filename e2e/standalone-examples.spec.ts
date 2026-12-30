@@ -711,3 +711,132 @@ test('RouteProgress transfers focus between the available commands', async ({ pa
   }
   await exerciseConsumers(page, info, [{ id: 'route-progress', params, verify: p => check(p.locator('main'), false) }], 'en')
 })
+
+async function verifyBreadcrumbDialog(scope: Locator, language: 'en' | 'ru') {
+  const en = language === 'en'
+  // Exercise an enclosing consumer's ordinary bubbling keydown listener.
+  await scope.evaluate(root => {
+    const dialog = document.createElement('dialog')
+    root.before(dialog)
+    dialog.append(root)
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.defaultPrevented) dialog.close('outer-escape')
+    })
+    dialog.showModal()
+  })
+  const dialog = scope.locator('..')
+  const summary = scope.locator('summary')
+  const links = scope.locator('details').getByRole('link')
+  await expect(summary).toHaveAccessibleName(en ? 'Show hidden sections' : 'Показать скрытые разделы')
+  await summary.press('Escape')
+  await expect(dialog).toHaveJSProperty('returnValue', 'outer-escape')
+  await dialog.evaluate(element => {
+    const host = element as HTMLDialogElement
+    host.returnValue = ''
+    host.showModal()
+  })
+  await summary.press('Space')
+  await expect(summary).toHaveAttribute('aria-expanded', 'true')
+  await expect(links).toHaveText(en ? ['Documentation', 'Buttons'] : ['Документация', 'Кнопки'])
+  await links.first().press('Escape')
+  await expect(summary).toHaveAttribute('aria-expanded', 'false')
+  await expect(summary).toBeFocused()
+  await expect(dialog).toHaveJSProperty('open', true)
+  await summary.press('Escape')
+  await expect(dialog).toHaveJSProperty('returnValue', 'outer-escape')
+  await expect(dialog).toHaveJSProperty('open', false)
+}
+
+for (const renderer of ['vue', 'vanilla']) {
+  test('breadcrumb only handles Escape while open in ' + renderer, async ({ page }) => {
+    await page.goto('/?variant=dropdown&renderer=' + renderer + '#breadcrumb')
+    const preview = page.locator('.preview-example')
+    await expect(preview.locator('summary')).toBeVisible()
+    await verifyBreadcrumbDialog(preview, 'ru')
+  })
+}
+
+for (const language of ['ru', 'en'] as const) {
+  const en = language === 'en'
+  test('copied breadcrumb only handles Escape while open in ' + language, async ({ page }, info) => {
+    await exerciseConsumers(page, info, [{
+      id: 'breadcrumb', params: { variant: 'dropdown' },
+      async verify(page) { await verifyBreadcrumbDialog(page.locator('#palm-example'), language) },
+    }], language)
+  })
+
+  test('copied localized tabs and tooltips in ' + language, async ({ page }, info) => {
+    const tooltip = (api: string): ConsumerCase => ({
+      id: 'tooltip', params: { api, openDelay: '0' },
+      async verify(page) {
+        const button = page.getByRole('button')
+        await expect(button).toHaveAccessibleName(en ? 'Show tooltip' : 'Показать подсказку')
+        await button.focus()
+        await expect(page.getByRole('tooltip')).toHaveText(en ? 'Available to team members' : 'Доступно участникам команды')
+      },
+    })
+    await exerciseConsumers(page, info, [{
+      id: 'tabs', params: { animateContent: 'false' },
+      async verify(page) {
+        const tabs = page.getByRole('tab')
+        const panel = page.getByRole('tabpanel')
+        await expect(panel.getByRole('heading')).toHaveText(en ? 'Project overview' : 'Обзор проекта')
+        await expect(panel.getByRole('listitem')).toHaveText(en
+          ? ['Vue components', 'Shared tokens', 'Keyboard navigation']
+          : ['Компоненты Vue', 'Единые токены', 'Управление клавиатурой'])
+        await tabs.first().press('ArrowRight')
+        await expect(panel.getByRole('heading')).toHaveText(en ? 'Project settings' : 'Настройки проекта')
+        await expect(panel.getByRole('paragraph')).toHaveText(en ? 'Choose how your workspace behaves.' : 'Выберите, как работает ваше пространство.')
+        for (const name of en ? ['Notifications', 'Autosave'] : ['Уведомления', 'Автосохранение']) {
+          const toggle = panel.getByRole('switch', { name, exact: true })
+          await expect(toggle).toBeChecked()
+          await toggle.press('Space')
+          await expect(toggle).not.toBeChecked()
+        }
+        await tabs.nth(1).press('ArrowRight')
+        await expect(panel.getByRole('heading')).toHaveText(en ? 'Change history' : 'История изменений')
+        await expect(panel.getByRole('listitem')).toHaveText(en
+          ? ['Added input components', 'Updated design tokens', 'Added keyboard navigation']
+          : ['Добавлены компоненты ввода', 'Обновлены токены оформления', 'Настроена клавиатурная навигация'])
+      },
+    }, tooltip('component'), tooltip('directive')], language, ['vue'])
+  })
+
+  test('copied localized disclosure, currency and clear controls in ' + language, async ({ page }, info) => {
+    await exerciseConsumers(page, info, [{
+      id: 'collapsible', params: { open: 'true', animate: 'false' },
+      async verify(page) {
+        const input = page.getByRole('textbox')
+        await expect(input).toHaveAccessibleName(en ? 'Project name' : 'Название проекта')
+        const toggle = page.getByRole('button', { name: en ? 'Project settings' : 'Параметры проекта' })
+        await toggle.press('Space')
+        await expect(input).toBeHidden()
+        await toggle.press('Enter')
+        await expect(input).toBeVisible()
+      },
+    }, {
+      id: 'swap-panel', params: { animate: 'false' },
+      async verify(page) {
+        const labels = en ? ['Euro', 'US dollar'] : ['Евро', 'Доллар США']
+        const fields = page.locator('input:not([type=hidden])')
+        const swap = page.getByRole('button')
+        for (const [key, order] of [['', [0, 1]], ['Enter', [1, 0]], ['Space', [0, 1]]] as const) {
+          if (key) await swap.press(key)
+          for (const [index, original] of order.entries()) {
+            await expect(fields.nth(index)).toHaveAccessibleName(labels[original])
+            await expect(fields.nth(index)).toHaveValue(original ? /^125([.,]00)?$/ : /^100([.,]00)?$/)
+          }
+        }
+      },
+    }, {
+      id: 'fields', params: { control: 'input', trailing: 'clear', value: 'Demo' },
+      async verify(page) {
+        const field = page.getByRole('textbox')
+        await expect(field).toHaveValue('Demo')
+        await page.getByRole('button', { name: en ? 'Clear field' : 'Очистить поле' }).press('Space')
+        await expect(field).toHaveValue('')
+        await expect(field).toBeFocused()
+      },
+    }], language, ['vue'])
+  })
+}

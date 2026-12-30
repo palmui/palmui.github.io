@@ -507,7 +507,7 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
       }
       if (activeKeys.has('trailing') && str('trailing') !== 'none' && str('trailing')) {
         if (str('trailing') === 'info') { glyphs.push('IconInfoCircle'); slots.push('<template #trailing><IconInfoCircle :size="16" aria-hidden="true" /></template>') }
-        else { glyphs.push('IconX'); slots.push(`<template #trailing="{ disabled, readonly, focus }"><button type="button" class="palm-ui-input-action" aria-label="Очистить поле" :disabled="disabled || readonly" @click="value = ''; focus()"><IconX :size="16" aria-hidden="true" /></button></template>`) }
+        else { glyphs.push('IconX'); slots.push(`<template #trailing="{ disabled, readonly, focus }"><button type="button" class="palm-ui-input-action" aria-label="${html(t('Очистить поле'))}" :disabled="disabled || readonly" @click="value = ''; focus()"><IconX :size="16" aria-hidden="true" /></button></template>`) }
       }
       if (glyphs.length) extraImports = `import { ${glyphs.join(', ')} } from '@tabler/icons-vue'\n`
       input = component('Input', ['type', 'disabled', 'readonly', 'required', 'placeholder', 'mask', 'unmask'], limitedBinding, slots.length ? slots.join('') : undefined)
@@ -687,11 +687,11 @@ const groups = computed(() => scopes
     declarations.push(`const options = ${js(options)} as const`)
     if (values.api === 'directive') {
       imports.add('vTooltip')
-      template = '<button v-tooltip="options" type="button" class="palm-ui-button palm-ui-button--secondary">Показать подсказку</button>'
+      template = `<button v-tooltip="options" type="button" class="palm-ui-button palm-ui-button--secondary">${html(t('Показать подсказку'))}</button>`
     } else {
       imports.add('Tooltip')
       imports.add('Button')
-      template = '<Tooltip v-bind="options">\n  <Button variant="secondary">Показать подсказку</Button>\n</Tooltip>'
+      template = `<Tooltip v-bind="options">\n  <Button variant="secondary">${html(t('Показать подсказку'))}</Button>\n</Tooltip>`
     }
   } else if (id === 'collapsible') {
     vue.add('shallowRef')
@@ -699,7 +699,7 @@ const groups = computed(() => scopes
     imports.add('Input')
     declarations.push(`const open = shallowRef(${values.open === true})`, "const project = shallowRef('Palm UI')")
     template = component('Collapsible', ['label', 'disabled', 'animate'], 'v-model:open="open"', [
-      '\n  <Field v-slot="{ id }" label="Название проекта">',
+      `\n  <Field v-slot="{ id }" label="${html(t('Название проекта'))}">`,
       '    <Input :id="id" v-model="project" />',
       '  </Field>\n',
     ].join('\n'))
@@ -725,8 +725,8 @@ const groups = computed(() => scopes
       'const dollars = shallowRef<number | null>(125)',
     )
     template = component('SwapPanel', ['disabled', 'animate'], 'v-model:swapped="swapped"', [
-      '\n  <template #first><CurrencyInput v-model="euros" label="Евро" currency="EUR" /></template>',
-      '\n  <template #second><CurrencyInput v-model="dollars" label="Доллар США" currency="USD" /></template>\n',
+      `\n  <template #first><CurrencyInput v-model="euros" label="${html(t('Евро'))}" currency="EUR" /></template>`,
+      `\n  <template #second><CurrencyInput v-model="dollars" label="${html(t('Доллар США'))}" currency="USD" /></template>\n`,
     ].join(''))
   } else if (id === 'rating-picker') {
     vue.add('shallowRef')
@@ -823,8 +823,8 @@ const groups = computed(() => scopes
       middle = '<BreadcrumbItem><BreadcrumbEllipsis /></BreadcrumbItem>'
       if (str('variant') === 'dropdown') {
         vue.add('useTemplateRef'); vue.add('shallowRef'); vue.add('onMounted'); vue.add('onScopeDispose')
-        declarations.push(`const menu = useTemplateRef<HTMLDetailsElement>('menu')\nconst expanded = shallowRef(false)\nfunction close(focus = true) { expanded.value = false; if (menu.value?.open) { menu.value.open = false; if (focus) menu.value.querySelector('summary')?.focus() } }\nfunction focusOut(event: FocusEvent) { if (!menu.value?.contains(event.relatedTarget as Node | null)) close(false) }\nfunction outside(event: PointerEvent) { if (!menu.value?.contains(event.target as Node)) close(false) }\nlet documentOwner: Document | undefined\nonMounted(() => { documentOwner = menu.value?.ownerDocument; documentOwner?.addEventListener('pointerdown', outside, true) })\nonScopeDispose(() => documentOwner?.removeEventListener('pointerdown', outside, true))`)
-        middle = `<BreadcrumbItem><details ref="menu" class="palm-ui-breadcrumb-disclosure" @keydown.esc.stop.prevent="close()" @focusout="focusOut" @toggle="expanded = !!menu?.open"><summary role="button" aria-label="Показать скрытые разделы" :aria-expanded="expanded"><BreadcrumbEllipsis /></summary><ul><li><BreadcrumbLink href="#docs" @click="close()">Документация</BreadcrumbLink></li><li><BreadcrumbLink href="#buttons" @click="close()">Кнопки</BreadcrumbLink></li></ul></details></BreadcrumbItem>`
+        declarations.push(`const menu = useTemplateRef<HTMLDetailsElement>('menu')\nconst expanded = shallowRef(false)\nfunction close(focus = true) { expanded.value = false; if (menu.value?.open) { menu.value.open = false; if (focus) menu.value.querySelector('summary')?.focus() } }\nfunction onEscape(event: KeyboardEvent) {\n  if (!menu.value?.open) return\n  event.preventDefault()\n  event.stopPropagation()\n  close()\n}\nfunction focusOut(event: FocusEvent) { if (!menu.value?.contains(event.relatedTarget as Node | null)) close(false) }\nfunction outside(event: PointerEvent) { if (!menu.value?.contains(event.target as Node)) close(false) }\nlet documentOwner: Document | undefined\nonMounted(() => { documentOwner = menu.value?.ownerDocument; documentOwner?.addEventListener('pointerdown', outside, true) })\nonScopeDispose(() => documentOwner?.removeEventListener('pointerdown', outside, true))`)
+        middle = `<BreadcrumbItem><details ref="menu" class="palm-ui-breadcrumb-disclosure" @keydown.esc="onEscape" @focusout="focusOut" @toggle="expanded = !!menu?.open"><summary role="button" aria-label="${html(t('Показать скрытые разделы'))}" :aria-expanded="expanded"><BreadcrumbEllipsis /></summary><ul><li><BreadcrumbLink href="#docs" @click="close()">${html(t('Документация'))}</BreadcrumbLink></li><li><BreadcrumbLink href="#buttons" @click="close()">${html(t('Кнопки'))}</BreadcrumbLink></li></ul></details></BreadcrumbItem>`
       }
       middle += `\n    ${separator}\n    `
     }
@@ -835,9 +835,9 @@ const groups = computed(() => scopes
     declarations.push('const notifications = shallowRef(true)', 'const autosave = shallowRef(true)')
     template = component('Tabs', ['label', 'variant', 'size', 'fullWidth', 'animateContent'], `${model()} :items="items" v-slot="{ value: tab }"`, `
   <section style="min-height: 272px; padding-block: 12px">
-    <template v-if="tab === 'overview'"><h2>Обзор проекта</h2><p>{{ text }}</p><ul><li>Компоненты Vue</li><li>Единые токены</li><li>Управление клавиатурой</li></ul></template>
-    <template v-else-if="tab === 'settings'"><h2>Настройки проекта</h2><p>Выберите, как работает ваше пространство.</p><div style="display: grid; gap: 24px"><Switch v-model="notifications" label="Уведомления" /><Switch v-model="autosave" label="Автосохранение" /></div></template>
-    <template v-else><h2>История изменений</h2><ul><li>Добавлены компоненты ввода</li><li>Обновлены токены оформления</li><li>Настроена клавиатурная навигация</li></ul></template>
+    <template v-if="tab === 'overview'"><h2>${html(t('Обзор проекта'))}</h2><p>{{ text }}</p><ul><li>${html(t('Компоненты Vue'))}</li><li>${html(t('Единые токены'))}</li><li>${html(t('Управление клавиатурой'))}</li></ul></template>
+    <template v-else-if="tab === 'settings'"><h2>${html(t('Настройки проекта'))}</h2><p>${html(t('Выберите, как работает ваше пространство.'))}</p><div style="display: grid; gap: 24px"><Switch v-model="notifications" label="${html(t('Уведомления'))}" /><Switch v-model="autosave" label="${html(t('Автосохранение'))}" /></div></template>
+    <template v-else><h2>${html(t('История изменений'))}</h2><ul><li>${html(t('Добавлены компоненты ввода'))}</li><li>${html(t('Обновлены токены оформления'))}</li><li>${html(t('Настроена клавиатурная навигация'))}</li></ul></template>
   </section>
 `)
   } else if (id === 'switcher' || id === 'checkbox') {

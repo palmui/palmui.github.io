@@ -18,6 +18,12 @@ const separator = computed(() => text('separator') === 'slash' ? IconSlash : tex
 const root = useTemplateRef<HTMLElement>('root'), disclosure = useTemplateRef<HTMLDetailsElement>('disclosure')
 const expanded = shallowRef(false)
 function close(focus = true) { expanded.value = false; if (disclosure.value?.open) { disclosure.value.open = false; if (focus) disclosure.value.querySelector('summary')?.focus() } }
+function onEscape(event: KeyboardEvent) {
+  if (!disclosure.value?.open) return
+  event.preventDefault()
+  event.stopPropagation()
+  close()
+}
 function focusOut(event: FocusEvent) { if (!disclosure.value?.contains(event.relatedTarget as Node | null)) close(false) }
 useClickOutside(root, () => close(false))
 watch(() => props.values.variant, () => close(false))
@@ -29,7 +35,7 @@ watch(() => props.values.variant, () => close(false))
       <BreadcrumbSeparator><component :is="separator" v-if="separator" :size="16" /></BreadcrumbSeparator>
       <template v-if="text('variant') !== 'basic'">
         <BreadcrumbItem>
-          <details v-if="text('variant') === 'dropdown'" ref="disclosure" class="palm-ui-breadcrumb-disclosure" @keydown.esc.stop.prevent="close()" @focusout="focusOut" @toggle="expanded = !!disclosure?.open">
+          <details v-if="text('variant') === 'dropdown'" ref="disclosure" class="palm-ui-breadcrumb-disclosure" @keydown.esc="onEscape" @focusout="focusOut" @toggle="expanded = !!disclosure?.open">
             <summary role="button" :aria-label="t('Показать скрытые разделы')" :aria-expanded="expanded"><BreadcrumbEllipsis /></summary>
             <ul><li><BreadcrumbLink href="#docs" @click="close()">{{ t('Документация') }}</BreadcrumbLink></li><li><BreadcrumbLink href="#buttons" @click="close()">{{ t('Кнопки') }}</BreadcrumbLink></li></ul>
           </details>

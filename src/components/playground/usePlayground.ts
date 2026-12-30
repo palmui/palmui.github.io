@@ -22,6 +22,7 @@ export function usePlayground(source: MaybeRefOrGetter<PlaygroundDefinition>) {
   const values = reactive<PlaygroundValues>({})
   const revision = shallowRef(0)
   let mounted = false, restoring = false
+  let appliedSearch = ''
   function localizedDefaults(variant?: PropValue, locale = language.value): PlaygroundValues {
     const initial = defaultsFor(definition.value)
     if (definition.value.id === 'video-card' && (variant === 'publication' || variant === 'poster')) {
@@ -39,8 +40,9 @@ export function usePlayground(source: MaybeRefOrGetter<PlaygroundDefinition>) {
   }
   function restore() {
     restoring = true
+    if (mounted) appliedSearch = window.location.search
     for (const key of Object.keys(values)) delete values[key]
-    const query = mounted ? new URLSearchParams(window.location.search) : undefined
+    const query = mounted ? new URLSearchParams(appliedSearch) : undefined
     Object.assign(values, localizedDefaults(query?.get('variant')))
     if (query) {
       for (const field of definition.value.controls) {
@@ -101,8 +103,13 @@ export function usePlayground(source: MaybeRefOrGetter<PlaygroundDefinition>) {
       url.searchParams.set(field.key, Array.isArray(value) ? value.join(',') : String(value))
     }
     window.history.replaceState(null, '', url)
+    appliedSearch = url.search
   }, { flush: 'post' })
-  const syncHistory = () => { if (window.location.hash.slice(1) === definition.value.id) restore() }
+  // The app mounts a new playground for a new component. A trailing hashchange
+  // after popstate must not replace that preview and discard its local state.
+  const syncHistory = () => {
+    if (window.location.hash.slice(1) === definition.value.id && window.location.search !== appliedSearch) restore()
+  }
   onMounted(() => { mounted = true; restore(); window.addEventListener('popstate', syncHistory); window.addEventListener('hashchange', syncHistory) })
   onScopeDispose(() => { if (mounted) { window.removeEventListener('popstate', syncHistory); window.removeEventListener('hashchange', syncHistory) } })
   return { definition, values, changedCount, revision, patch, reset, restart }

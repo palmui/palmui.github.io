@@ -17,6 +17,22 @@ async function expectDefaultIcon(page: Page) {
 }
 
 for (const renderer of ['vue', 'vanilla']) {
+  test('history restores different settings for the same component in ' + renderer, async ({ page }) => {
+    await page.goto('/?text=First&renderer=' + renderer + '#buttons')
+    await expect(example(page)).toHaveText('First')
+    await page.evaluate(() => {
+      const url = new URL(location.href)
+      url.searchParams.set('text', 'Second')
+      history.pushState(null, '', url)
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+    await expect(example(page)).toHaveText('Second')
+    await page.goBack()
+    await expect(example(page)).toHaveText('First')
+    await page.goForward()
+    await expect(example(page)).toHaveText('Second')
+  })
+
   test('current catalog link preserves the configured example and history in ' + renderer, async ({ page }) => {
     await page.goto('/?text=Audit%20custom&renderer=' + renderer + '#buttons')
     await expect(example(page)).toHaveText('Audit custom')
