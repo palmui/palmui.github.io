@@ -1,4 +1,5 @@
 import { engineExampleCode } from './engineExampleCode'
+import routeLoadingSource from './useRouteLoading.ts?raw'
 import type { PlaygroundDefinition, PlaygroundValues, PreviewEnvironment, PropValue } from './types'
 import type { GalleryLanguage } from '../../data/galleryPreferences'
 import { inputCounterMode, inputLengthLimit, visibleControls, tonePickerOptions } from './controls'
@@ -21,6 +22,7 @@ import { expandingGalleryExample } from './expandingGalleryExample'
 import { carouselLabel, carouselLabels, carouselSettings, localizedCarouselItems } from './carouselExample'
 import { searchCards, searchCatalog, searchScopes } from './searchInputExample'
 import searchResultGroupStyles from './searchResultGroups.css?raw'
+import lazyTreeStyles from './lazyTreeDemo.css?raw'
 import { calendarMode, dateSelectionCode, datePickerOptions, datePickerValue, periodPickerOptions, periodPickerValue, timePickerOptions, timePickerValue } from './datePickerExample'
 import { avatarGroupExample } from './avatarExample'
 import { profileCardPhoto, profileCardStats } from './profileCardExample'
@@ -144,6 +146,10 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
     if (language === 'en') { declarations.push(`const labels = ${js(treeExampleLabels(t))}`); bindings.push(':labels="labels"') }
     if (values.lazyLoad === true) { imports.add('type TreeLoadContext'); declarations.push(treeDemoLoaderSource(t, true)); bindings.push(':load-children="loadChildren"') }
     if (values.virtualized === true) bindings.push(':virtual="{ height: 320 }"')
+    if (values.virtualized === true && values.lazyLoad === true) {
+      bindings.push('class="lazy-tree-demo"')
+      extraStyles = lazyTreeStyles.trim()
+    }
     template = component('TreeView', ['label', 'selectionMode', 'searchable'], bindings.join(' '))
   } else if (definition.family === 'link') {
     declarations.push(`const label = ${js(str('text'))}`)
@@ -296,11 +302,13 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
     } else if (id === 'spinner') {
       template = component('Spinner', ['label', 'variant', 'size', 'tone', 'active', 'speed', 'delay'])
     } else if (id === 'route-progress') {
-      vue.add('shallowRef')
       imports.add('Button')
-      declarations.push('const loading = shallowRef(false)')
+      declarations.push(routeLoadingSource.replace('export function ', 'function '), 'const { loading, setLoading } = useRouteLoading()')
       template = component('RouteProgress', ['label', 'value', 'delay', 'finishDelay', 'tone'], 'v-model:active="loading"')
-        + `\n<Button @click="loading = true">${html(t('Начать загрузку'))}</Button>\n<Button @click="loading = false">${html(t('Завершить загрузку'))}</Button>`
+        + `\n<div ref="commands">
+  <Button :disabled="loading" @click="setLoading(true)">${html(t('Начать загрузку'))}</Button>
+  <Button :disabled="!loading" @click="setLoading(false)">${html(t('Завершить загрузку'))}</Button>
+</div>`
     } else if (id === 'tour') {
       vue.add('shallowRef')
       imports.add('Button')
@@ -982,7 +990,7 @@ const groups = computed(() => scopes
   const addStyle = (family: string) => requiredStyles.add('@palmui/' + family + '/styles.css')
   if (modalImports.length) addStyle('modal')
   if (formsImports.length) addStyle('forms')
-  if (selectImports.length || formsImports.some(name => ['PhoneInput', 'SearchInput'].includes(name)) || (formsImports.includes('EmailInput') && str('variant') === 'combined')) addStyle('select')
+  if (selectImports.length || formsImports.some(name => ['PhoneInput', 'SearchInput', 'EmailInput'].includes(name))) addStyle('select')
   if (popoverImports.length || formsImports.some(name => ['PhoneInput', 'SearchInput', 'EmailInput'].includes(name))) addStyle('popover')
   const filterImports = [...imports].filter(name => ["compileFilter","emptyFilter","filterOperators","parseFilter","serializeFilter","type FilterCombinator","type FilterExpression","type FilterGroup","type FilterNode","type FilterOperator","type FilterRule","type FilterScalar","type FilterValue","type FilterView"].includes(name))
   for (const name of filterImports) imports.delete(name)

@@ -35,7 +35,10 @@ onMounted(() => {
     const fromBinding=Boolean(dispose&&sameDemo&&changed.every(key=>internal.get(key)===JSON.stringify(next.values[key])))
     internal.clear()
     if(fromBinding)return
-    const structural = (next.id==='fields'&&changed.some(key=>['control','leading','trailing'].includes(key)))||(next.id==='input-group'&&changed.some(key=>['start','end'].includes(key)))
+    const structural = (next.id==='fields'&&changed.some(key=>['control','leading','trailing'].includes(key)))
+      || (next.id==='input-group'&&changed.some(key=>['start','end'].includes(key)))
+      || (next.id==='category-picker'&&changed.includes('example'))
+      || (next.id==='choice-chips'&&changed.includes('mode'))
     if(!structural&&dispose&&previous?.id===next.id&&previous.loaded===next.loaded&&current?.update){current.update(next.values,t,next.locale);return}
     dispose?.();dispose=undefined;current=undefined;host.replaceChildren()
     const example=next.loaded.factory(next.values,t,next.locale,update,message=>emit('notify',message),id=>emit('navigate',id))

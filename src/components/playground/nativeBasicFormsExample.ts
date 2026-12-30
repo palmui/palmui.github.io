@@ -3,6 +3,8 @@ import { mountSelect } from '@palmui/select'
 import { example, json, type NativeExample } from './nativeExampleFactory'
 import { inputCounterMode, inputLengthLimit } from './controls'
 import { glyph } from './nativeGlyphs'
+import { attachTextarea } from './nativeTextarea.mjs'
+import textareaSource from './nativeTextarea.mjs?raw'
 import type { PlaygroundValues, PropValue } from './types'
 
 type Translate = (message:string)=>string
@@ -36,17 +38,16 @@ export function nativeBasicFormsExample(id:string,values:PlaygroundValues,t:Tran
    })
    const initial=settings(values)
    if(values.control==='textarea'){
-     const code='const field = mountField(el("field"), '+json(initial)+')\nconst input = document.createElement("textarea")\ninput.className = "palm-ui-textarea"; input.rows = 4\ninput.id = field.context.id; input.value = '+json(initial.value??'')+'\nfield.control.append(input)\ninput.addEventListener("input", () => { input.value = limitText(input.value, field.context.maxlength); field.update({value:input.value}) })'
+     const code=[
+       textareaSource.replace('export function ', 'function '),
+       'const options = '+json(initial),
+       'const field = mountField(el("field"), options)',
+       'attachTextarea(field, options, limitText)',
+       '// field.destroy() when unmounting',
+     ].join('\n')
      return example('forms',['mountField','limitText'],inputMarkup,code,(_,el)=>{
-       const field=mountField(el('field'),initial),input=field.element.ownerDocument.createElement('textarea')
-       input.className='palm-ui-textarea';input.rows=4;input.id=field.context.id;input.value=initial.value??''
-       input.placeholder=initial.placeholder??'';input.disabled=!!initial.disabled;input.readOnly=!!initial.readonly;input.required=!!initial.required
-       if(field.context.maxlength!==undefined)input.maxLength=field.context.maxlength
-       if(field.context.describedBy)input.setAttribute('aria-describedby',field.context.describedBy)
-       input.setAttribute('aria-invalid',String(field.context.invalid));field.control.append(input)
-       let composing=false,previous=input.value
-       const edit=()=>{if(composing)return;const value=limitText(input.value,field.context.maxlength,previous);input.value=value;previous=value;field.update({value});onUpdate('value',value)}
-       input.addEventListener('compositionstart',()=>{composing=true});input.addEventListener('compositionend',()=>{composing=false;edit()});input.addEventListener('input',edit)
+       const field=mountField(el('field'),initial)
+       attachTextarea(field,initial,limitText,(value:string)=>onUpdate('value',value))
        return ()=>field.destroy()
      })
    }
@@ -65,7 +66,7 @@ export function nativeBasicFormsExample(id:string,values:PlaygroundValues,t:Tran
    const setup='const binding = mountInputField(el("field"), {...'+json(initial)+',onChange:value=>console.log(value)})\n'
      +'const template = document.createElement("template")\nconst node = html => { template.innerHTML = html; return template.content.firstChild }\n'
      +'const leading = '+(startMarkup? 'node('+json(startMarkup)+')':'null')+'\n'
-     +(trailing==='clear'?'const trailing = document.createElement("button"); trailing.type = "button"; trailing.className = "palm-ui-input-action"; trailing.setAttribute("aria-label", '+json(t('Очистить поле'))+'); trailing.append(node('+json(endMarkup)+')); trailing.addEventListener("click",()=>{binding.update({value:""});binding.focus()})\n':'const trailing = '+(endMarkup?'node('+json(endMarkup)+')':'null')+'\n')
+     +(trailing==='clear'?'const trailing = document.createElement("button"); trailing.type = "button"; trailing.disabled = '+json(Boolean(initial.disabled||initial.readonly))+'; trailing.className = "palm-ui-input-action"; trailing.setAttribute("aria-label", '+json(t('Очистить поле'))+'); trailing.append(node('+json(endMarkup)+')); trailing.addEventListener("click",()=>{binding.update({value:""});binding.focus()})\n':'const trailing = '+(endMarkup?'node('+json(endMarkup)+')':'null')+'\n')
      +'binding.setAdornments(leading,trailing)\n// binding.destroy()'
    let binding:ReturnType<typeof mountInputField>|undefined,clear:HTMLButtonElement|undefined
    return {...example('forms',['mountInputField'],inputMarkup,setup,(_,el)=>{
@@ -83,14 +84,29 @@ export function nativeBasicFormsExample(id:string,values:PlaygroundValues,t:Tran
  if(id==='input-group'){
    const settings=(v:PlaygroundValues):InputGroupOptions=>({...metadata(v),showDividers:flag(v,'showDividers'),onChange:value=>onUpdate('value',value)})
    const initial=settings(values),start=text(values,'start'),end=text(values,'end')
+   const protocolOptions={
+     options:[{value:'https://',label:'https://'},{value:'http://',label:'http://'}],
+     modelValue:'https://',placeholder:t('Протокол'),searchable:false,clearable:false,toggleSelect:false,
+     disabled:!!initial.disabled||!!initial.readonly,
+   }
    const setup=[
-     'const group = mountInputGroup(el("field"), {...'+json(initial)+',onChange:value=>console.log(value)})',
+     'const options = '+json(initial),
      'const node = (tag, cls, html) => {const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e}',
      'const start = '+(start==='none'?'null':start==='select'?'document.createElement("div")':'node("span","palm-ui-input-group__addon",'+json(start==='icon'?icons.link:'https://')+')'),
      'const end = '+(end==='none'?'null':end==='clear'?'node("button","palm-ui-input-group__action",'+json(icons.clear)+')':'node("span","palm-ui-input-group__addon",":443")'),
+     ...(end==='clear'?[
+       'function syncClear(value) { end.disabled = options.disabled || options.readonly || !value }',
+       'options.onChange = syncClear',
+     ]:[]),
+     'const group = mountInputGroup(el("field"), options)',
      'group.setSegments(start,end)',
-     ...(end==='clear'?['end.type="button";end.setAttribute("aria-label",'+json(t('Очистить'))+');end.disabled='+json(Boolean(initial.disabled||initial.readonly))+';end.addEventListener("click",()=>{group.update({value:""});group.focus()})']:[]),
-     ...(start==='select'?['start.remove();const select = mountSelect(group.start, {options:[{value:"https://",label:"https://"},{value:"http://",label:"http://"}],modelValue:"https://",searchable:false,clearable:false,toggleSelect:false,disabled:'+json(Boolean(initial.disabled||initial.readonly))+'});group.start.querySelector("[role=combobox]")?.setAttribute("aria-label",'+json(t('Протокол'))+')','// select.destroy() before group.destroy()']:[]),
+     ...(end==='clear'?[
+       'end.type = "button"',
+       'end.setAttribute("aria-label", '+json(t('Очистить'))+')',
+       'syncClear(group.value)',
+       'end.addEventListener("click", () => { group.update({value:""}); syncClear(group.value); group.focus() })',
+     ]:[]),
+     ...(start==='select'?['start.remove()', 'const select = mountSelect(group.start, '+json(protocolOptions)+')','// select.destroy() before group.destroy()']:[]),
      '// group.destroy()'
    ].join('\n')
    let binding:ReturnType<typeof mountInputGroup>|undefined,select:ReturnType<typeof mountSelect>|undefined,clear:HTMLButtonElement|undefined
@@ -103,13 +119,13 @@ export function nativeBasicFormsExample(id:string,values:PlaygroundValues,t:Tran
        clear=z as HTMLButtonElement;clear.type='button';clear.className='palm-ui-input-group__action';clear.setAttribute('aria-label',t('Очистить'));clear.disabled=!!initial.disabled||!!initial.readonly||!mounted.value;clear.append(svg(document,icons.clear));clear.addEventListener('click',()=>{mounted.update({value:''});clear!.disabled=true;onUpdate('value','');mounted.focus()})
      }else if(z){z.className='palm-ui-input-group__addon';z.textContent=':443'}
      mounted.setSegments(a,z)
-     if(a&&start==='select'){a.remove();select=mountSelect(mounted.start,{options:[{value:'https://',label:'https://'},{value:'http://',label:'http://'}],modelValue:'https://',searchable:false,clearable:false,toggleSelect:false,disabled:!!initial.disabled||!!initial.readonly});mounted.start.querySelector('[role="combobox"]')?.setAttribute('aria-label',t('Протокол'))}
+     if(a&&start==='select'){a.remove();select=mountSelect(mounted.start,protocolOptions)}
      return ()=>{select?.destroy();mounted.destroy();binding=undefined;select=undefined;clear=undefined}
    },['@palmui/select/styles.css'])
    const standalone=start==='select'?{...result,source:"import { mountSelect } from '@palmui/select'\n"+result.source}:result
    return {...standalone,update(v,tr){
      const options=settings(v);binding?.update({...options,onChange(value){if(clear)clear.disabled=!!options.disabled||!!options.readonly||!value;onUpdate('value',value)}})
-     select?.update({disabled:!!options.disabled||!!options.readonly});if(clear){clear.disabled=!!options.disabled||!!options.readonly||!binding?.value;clear.setAttribute('aria-label',tr('Очистить'))}
+     select?.update({disabled:!!options.disabled||!!options.readonly,placeholder:tr('Протокол')});if(clear){clear.disabled=!!options.disabled||!!options.readonly||!binding?.value;clear.setAttribute('aria-label',tr('Очистить'))}
    }}
  }
 }

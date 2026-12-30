@@ -137,7 +137,7 @@ async function exerciseConsumers(page: Page, info: TestInfo, scenarios: readonly
   const examples: { key: string; verify: (page: Page) => Promise<void> }[] = []
   for (const scenario of scenarios) {
     for (const renderer of renderers) {
-      const key = scenario.id + '-' + renderer
+      const key = scenario.id + '-' + examples.length + '-' + renderer
       await test.step('Capture ' + key, async () => {
         await page.goto('/?' + new URLSearchParams({ ...scenario.params, renderer }) + '#' + scenario.id)
         await page.getByRole('tab', { name: language === 'ru' ? 'Код' : 'Code', exact: true }).click()
@@ -330,6 +330,38 @@ test('localized form examples work in independent consumers', async ({ page }, i
   await exerciseConsumers(page, info, [...formCases, catalogSearch('en')], 'en')
 })
 
+test('plain email suggestions match the field width in independent consumers', async ({ page }, info) => {
+  await exerciseConsumers(page, info, [{
+    id: 'email-input',
+    params: { variant: 'plain', suggestDomains: 'true', value: '', domains: 'example.test, sample.test' },
+    async verify(page) {
+      const input = page.locator('.palm-ui-email-input__text')
+      const entry = page.locator('.palm-ui-email-input__entry')
+      const popup = page.locator('.palm-ui-email-input__suggestions')
+      // Leave space for the popup's 12px viewport gutters on both sides.
+      await page.locator('main').evaluate(el => { el.style.maxWidth = 'min(640px, 100vw - 32px)' })
+      await input.fill('audit@')
+      await expect(popup).toBeVisible()
+      const options = popup.getByRole('option')
+      await expect(options).toHaveCount(2)
+      await expect(options.first()).toHaveCSS('display', 'flex')
+      await expect(options.first()).toHaveCSS('list-style-type', 'none')
+      await expect.poll(async () => Math.abs((await popup.boundingBox())!.width - (await entry.boundingBox())!.width)).toBeLessThanOrEqual(1)
+      await input.press('ArrowDown')
+      await expect(input).toHaveValue('audit@')
+      await input.press('Enter')
+      await expect(input).toHaveValue('audit@sample.test')
+      await expect(input).toBeFocused()
+      await expect(popup).toHaveCount(0)
+      await input.fill('audit@')
+      await expect(popup).toBeVisible()
+      await input.press('Escape')
+      await expect(popup).toHaveCount(0)
+      await expect(input).toHaveValue('audit@')
+    },
+  }], 'en')
+})
+
 for (const renderer of ['vanilla', 'vue']) {
   test('currency keeps the sign adjacent to the amount and step buttons in logical order ' + renderer, async ({ page }) => {
     for (const steppers of ['stacked', 'split', 'end']) {
@@ -438,3 +470,244 @@ for (const renderer of ['vue', 'vanilla']) {
     await expect(code).not.toContainText(hint)
   })
 }
+
+async function checkProtocol(scope: Locator, name: string) {
+  const selector = scope.getByRole('combobox').first()
+  await expect(selector).toHaveAccessibleName(name)
+  for (const protocol of ['http://', 'https://']) {
+    await selector.press('Enter')
+    await expect(selector).toHaveAttribute('aria-expanded', 'true')
+    await expect(selector).toHaveAccessibleName(name)
+    await scope.page().getByRole('option', { name: protocol, exact: true }).click()
+    await expect(selector).toHaveAttribute('aria-expanded', 'false')
+    await expect(selector).toHaveAccessibleName(name)
+    await expect(selector).toContainText(protocol)
+  }
+}
+
+test('Vanilla InputGroup retains its protocol label when open', async ({ page }, info) => {
+  await page.goto('/?renderer=vanilla&start=select#input-group')
+  await checkProtocol(page.locator('.preview-example'), 'Протокол')
+  await exerciseConsumers(page, info, [{
+    id: 'input-group', params: { start: 'select' },
+    verify: p => checkProtocol(p.locator('main'), 'Protocol'),
+  }], 'en', ['vanilla'])
+})
+
+test('Vanilla InputGroup enables Clear only while the editor has a value', async ({ page }, info) => {
+  await exerciseConsumers(page, info, [{
+    id: 'input-group', params: { value: '', start: 'none', end: 'clear' },
+    async verify(page) {
+      const field = page.getByRole('textbox')
+      const clear = page.getByRole('button', { name: 'Clear', exact: true })
+      await expect(clear).toBeDisabled()
+      await field.press('Tab')
+      await expect(clear).not.toBeFocused()
+      await field.fill('sample.test')
+      await expect(clear).toBeEnabled()
+      await field.fill('')
+      await expect(clear).toBeDisabled()
+      await field.fill('sample.test')
+      await clear.press('Enter')
+      await expect(field).toHaveValue('')
+      await expect(field).toBeFocused()
+      await expect(clear).toBeDisabled()
+    },
+  }], 'en', ['vanilla'])
+})
+
+for (const control of ['input', 'textarea']) {
+  test('copied Vanilla Field keeps native attributes and actions for ' + control, async ({ page }, info) => {
+    const scenarios = ['readonly', 'disabled', 'editable'].map((state): ConsumerCase => ({
+      id: 'fields',
+      params: {
+        control, trailing: 'clear', value: 'Audit', disabled: String(state === 'disabled'), readonly: String(state === 'readonly'),
+        required: 'true', placeholder: 'Example note', error: 'Audit error', hint: 'Audit hint',
+        limitLength: 'true', maxlength: '8', counter: 'text',
+      },
+      async verify(page) {
+        const field = page.getByRole('textbox')
+        await expect(field).toHaveValue('Audit')
+        await expect(field).toHaveJSProperty('disabled', state === 'disabled')
+        await expect(field).toHaveJSProperty('readOnly', state === 'readonly')
+        if (control === 'input') {
+          const clear = page.getByRole('button', { name: 'Clear field' })
+          if (state !== 'editable') {
+            await expect(clear).toBeDisabled()
+            await page.keyboard.press('Tab')
+            await expect(clear).not.toBeFocused()
+          } else {
+            await clear.press('Space')
+            await expect(field).toHaveValue('')
+            await expect(field).toBeFocused()
+          }
+        } else {
+          await expect(field).toHaveJSProperty('required', true)
+          await expect(field).toHaveAttribute('placeholder', 'Example note')
+          await expect(field).toHaveAttribute('maxlength', '8')
+          await expect(field).toHaveAttribute('aria-invalid', 'true')
+          await expect(field).toHaveAccessibleDescription(/Audit error.*5 \/ 8/)
+          if (state === 'editable') {
+            await field.fill('')
+            expect(await field.evaluate(el => (el as HTMLTextAreaElement).validity.valueMissing)).toBe(true)
+            await field.pressSequentially('123456789')
+            await expect(field).toHaveValue('12345678')
+            await expect(field).toHaveAccessibleDescription(/Audit error.*8 \/ 8/)
+          }
+        }
+      },
+    }))
+    await exerciseConsumers(page, info, scenarios, 'en', ['vanilla'])
+  })
+}
+
+test('native choices retain selections across presentation changes', async ({ page }) => {
+  const preview = page.locator('.preview-example')
+  const inspector = page.locator('.playground-inspector')
+  const label = inspector.locator('input[id$="-label"]')
+  for (const mode of ['single', 'multiple']) {
+    await page.goto('/?renderer=vanilla&mode=' + mode + '#choice-chips')
+    const choice = (name: string) => preview.getByRole(mode === 'single' ? 'radio' : 'button', { name, exact: true })
+    const spring = choice('Spring')
+    await spring.press('Space')
+    if (mode === 'multiple') await choice('Bounce').press('Enter')
+    const selected = async () => {
+      await expect(spring).toHaveAttribute(mode === 'single' ? 'aria-checked' : 'aria-pressed', 'true')
+      if (mode === 'multiple') await expect(preview.locator('[aria-pressed=true]')).toHaveCount(3)
+    }
+    await selected()
+    const group = preview.locator('.palm-ui-choice-chips')
+    const variant = inspector.getByRole('combobox', { name: 'variant', exact: true })
+    for (const value of ['soft', 'solid']) {
+      await variant.click()
+      await page.getByRole('option', { name: value, exact: true }).click()
+      await expect(group).toHaveAttribute('data-variant', value)
+      await selected()
+    }
+    await label.fill('Custom choices')
+    await expect(group).toHaveAccessibleName('Custom choices')
+    await selected()
+    await inspector.getByRole('switch', { name: 'animate', exact: true }).press('Space')
+    await expect(page).toHaveURL(/animate=false/)
+    await selected()
+  }
+  for (const example of ['short', 'long']) {
+    await page.goto('/?renderer=vanilla&example=' + example + '#category-picker')
+    const music = preview.getByRole('radio', { name: 'Музыка' })
+    await music.press('Space')
+    for (const name of ['Custom categories', 'Категории видео']) {
+      await label.fill(name)
+      await expect(preview.getByRole('radiogroup')).toHaveAccessibleName(name)
+      await expect(music).toHaveAttribute('aria-checked', 'true')
+    }
+  }
+})
+
+test('native category arrows control their viewport without changing selection', async ({ page }, info) => {
+  async function check(scope: Locator) {
+    const viewport = scope.locator('.palm-ui-category-picker__viewport')
+    const arrows = scope.locator('.palm-ui-category-picker__arrow')
+    const selected = scope.getByRole('radio').first()
+    await expect(viewport).toHaveAttribute('id', /.+/)
+    for (const arrow of await arrows.all()) await expect(arrow).toHaveAttribute('aria-controls', (await viewport.getAttribute('id'))!)
+    await expect(arrows).toHaveCount(2)
+    await arrows.last().press('Enter')
+    await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    await expect(selected).toHaveAttribute('aria-checked', 'true')
+    await expect(arrows.first()).toBeVisible()
+  }
+  await page.goto('/?renderer=vanilla&example=long#category-picker')
+  await check(page.locator('.preview-example'))
+  await exerciseConsumers(page, info, [{
+    id: 'category-picker', params: { example: 'long' },
+    async verify(page) {
+      await page.locator('main').evaluate(el => { el.style.maxWidth = '320px' })
+      await check(page.locator('main'))
+    },
+  }], 'en', ['vanilla'])
+})
+
+test('native NPS group describes both endpoints only for the full scale', async ({ page }, info) => {
+  const scenarios = ['nps','compact'].map((variant): ConsumerCase => ({
+    id: 'rating-picker', params: { variant, minLabel: 'Very unlikely', maxLabel: 'Very likely' },
+    async verify(page) {
+      const group = page.locator('.palm-ui-rating-picker').getByRole('radiogroup')
+      await expect(group).toHaveAccessibleDescription(variant === 'nps' ? 'Very unlikely Very likely' : '')
+      await group.getByRole('radio').first().press('Space')
+      await expect(group.getByRole('radio').first()).toHaveAttribute('aria-checked', 'true')
+    },
+  }))
+  for (const scenario of scenarios) {
+    await page.goto('/?' + new URLSearchParams({ ...scenario.params, renderer: 'vanilla' }) + '#rating-picker')
+    await scenario.verify(page)
+  }
+  await exerciseConsumers(page, info, scenarios, 'en', ['vanilla'])
+})
+
+test('English TreeView keeps lazy and virtual labels in both consumers', async ({ page }, info) => {
+  async function check(scope: Locator) {
+    const item = (name: string) => scope.getByRole('treeitem', { name, exact: true })
+    const branch = item('Additional files')
+    await expect(branch).toBeAttached()
+    await branch.press('ArrowRight')
+    await expect(item('Guide')).toBeAttached()
+    await expect(item('Examples')).toBeAttached()
+    await branch.press('End')
+    await expect(item('File 250')).toBeFocused()
+  }
+  const params = { lazyLoad: 'true', virtualized: 'true', searchable: 'true' }
+  await page.addInitScript(() => localStorage.setItem('palmui.gallery-preferences', JSON.stringify({ language: 'en' })))
+  for (const renderer of ['vanilla', 'vue']) {
+    await page.goto('/?' + new URLSearchParams({ ...params, renderer }) + '#tree-view')
+    await check(page.locator('.preview-example'))
+  }
+  await exerciseConsumers(page, info, [{ id: 'tree-view', params, verify: p => check(p.locator('main')) }], 'en')
+})
+
+test('copied Vanilla TreeView skips Clear before a search and after clearing it', async ({ page }, info) => {
+  await exerciseConsumers(page, info, ['true', 'false'].map((virtualized): ConsumerCase => ({
+    id: 'tree-view', params: { searchable: 'true', virtualized },
+    async verify(page) {
+      const field = page.getByRole('searchbox')
+      const clear = page.locator('[data-demo="clear-search"]')
+      const empty = async () => {
+        await expect(field).toHaveValue('')
+        await expect(clear).toBeHidden()
+        await field.press('Tab')
+        await expect(clear).not.toBeFocused()
+      }
+      await empty()
+      await field.fill('zzzz-unmatched')
+      await expect(clear).toBeVisible()
+      await field.press('Tab')
+      await expect(clear).toBeFocused()
+      await page.keyboard.press('Space')
+      await expect(field).toBeFocused()
+      await empty()
+    },
+  })), 'ru', ['vanilla'])
+})
+
+test('RouteProgress transfers focus between the available commands', async ({ page }, info) => {
+  const params = { value: '35', delay: '150', finishDelay: '150' }
+  async function check(scope: Locator, ru: boolean) {
+    const start = scope.getByRole('button', { name: ru ? 'Начать загрузку' : 'Start loading' })
+    const finish = scope.getByRole('button', { name: ru ? 'Завершить загрузку' : 'Finish loading' })
+    const bar = scope.page().getByRole('progressbar')
+    await expect(start).toBeEnabled()
+    await expect(finish).toBeDisabled()
+    await start.press('Enter')
+    await expect(finish).toBeFocused()
+    await expect(start).toBeDisabled()
+    await expect(bar).toHaveAttribute('aria-valuenow', '35')
+    await scope.page().keyboard.press('Space')
+    await expect(start).toBeFocused()
+    await expect(finish).toBeDisabled()
+    await expect(bar).toHaveCount(0)
+  }
+  for (const renderer of ['vanilla', 'vue']) {
+    await page.goto('/?' + new URLSearchParams({ ...params, renderer, delay: '0', finishDelay: '0' }) + '#route-progress')
+    await check(page.locator('.preview-example'), true)
+  }
+  await exerciseConsumers(page, info, [{ id: 'route-progress', params, verify: p => check(p.locator('main'), false) }], 'en')
+})

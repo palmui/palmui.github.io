@@ -1,4 +1,8 @@
 export const english: Readonly<Record<string, string>> = {
+  'Дополнительные файлы': 'Additional files',
+  'Руководство': 'Guide',
+  'Примеры': 'Examples',
+  'Файл': 'File',
   'Разместите изображения в {path} на своём сайте или замените пути своими URL.': 'Serve the images from {path} on your site or replace the paths with your own URLs.',
   'Разместите файлы постеров в /art/posters/ на своём сайте или замените src своими URL.': 'Serve the poster files from /art/posters/ on your site or replace src with your own URLs.',
   'Теги с вводом, вставкой списка, подсказками и редактированием.': 'Editable tags from typing, pasting a list, or choosing suggestions.',

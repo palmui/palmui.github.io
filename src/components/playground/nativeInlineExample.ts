@@ -1,4 +1,4 @@
-import { example, escape, json, attr } from './nativeExampleFactory'
+import { example, escape, json, attr, type NativeExample } from './nativeExampleFactory'
 import { mountSelect, type NativeSelectOptions, type NativeSelectOption, type AsyncOptionsFn } from '@palmui/select'
 import { mountDropdownMenu, mountPopover, mountTooltip, type MenuOptions, type Alignment, type Placement, type TooltipOptions } from '@palmui/popover'
 import { selectExample } from './selectExample'
@@ -16,6 +16,7 @@ import { navMenuExample } from './navMenuExample'
 import type { PlaygroundValues, PropValue } from './types'
 
 import { glyph, choiceMark, type DemoGlyph } from './nativeGlyphs'
+import lazyTreeStyles from './lazyTreeDemo.css?raw'
 
 const checkMark = glyph('check',18)
 function section(key: string, label: string, content: string, disabled: boolean, animate: boolean, indicator: string) {
@@ -150,19 +151,54 @@ export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:
     const group=`<div data-demo="choices" aria-label="${label}" class="palm-ui-choice-chips${category?'':' choice-chips-preview'}" data-variant="${escape(category?'solid':str('variant','solid'))}">${chipButtons(options,!category&&str('variant','solid')!=='solid')}</div>`
     const labels=categoryPickerLabels(t)
     const edge=(side:'left'|'right')=>`<div class="palm-ui-category-picker__edge palm-ui-category-picker__edge--${side}"><button type="button" data-demo="${side}" class="palm-ui-button palm-ui-button--secondary palm-ui-button--icon palm-ui-button--sm palm-ui-category-picker__arrow" aria-label="${escape(labels[side])}">${glyph(side==='left'?'chevron-left':'chevron-right',18)}</button></div>`
-    const markup=category?`<div class="palm-ui-category-picker category-picker-preview">${edge('left')}<div data-demo="viewport" class="palm-ui-category-picker__viewport" tabindex="-1"><div data-demo="track" class="palm-ui-category-picker__track">${group}</div></div>${edge('right')}</div>`:group
+    const markup=category?`<div class="palm-ui-category-picker category-picker-preview">${edge('left')}<div id="native-category-viewport" data-demo="viewport" class="palm-ui-category-picker__viewport" tabindex="-1"><div data-demo="track" class="palm-ui-category-picker__track">${group}</div></div>${edge('right')}</div>`:group
     const config={mode,value:category?'all':mode==='single'?'glide':['glide'],disabled,animate:!category&&flag('animate')}
     const setup=`const buttons = ${json(keys)}.map(({value,key}) => ({value,button:el(key)}))\nconst binding = mountChoiceChips(el('choices'), buttons, ${json(config)})`+(category?"\nconst scroller = mountCategoryPickerScroll(el('viewport'), el('track'), el('left'), el('right'))\n// scroller.destroy(); binding.destroy() when unmounting":"\n// binding.destroy() when unmounting")
-    return example('choice',category?['mountChoiceChips','mountCategoryPickerScroll']:['mountChoiceChips'],markup,setup,(_,el)=>{
-      const binding=mountChoiceChips(el('choices'),keys.map(({value,key})=>({value,button:el<HTMLButtonElement>(key)})),config)
+    let refresh: NativeExample['update']
+    const demo=example('choice',category?['mountChoiceChips','mountCategoryPickerScroll']:['mountChoiceChips'],markup,setup,(_,el)=>{
+      const root=el('choices')
+      const buttons=keys.map(({value,key})=>({value,button:el<HTMLButtonElement>(key)}))
+      let binding=mountChoiceChips(root,buttons,config)
       const scroller=category?mountCategoryPickerScroll(el('viewport'),el('track'),el<HTMLButtonElement>('left'),el<HTMLButtonElement>('right')):undefined
-      return ()=>{scroller?.destroy();binding.destroy()}
+      let animate=config.animate, disableBounce=flag('disableBounce')
+      refresh=(next,translate)=>{
+        root.setAttribute('aria-label',String(next.label??''))
+        if (category) {
+          const names=categoryPickerLabels(translate)
+          for (const side of ['left','right'] as const) el(side).setAttribute('aria-label',names[side])
+          const items=categoryPickerOptions(next.example,translate)
+          buttons.forEach(({button},index)=>{button.querySelector('.palm-ui-choice-chip__label')!.textContent=items[index]!.label})
+          scroller?.refresh()
+        } else {
+          const variant=String(next.variant??'solid')
+          if (root.dataset.variant!==variant) {
+            root.dataset.variant=variant
+            for (const {button} of buttons) {
+              button.querySelector('.palm-ui-choice-chip__mark')?.remove()
+              if (variant!=='solid') button.insertAdjacentHTML('beforeend',choiceMark)
+            }
+          }
+          // Motion and per-item disabled states are read at binding time.
+          if (animate!==!!next.animate || disableBounce!==!!next.disableBounce) {
+            const value=binding.value
+            binding.destroy()
+            animate=!!next.animate
+            disableBounce=!!next.disableBounce
+            for (const item of buttons) item.button.disabled=item.value==='bounce'&&disableBounce
+            binding=mountChoiceChips(root,buttons,{mode,value,animate,disabled:!!next.disabled})
+            return
+          }
+        }
+        binding.setDisabled(!!next.disabled)
+      }
+      return ()=>{refresh=undefined;scroller?.destroy();binding.destroy()}
     })
+    return {...demo,update(next,translate,language){refresh?.(next,translate,language)}} satisfies NativeExample
   }
   if (id === 'rating-picker') {
     const variant=values.variant==='nps'?'nps':'compact'
     const options=ratingOptions(variant),keys=options.map((o,i)=>({value:o.value,key:'choice-'+i}))
-    const markup=`<div class="palm-ui-rating-picker" data-scale="${variant}"><span class="palm-ui-rating-picker__label">${label}</span><div data-demo="rating" class="palm-ui-choice-chips palm-ui-rating-picker__options" data-variant="solid" aria-label="${label}"${attr('data-bordered',flag('bordered'))}>${chipButtons(options)}</div>${variant==='nps'?`<div class="palm-ui-rating-picker__endpoints"><span>${escape(str('minLabel'))}</span><span>${escape(str('maxLabel'))}</span></div>`:''}</div>`
+    const markup=`<div class="palm-ui-rating-picker" data-scale="${variant}"><span class="palm-ui-rating-picker__label">${label}</span><div data-demo="rating"${variant==='nps'?' aria-describedby="native-rating-min native-rating-max"':''} class="palm-ui-choice-chips palm-ui-rating-picker__options" data-variant="solid" aria-label="${label}"${attr('data-bordered',flag('bordered'))}>${chipButtons(options)}</div>${variant==='nps'?`<div class="palm-ui-rating-picker__endpoints"><span id="native-rating-min">${escape(str('minLabel'))}</span><span id="native-rating-max">${escape(str('maxLabel'))}</span></div>`:''}</div>`
     const config={value:typeof values.value==='number'?values.value:null,disabled}
     return example('choice',['mountRatingPicker'],markup,`const buttons = ${json(keys)}.map(({value,key}) => ({value,button:el(key)}))\nconst binding = mountRatingPicker(el('rating'), buttons, ${json(config)})\n// binding.destroy() when unmounting`,(_,el)=>mountRatingPicker(el('rating'),keys.map(({value,key})=>({value,button:el<HTMLButtonElement>(key)})),{...config,onChange:value=>onUpdate('value',value)}).destroy)
   }
@@ -200,15 +236,16 @@ export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:
     const config={label:str('label'),selectionMode,loadingLabel:labels.loading,loadErrorLabel:labels.loadError,retryLabel:labels.retry,emptyLabel:labels.empty,noResultsLabel:labels.noResults,...(flag('virtualized')?{virtual:{height:320}}:{})}
     const lazy=flag('lazyLoad'),searchable=flag('searchable')
     const searchMarkup=`<div class="palm-ui-search-input palm-ui-field-appearance--filled"><span class="palm-ui-input-shell" data-adorned="true"><span class="palm-ui-input-adornment palm-ui-input-adornment--leading" data-demo="search-icon">${glyph('search',16)}</span><input data-demo="search" class="palm-ui-input palm-ui-field-size--sm" type="search" autocomplete="off" enterkeyhint="search" aria-label="${escape(labels.search)}" placeholder="${escape(labels.search)}"><span data-demo="search-actions" class="palm-ui-input-adornment palm-ui-input-adornment--trailing" hidden><button type="button" data-demo="clear-search" class="palm-ui-input-action palm-ui-search-input__clear" aria-label="${escape(t('Очистить поиск'))}">${glyph('x',16)}</button></span></span></div>`
-    const markup=`<div class="palm-ui-tree tree-view-preview">${searchable?searchMarkup:''}<div id="native-tree" data-demo="tree"></div><div data-demo="tree-status" class="palm-ui-tree__message" hidden></div></div>`
+    const reserveRows=lazy&&flag('virtualized')
+    const markup=`<div class="palm-ui-tree tree-view-preview${reserveRows?' lazy-tree-demo':''}">${reserveRows?'<style>'+lazyTreeStyles+'</style>':''}${searchable?searchMarkup:''}<div id="native-tree" data-demo="tree"></div><div data-demo="tree-status" class="palm-ui-tree__message" hidden></div></div>`
     const setup=`const nodes = ${treeDemoNodesSource(values,t)}\n`+(lazy?treeDemoLoaderSource(t)+'\n':'')+`const binding = mountTreeView(el('tree'), {...${json(config)},nodes,statusElement:el('tree-status')${searchable?",searchInput:el('search')":''}${lazy?',loadChildren':''}})`
-      +(searchable?"\nconst search = el('search'), actions = el('search-actions'), clear = el('clear-search'), leading = el('search-icon')\nconst updateClear = () => { actions.hidden = !search.value; search.style.setProperty('--palm-input-trailing-width', search.value ? 'calc(var(--palm-space-3) + var(--palm-space-6) + var(--palm-space-2))' : 'var(--palm-space-3)') }\nconst clearSearch = () => { binding.setQuery(''); updateClear(); search.focus() }\nconst focusSearch = () => search.focus()\nsearch.addEventListener('input',updateClear)\nclear.addEventListener('click',clearSearch)\nleading.addEventListener('click',focusSearch)\nupdateClear()\n// Remove the three listeners and call binding.destroy() on unmount":"\n// binding.destroy() when unmounting")
+      +(searchable?"\nconst search = el('search'), actions = el('search-actions'), clear = el('clear-search'), leading = el('search-icon')\nconst updateClear = () => { actions.hidden = !search.value; actions.style.display = actions.hidden ? 'none' : ''; search.style.setProperty('--palm-input-trailing-width', search.value ? 'calc(var(--palm-space-3) + var(--palm-space-6) + var(--palm-space-2))' : 'var(--palm-space-3)') }\nconst clearSearch = () => { binding.setQuery(''); updateClear(); search.focus() }\nconst focusSearch = () => search.focus()\nsearch.addEventListener('input',updateClear)\nclear.addEventListener('click',clearSearch)\nleading.addEventListener('click',focusSearch)\nupdateClear()\n// Remove the three listeners and call binding.destroy() on unmount":"\n// binding.destroy() when unmounting")
     return example('navigation',['mountTreeView'],markup,setup,(_,el)=>{
       const search=searchable?el<HTMLInputElement>('search'):undefined
       const binding=mountTreeView(el('tree'),{...config,nodes,statusElement:el('tree-status'),...(search?{searchInput:search}:{}),...(lazy?{loadChildren:createTreeDemoLoader(t)}:{})})
       if(!search)return binding.destroy
       const actions=el('search-actions'),clear=el('clear-search'),leading=el('search-icon')
-      const updateClear=()=>{actions.hidden=!search.value;search.style.setProperty('--palm-input-trailing-width',search.value?'calc(var(--palm-space-3) + var(--palm-space-6) + var(--palm-space-2))':'var(--palm-space-3)')}
+      const updateClear=()=>{actions.hidden=!search.value;actions.style.display=actions.hidden?'none':'';search.style.setProperty('--palm-input-trailing-width',search.value?'calc(var(--palm-space-3) + var(--palm-space-6) + var(--palm-space-2))':'var(--palm-space-3)')}
       const clearSearch=()=>{binding.setQuery('');updateClear();search.focus()}
       const focusSearch=()=>search.focus()
       search.addEventListener('input',updateClear);clear.addEventListener('click',clearSearch);leading.addEventListener('click',focusSearch);updateClear()

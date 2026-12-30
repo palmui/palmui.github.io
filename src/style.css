@@ -145,6 +145,13 @@ pre { scrollbar-color: var(--palm-color-border-control) transparent; }
   .header-links .palm-ui-nav-menu__trigger { font-size: var(--palm-font-size-xs); }
   .header-repository { min-width: var(--palm-space-8); }
 }
+@media (max-width: 360px) {
+  /* Wide Cyrillic fallback fonts still need a full line beside the actions. */
+  .header-links .palm-ui-nav-menu__bar:not(:has(> .palm-ui-nav-menu__brand)) {
+    column-gap: 0;
+    .palm-ui-nav-menu__actions { gap: 0; }
+  }
+}
 /* Account for enlarged text within the space left by the page insets. */
 @container gallery-header (inline-size < 18rem) {
   .header-links .palm-ui-nav-menu__bar:has(> .palm-ui-nav-menu__brand) {

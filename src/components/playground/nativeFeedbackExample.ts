@@ -1,3 +1,5 @@
+import { bindRouteCommands } from './nativeRouteCommands.mjs'
+import routeCommandsSource from './nativeRouteCommands.mjs?raw'
 import { mountProgress, mountSpinner, type NativeProgressOptions, type NativeSpinnerOptions, mountRouteProgress, mountNotificationBell, mountCommentSubscriptionButton, type NativeFeedbackTone, type NativeFeedbackSize } from '@palmui/feedback'
 import { example, escape, json, attr, type NativeExample } from './nativeExampleFactory'
 import type { PlaygroundValues, PropValue } from './types'
@@ -69,25 +71,21 @@ export function nativeFeedbackExample(id: string, values: PlaygroundValues, t: T
     const code = [
       'const progress = mountRouteProgress(el("route"), ' + json(options) + ')',
       'el("route").prepend(progress.element)',
-      'const start = el("start"), finish = el("finish")',
-      'start.addEventListener("click", () => { progress.start(); start.disabled = true; finish.disabled = false })',
-      'finish.addEventListener("click", () => { progress.finish(); start.disabled = false; finish.disabled = true })',
-      '// progress.destroy() when unmounting',
+      routeCommandsSource.replace('export function ', 'function '),
+      'const unbind = bindRouteCommands(progress, el("start"), el("finish"))',
+      '// unbind(); progress.destroy() when unmounting',
     ].join('\n')
     return {
       ...example('feedback',['mountRouteProgress'],markup,code,(_,el)=>{
         const route = el('route'), start = el<HTMLButtonElement>('start'), finish = el<HTMLButtonElement>('finish')
         const mounted = mountRouteProgress(route,options); binding = mounted
         route.prepend(mounted.element)
-        const sync = () => { const active = mounted.getSnapshot().active; start.disabled = active; finish.disabled = !active }
-        const begin = () => { mounted.start(); sync() }
-        const end = () => { mounted.finish(); sync() }
-        start.addEventListener('click',begin); finish.addEventListener('click',end)
+        const unbind = bindRouteCommands(mounted,start,finish)
         refresh = translate => {
           el('description').textContent = translate('Загрузка страницы')
           label(start,translate('Начать загрузку')); label(finish,translate('Завершить загрузку'))
         }
-        return () => { start.removeEventListener('click',begin); finish.removeEventListener('click',end); mounted.destroy(); binding=undefined; refresh=undefined }
+        return () => { unbind(); mounted.destroy(); binding=undefined; refresh=undefined }
       }),
       update(next,translate) { binding?.update(routeOptions(next)); refresh?.(translate) },
     }

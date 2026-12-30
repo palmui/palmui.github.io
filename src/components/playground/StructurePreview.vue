@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useGalleryPreferences } from '../../data/galleryPreferences'
 import { Timeline } from '@palmui/vue-feedback'
 import TreeView from '../ui/TreeView.vue'
+import './lazyTreeDemo.css'
 import type { TimelineVariant } from '../ui/timeline.types'
 import type { TreeSelectionMode } from '../ui/tree-view.types'
 import { timelineExample, timelineExampleLabels, treeDemoNodes, createTreeDemoLoader, treeExampleLabels } from './structureExample'
@@ -20,7 +21,7 @@ const loader = computed(() => values.lazyLoad === true ? createTreeDemoLoader(t)
     :group-by-day="values.groupByDay === true" :sticky-days="values.stickyDays === true"
     :time-position="values.timePosition === 'side' ? 'side' : 'inline'" :loading="values.loading === true"
     :locale="language" :labels="timelineExampleLabels(t)" />
-  <TreeView v-else class="tree-view-preview" :items="tree" :label="t(String(values.label))"
+  <TreeView v-else class="tree-view-preview" :class="{ 'lazy-tree-demo': !!loader }" :items="tree" :label="t(String(values.label))"
     :selection-mode="values.selectionMode as TreeSelectionMode" :searchable="values.searchable === true"
     :load-children="loader" :virtual="values.virtualized === true ? { height: 320 } : undefined"
     :labels="treeExampleLabels(t)" />

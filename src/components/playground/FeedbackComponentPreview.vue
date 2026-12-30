@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
+import { useRouteLoading } from './useRouteLoading'
 import { IconFolderPlus, IconSearch } from '@tabler/icons-vue'
 import Button from '../ui/Button.vue'
 import { CommentSubscriptionButton } from '@palmui/vue-feedback'
@@ -22,7 +23,7 @@ const { t } = useGalleryPreferences()
 const { text, number, flag, choice, modelFlag } = usePreviewValues(() => props.values, (key, value) => emit('update', key, value))
 const size = computed(() => choice('size', ['sm', 'md', 'lg'], 'md'))
 const tone = computed(() => choice('tone', ['white', 'accent', 'blue', 'green', 'yellow', 'red'], 'accent'))
-const loading = shallowRef(false)
+const { loading, setLoading } = useRouteLoading()
 const tourOpen = shallowRef(false)
 const step = shallowRef(0)
 const settings = shallowRef(false)
@@ -55,9 +56,9 @@ function completeTask(item: SetupChecklistItem) {
           :finish-delay="number('finishDelay')" :tone="tone" :label="text('label')" />
         <p>{{ t('Загрузка страницы') }}</p>
       </div>
-      <div class="palm-ui-feedback-actions">
-        <Button size="sm" :disabled="loading" @click="loading = true">{{ t('Начать загрузку') }}</Button>
-        <Button size="sm" variant="secondary" :disabled="!loading" @click="loading = false">{{ t('Завершить загрузку') }}</Button>
+      <div ref="commands" class="palm-ui-feedback-actions">
+        <Button size="sm" :disabled="loading" @click="setLoading(true)">{{ t('Начать загрузку') }}</Button>
+        <Button size="sm" variant="secondary" :disabled="!loading" @click="setLoading(false)">{{ t('Завершить загрузку') }}</Button>
       </div>
     </div>
     <div v-else-if="id === 'spinner'" class="feedback-demo feedback-demo--center">

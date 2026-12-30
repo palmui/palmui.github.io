@@ -148,7 +148,7 @@ for (const language of ['ru', 'en']) {
           await page.setViewportSize({ width, height: 844 })
           // A mobile viewport may still be reflowing after the resize.
           // Require a settled layout with every label and hit target intact.
-          await expect.poll(() => header.evaluate((root, viewport) => {
+          const checkHeader = () => expect.poll(() => header.evaluate((root, viewport) => {
             if (!matchMedia('(width: ' + viewport + 'px)').matches) return ['viewport']
 
             const bounds = root.getBoundingClientRect()
@@ -171,6 +171,11 @@ for (const language of ['ru', 'en']) {
                 !control.contains(document.elementFromPoint(box.left + x * box.width, box.top + y * box.height))))
             }).map(el => el.getAttribute('aria-label') || el.textContent)
           }, width), { message: [id, size, width].join('/') }).toEqual([])
+          await checkHeader()
+          if (id === 'buttons' && language === 'ru' && width === 320) {
+            const fallback = await page.addStyleTag({ content: '.gallery-header [data-nav-trigger] { font-family: "DejaVu Sans", sans-serif; }' })
+            try { await checkHeader() } finally { await fallback.evaluate(node => node.parentNode?.removeChild(node)) }
+          }
         }
       }
       await page.setViewportSize({ width: id === 'buttons' ? 320 : 561, height: 844 })
