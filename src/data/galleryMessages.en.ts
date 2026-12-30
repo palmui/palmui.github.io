@@ -1,4 +1,5 @@
 export const english: Readonly<Record<string, string>> = {
+  'Разместите изображения в {path} на своём сайте или замените пути своими URL.': 'Serve the images from {path} on your site or replace the paths with your own URLs.',
   'Разместите файлы постеров в /art/posters/ на своём сайте или замените src своими URL.': 'Serve the poster files from /art/posters/ on your site or replace src with your own URLs.',
   'Теги с вводом, вставкой списка, подсказками и редактированием.': 'Editable tags from typing, pasting a list, or choosing suggestions.',
   'v-model хранит массив тегов. Enter, запятая и точка с запятой завершают ввод. Стрелки выбирают подсказку, F2 редактирует тег, Escape отменяет редактирование.': 'Use v-model for the tag array. Enter, comma and semicolon finish a tag. Use the arrow keys for suggestions, F2 to edit a tag, and Escape to cancel editing.',
@@ -259,6 +260,10 @@ export const english: Readonly<Record<string, string>> = {
   'v-model хранит двухбуквенный ISO-код страны или null. Пропс countries ограничивает список. Флаг, ISO-код и телефонный префикс настраиваются отдельно.': 'Bind a two-letter ISO country code or null with v-model. Use countries to limit the list. Toggle the flag, ISO code, and calling code independently.',
   'v-model хранит идентификатор IANA или null. groupBy группирует список по региону или UTC. date задаёт момент расчёта смещения и местного времени. detect добавляет часовой пояс устройства, а suggestedZones поднимает рекомендуемые пояса.': 'Bind an IANA identifier or null with v-model. Group the list by region or UTC offset. Pass a date to calculate the offset and local time for that instant. Use detect to add the device time zone and suggestedZones to prioritize a list of zones.',
   'Страна': 'Country',
+  'Страна телефона': 'Country for phone number',
+  'Уменьшить значение': 'Decrease value',
+  'Увеличить значение': 'Increase value',
+  'Валюта': 'Currency',
   'Часовой пояс': 'Time zone',
   'Флаг': 'Flag',
   'Флаги в списке': 'Flags in the list',

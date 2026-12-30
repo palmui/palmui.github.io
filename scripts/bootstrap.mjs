@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { verifySnapshotPins } from './check-snapshot-pins.mjs'
 import { recordComponentAudit } from './audit-component-tree.mjs'
 import { tmpdir } from 'node:os'
@@ -74,15 +74,33 @@ function auditComponent(cwd) {
   if (!identity) throw new Error('Unexpected component audit: ' + name)
   componentReports.push(recordComponentAudit({ name, ...identity, cwd, output: componentOutput, npm }))
 }
+const gallery = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+const galleryVite = gallery.devDependencies.vite
 function install(cwd, names = [], saveLock = false) {
   const inspect = auditComponents && cwd !== root
   const manifestPath = join(cwd, 'package.json'), lockPath = join(cwd, 'package-lock.json')
-  const manifest = inspect ? readFileSync(manifestPath) : undefined
+  // Use the patched gallery compiler in both normal and audited builds of
+  // the older snapshots. Keep the upstream manifests intact in the tarballs.
+  const source = readFileSync(manifestPath)
+  const alignVite = cwd !== root && JSON.parse(source).devDependencies?.vite === '8.3.6'
+  const manifest = inspect ? source : undefined
   const previousLock = inspect && existsSync(lockPath) ? readFileSync(lockPath) : undefined
+  const packages = names.map(archive)
+  // Vue Select packages SVGs at build time. Its semver range may otherwise
+  // embed different artwork than the files used by the Vanilla renderer.
+  if (basename(cwd) === 'vue' && cwd !== root) packages.push('flag-icons@' + gallery.dependencies['flag-icons'])
+  if (alignVite) {
+    packages.push('vite@' + galleryVite)
+    console.log(basename(cwd) + ' build tool override: vite 8.3.6 -> ' + galleryVite)
+  }
   try {
     run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund',
       ...(inspect ? ['--save', '--package-lock'] : []),
-      ...(names.length ? [...(inspect ? [] : saveLock ? ['--save', '--package-lock'] : ['--no-save']), ...names.map(archive)] : [])], cwd)
+      ...(packages.length ? [...(inspect ? [] : saveLock ? ['--save', '--package-lock'] : ['--no-save']), ...packages] : [])], cwd)
+    if (alignVite || cwd === root) {
+      const actual = JSON.parse(readFileSync(join(cwd, 'node_modules/vite/package.json'), 'utf8')).version
+      if (actual !== galleryVite) throw new Error('Unexpected Vite version in ' + basename(cwd) + ': ' + actual)
+    }
     if (inspect) auditComponent(cwd)
   } finally {
     // The audit installation records local tarballs in the disposable lock.
@@ -185,6 +203,16 @@ try {
     pack(source, name)
   }
   install(root, ['mention-engine', 'audio-engine', 'notifications-engine', 'tokens', 'styles', 'core', 'modal', 'forms', 'popover', 'select', 'navigation', 'disclosure', 'choice', 'slider', 'upload', 'vue-core', 'vue-modal', 'vue-primitives', 'vue-popover', 'vue-select', 'vue-forms', 'vue-navigation', 'vue-disclosure', 'vue-choice', 'vue-slider', 'vue-upload', 'table', 'filters', 'feedback', 'vue-table', 'vue-feedback', 'vue-filters', 'date-picker-engine', 'date-picker', 'booking', 'cards', 'color-picker', 'color-picker-engine', 'vue-cards', 'vue-date-picker', 'vue-booking', 'vue-color-picker', 'carousel', 'carousel-engine', 'vue-carousel', 'media', 'vue-media'], auditLock)
+  const vueFlags = join(root, 'node_modules/@palmui/vue-select/dist/flags')
+  const nativeFlags = join(root, 'node_modules/flag-icons/flags/4x3')
+  const assets = readdirSync(vueFlags).filter(file => file.endsWith('.svg'))
+  if (!assets.length) throw new Error('No Vue Select flag assets were installed')
+  for (const file of assets) {
+    if (!readFileSync(join(vueFlags, file)).equals(readFileSync(join(nativeFlags, file)))) {
+      throw new Error('Different Vue and Vanilla flag assets: ' + file)
+    }
+  }
+  console.log('Verified ' + assets.length + ' matching Vue and Vanilla flags')
   console.log('Palm UI gallery dependencies installed from pinned public commits and exact npm releases.')
 } finally {
   if (auditComponents) {

@@ -17,6 +17,8 @@ const paths = {
   "check": [
     "M5 12l5 5l10 -10"
   ],
+  "minus": ["M5 12l14 0"],
+  "chevron-up": ["M6 15l6 -6l6 6"],
   "plus": [
     "M12 5l0 14",
     "M5 12l14 0"

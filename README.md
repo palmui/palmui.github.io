@@ -24,6 +24,6 @@ npm run bootstrap
 npm run dev
 ```
 
-Open the URL printed by Vite. Bootstrap builds and installs the pinned public dependencies.
+Open the URL printed by Vite. Bootstrap builds and installs the pinned public dependencies. The gallery and the component snapshots that declare Vite 8.3.6 use the gallery's patched Vite 8.3.8 for development and production builds. Bootstrap logs each override, verifies the installed compiler and applies the same version to the dependency audit. Vue Select embeds the same flag-icons revision as the gallery. Bootstrap compares the packaged flags with their Vanilla counterparts before returning. Source revisions, packaged manifests and runtime dependencies stay pinned.
 
 MIT — [license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for included assets and dependencies.

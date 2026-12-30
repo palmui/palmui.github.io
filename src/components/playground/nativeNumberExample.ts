@@ -8,7 +8,7 @@ const number = (values: PlaygroundValues, key: string) => typeof values[key] ===
 function choice<const T extends string>(values: PlaygroundValues, key: string, choices: readonly T[], fallback: T): T {
   return choices.find(value => value === values[key]) ?? fallback
 }
-export function nativeNumberExample(values: PlaygroundValues, _t: (s: string) => string, onUpdate: (key:string,value:PropValue)=>void): NativeExample {
+export function nativeNumberExample(values: PlaygroundValues, t: (s: string) => string, onUpdate: (key:string,value:PropValue)=>void): NativeExample {
   const options = (v: PlaygroundValues): NativeNumberFieldOptions => ({
     value: number(v, 'value') ?? null, label: text(v, 'label'), hint: text(v, 'hint'), error: text(v, 'error'),
     placeholder: text(v, 'placeholder'), required: flag(v, 'required'), readonly: flag(v, 'readonly'), disabled: flag(v, 'disabled'),
@@ -18,7 +18,7 @@ export function nativeNumberExample(values: PlaygroundValues, _t: (s: string) =>
     stepperAppearance: choice(v,'stepperAppearance',['auto','hover','none'],'auto'),
     step: number(v,'step'), largeStep: number(v,'largeStep'), min: number(v,'min'), max: number(v,'max'),
     holdToRepeat: flag(v,'holdToRepeat'), wheel: v.wheel === 'off' ? false : choice(v,'wheel',['focus','hover'],'focus'),
-    wheelLoop: flag(v,'wheelLoop'), decrementLabel: 'Уменьшить значение', incrementLabel: 'Увеличить значение',
+    wheelLoop: flag(v,'wheelLoop'), decrementLabel: t('Уменьшить значение'), incrementLabel: t('Увеличить значение'),
     onChange: value => onUpdate('value',value),
   })
   let binding: ReturnType<typeof mountNumberField> | undefined

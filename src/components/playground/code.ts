@@ -128,6 +128,7 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
     return content === undefined ? `<${opening} />` : `<${opening}>${content}</${name}>`
   }
   const meta = ['label', 'hint', 'error', 'required', 'readonly', 'disabled', 'appearance', 'size']
+  const stepperLabels = `decrement-label="${html(t('Уменьшить значение'))}" increment-label="${html(t('Увеличить значение'))}"`
   const steps = ['steppers', 'step', 'largeStep', 'min', 'max', 'holdToRepeat']
   let template = '', extraImports = '', extraStyles = ''
   if (definition.family === 'timeline') {
@@ -193,10 +194,12 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
     } else {
       imports.add('type AppointmentRequest')
       imports.add('type AppointmentSelection')
+      vue.add('watch')
       declarations.push(
         `const selection = shallowRef<AppointmentSelection | null>({ date: ${js(exampleDate)}, slotId: null })`,
         `const days = ${js(exampleDays)}`,
         'const result = shallowRef<AppointmentRequest>()',
+        'watch(selection, () => { result.value = undefined })',
       )
       template = component('AppointmentBooking', ['view', 'showConfirm', 'disabled', 'pending', 'error'],
         `v-model="selection" :days="days" locale="${language}" :week-starts-on="${values.weekStartsOn === '0' ? 0 : 1}" @confirm="result = $event"`)
@@ -331,7 +334,8 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
     } else {
       vue.add('shallowRef')
       imports.add('Button')
-      declarations.push(`const count = shallowRef(${js(values.count ?? 0)})`)
+      const count = typeof values.count === 'number' && Number.isFinite(values.count) ? Math.max(0, Math.floor(values.count)) : 0
+      declarations.push(`const count = shallowRef(${js(count)})`)
       template = component('NotificationBell', ['label', 'max', 'size', 'tone', 'animate', 'disabled'], `:count="count" unread-label="${html(t('непрочитанных'))}" @click="count++"`)
         + `\n<Button @click="count++">${html(t('Новое уведомление'))}</Button>`
     }
@@ -484,7 +488,7 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
     const binding = `${model()} :id="field.id" :aria-describedby="field.describedBy" :aria-invalid="field.invalid"`
     const limitedBinding = `${binding}${limited ? ' :maxlength="field.maxlength"' : ''}`
     let input = ''
-    if (control === 'number') input = component('NumberInput', ['disabled', 'readonly', 'required', ...steps, 'stepperAppearance', 'wheelLoop'], `${binding} :wheel="${str('wheel') === 'hover' ? "'hover'" : str('wheel') === 'focus' ? "'focus'" : 'false'}"`)
+    if (control === 'number') input = component('NumberInput', ['placeholder', 'disabled', 'readonly', 'required', ...steps, 'stepperAppearance', 'wheelLoop'], `${binding} ${stepperLabels} :wheel="${str('wheel') === 'hover' ? "'hover'" : str('wheel') === 'focus' ? "'focus'" : 'false'}"`)
     else if (control === 'textarea') input = `<textarea class="palm-ui-textarea" ${limitedBinding} ${attrs(['disabled', 'readonly', 'required', 'placeholder'])} />`
     else {
       const glyphs: string[] = [], slots: string[] = []
@@ -510,7 +514,7 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
     const showFilters = values.showFilters === true
     const iconNames = new Set<string>()
     vue.add('computed')
-    const exampleItems = mode === 'cards' ? searchCards : searchCatalog.filter(item => ['colors', 'fields', 'select', 'tabs', 'top-menu'].includes(item.id))
+    const exampleItems = mode === 'cards' ? searchCards : searchCatalog
     declarations.push(`const items = ${js(exampleItems.map(({ id, title, keywords, scope, description, href, thumbnail, duration, initials }) => ({
       id, title: t(title), keywords, scope, description: t(description ?? ''), href, thumbnail, duration, initials: initials && t(initials),
     })))}`)
@@ -530,7 +534,7 @@ export function exampleCode(definition: PlaygroundDefinition, values: Playground
       vue.add('type Component')
       declarations.push('const selectedScopes = shallowRef<ChoiceChipsValue>([])')
     }
-    declarations.push(`const request = computed(() => ({ query: value.value.trim().toLowerCase()${showFilters ? ', scopes: Array.isArray(selectedScopes.value) ? selectedScopes.value : []' : ''} }))`)
+    declarations.push(`const request = computed(() => ({ query: value.value.trim().toLocaleLowerCase()${showFilters ? ', scopes: Array.isArray(selectedScopes.value) ? selectedScopes.value : []' : ''} }))`)
     if (simulate) {
       vue.add('watch')
       declarations.push(`const resolved = shallowRef(request.value)
@@ -544,9 +548,18 @@ watch(request, (next, _, onCleanup) => {
   onCleanup(() => clearTimeout(timer))
 })`)
     }
+    // Match the gallery catalog's popular items and title-first ranking.
+    const popular = "visible.filter(item => ['fields', 'select', 'tabs'].includes(item.id))"
+    const emptyResult = mode === 'cards' ? 'visible' : showFilters
+      ? `selected.length && selected.length < scopes.length ? visible.slice(0, 5) : ${popular}`
+      : popular
     declarations.push(`const results = computed(() => {
-  const { query${showFilters ? ', scopes' : ''} } = ${simulate ? 'resolved' : 'request'}.value
-  return items.filter(item => ${showFilters ? '(!scopes.length || scopes.includes(item.scope)) && ' : ''}[item.title, item.description, item.keywords].some(text => text.toLowerCase().includes(query)))
+  const { query${showFilters ? ', scopes: selected' : ''} } = ${simulate ? 'resolved' : 'request'}.value
+  const visible = ${showFilters ? 'selected.length ? items.filter(item => selected.includes(item.scope)) : items' : 'items'}
+  if (!query) return ${emptyResult}
+  const byTitle = visible.filter(item => item.title.toLocaleLowerCase().includes(query))
+  const byKeyword = visible.filter(item => !byTitle.includes(item) && (item.description + ' ' + item.keywords).toLocaleLowerCase().includes(query))
+  return [...byTitle, ...byKeyword]${mode === 'cards' ? '' : '.slice(0, 5)'}
 })`)
     if (mode === 'cards') {
       vue.add('useId')
@@ -739,14 +752,15 @@ const groups = computed(() => scopes
       : `const value = shallowRef(${js(values.value ?? 36)})`)
     const range = ['min', 'max', 'step'].map((key, index) => `:${key}="${js(values[key] ?? [16, 120, 1][index])}"`).join(' ')
     template = component('Slider', ['variant', 'disabled', 'readonly', 'orientation', 'inverted', 'size', 'tone',
-      'minStepsBetweenThumbs', 'showValue', 'showValueLabel', 'marks', 'showMarkLabels'], `v-model="value" label="${html(str('label') || 'Box size')}" ${range}`)
+      'minStepsBetweenThumbs', 'showValue', 'showValueLabel', 'marks', 'showMarkLabels'], `v-model="value" locale="${language}" label="${html(str('label') || 'Box size')}" ${range}`)
   } else if (definition.family === 'input') {
     const keys = [...meta, 'placeholder']
     let binding = model(id === 'password-input' ? '' : values.value ?? null)
+    if (id === 'currency') binding += ' ' + stepperLabels
     if (id === 'currency') keys.push('currency', 'locale', 'currencyDisplay', 'currencyPosition', 'precision', 'useGrouping', 'allowNegative', ...steps)
     if (id === 'email-input') { keys.push('variant', 'localPartAlign', 'showIcon', 'suggestDomains'); if (activeKeys.has('domains')) { declarations.push(`const domains = ${js(str('domains').split(',').map(v => v.trim()).filter(Boolean))}`); binding += ' :domains="domains"' } }
     if (id === 'phone-input') {
-      keys.push('variant', 'countryDisplay', 'validate'); vue.add('shallowRef'); declarations.push(`const country = shallowRef<PhoneCountry>(${js(str('country'))} as PhoneCountry)`); imports.add('type PhoneCountry'); binding += ' v-model:country="country"'
+      keys.push('variant', 'countryDisplay', 'validate'); vue.add('shallowRef'); declarations.push(`const country = shallowRef<PhoneCountry>(${js(str('country'))} as PhoneCountry)`); imports.add('type PhoneCountry'); binding += ` v-model:country="country" locale="${language}" country-label="${html(t('Страна телефона'))}"`
     }
     if (id === 'otp-input') { keys.splice(keys.indexOf('placeholder'), 1); keys.push('length', 'type', 'status', 'mask') }
     if (id === 'password-input') {
@@ -968,7 +982,7 @@ const groups = computed(() => scopes
   const addStyle = (family: string) => requiredStyles.add('@palmui/' + family + '/styles.css')
   if (modalImports.length) addStyle('modal')
   if (formsImports.length) addStyle('forms')
-  if (selectImports.length || formsImports.some(name => ['PhoneInput', 'SearchInput'].includes(name))) addStyle('select')
+  if (selectImports.length || formsImports.some(name => ['PhoneInput', 'SearchInput'].includes(name)) || (formsImports.includes('EmailInput') && str('variant') === 'combined')) addStyle('select')
   if (popoverImports.length || formsImports.some(name => ['PhoneInput', 'SearchInput', 'EmailInput'].includes(name))) addStyle('popover')
   const filterImports = [...imports].filter(name => ["compileFilter","emptyFilter","filterOperators","parseFilter","serializeFilter","type FilterCombinator","type FilterExpression","type FilterGroup","type FilterNode","type FilterOperator","type FilterRule","type FilterScalar","type FilterValue","type FilterView"].includes(name))
   for (const name of filterImports) imports.delete(name)

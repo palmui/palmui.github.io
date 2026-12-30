@@ -12,7 +12,20 @@ const emit = defineEmits<{ notify: [message: GalleryNotice] }>()
 const { t, language } = useGalleryPreferences()
 const native = computed(() => values.renderer === 'vanilla' && supportsNative(definition.id))
 const { loaded, failed, retry } = useNativeExampleFactory(() => native.value ? definition.id : undefined)
-const source = computed(() => native.value ? loaded.value?.factory(values, t, language.value).source : exampleCode(definition, values, t, language.value, radius))
+const imageFolders: Partial<Record<string, string>> = {
+  'expanding-gallery': 'art/sailing', carousel: 'art/interiors', 'profile-card': 'profile-card',
+  avatar: 'avatars', 'avatar-group': 'avatars', table: 'table',
+}
+const source = computed(() => {
+  const code = native.value ? loaded.value?.factory(values, t, language.value).source : exampleCode(definition, values, t, language.value, radius)
+  const folder = imageFolders[definition.id]
+  if (!code || !folder) return code
+  const path = import.meta.env.BASE_URL + folder + '/'
+  // User-provided image URLs do not require the gallery's local assets.
+  if (!code.includes('"' + path)) return code
+  const hint = t('Разместите изображения в {path} на своём сайте или замените пути своими URL.').replace('{path}', path)
+  return native.value ? '// ' + hint + '\n' + code : '<!-- ' + hint + ' -->\n' + code
+})
 </script>
 
 <template>

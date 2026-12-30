@@ -15,12 +15,19 @@ export function mountPhonePicker(host,input,hidden,options,pickerOptions,renderF
   const byCode=new Map(entries.map(country=>[country.code,country]))
   const rows=entries.map(country=>({value:country.code,label:country.name+' '+country.callingCode}))
   const binding=bindPhone({...options,input,hidden})
+  const selection=()=>{
+    const modelValue=binding.getSnapshot().country
+    const country=byCode.get(modelValue)
+    const purpose=selectOptions.placeholder
+    const placeholder=country ? purpose+': '+country.name+' '+country.callingCode : purpose
+    return {modelValue,placeholder}
+  }
   const element=(document,tag,cls,text)=>{const node=document.createElement(tag);node.className=cls;if(text!==undefined)node.textContent=text;return node}
   let picker,unsubscribe
   try {
     picker=mountSelect(host,{
       ...selectOptions,variant:'typeahead',virtual:rows.length>80,nullable:false,clearable:false,toggleSelect:false,
-      options:rows,modelValue:binding.getSnapshot().country,
+      options:rows,...selection(),
       renderSelection(selected,{document}){
         const country=selected[0]&&byCode.get(selected[0].value)
         if(!country)return ''
@@ -41,7 +48,13 @@ export function mountPhonePicker(host,input,hidden,options,pickerOptions,renderF
       },
       onChange(value){if(typeof value==='string'&&byCode.has(value)){const previous=binding.getSnapshot();binding.setCountry(value);const next=binding.getSnapshot();if(next.value!==previous.value||next.country!==previous.country)options.onChange?.(next)}}
     })
-    unsubscribe=binding.subscribe(()=>picker.setValue(binding.getSnapshot().country))
+    let current=binding.getSnapshot().country
+    unsubscribe=binding.subscribe(()=>{
+      const country=binding.getSnapshot().country
+      if(country===current)return
+      current=country
+      picker.update(selection())
+    })
   } catch(error) {
     try{picker?.destroy()}finally{binding.destroy()}
     throw error

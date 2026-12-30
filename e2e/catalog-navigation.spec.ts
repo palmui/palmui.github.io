@@ -140,12 +140,17 @@ for (const language of ['ru', 'en']) {
       await expect(page.locator('html')).toHaveAttribute('lang', language)
       await expect(header.locator('.wordmark')).toHaveCount(id === 'buttons' ? 0 : 1)
       await expect(header.locator('[data-nav-trigger]')).toHaveCount(2)
+      if (id === 'buttons') await expect(example(page)).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
       for (const size of [16, 32]) {
         await page.evaluate(px => { document.documentElement.style.fontSize = px + 'px' }, size)
         for (const width of [320, 390, 420, 421, 560, 561]) {
           await page.setViewportSize({ width, height: 844 })
-          const unreachable = await header.evaluate(root => {
+          // A mobile viewport may still be reflowing after the resize.
+          // Require a settled layout with every label and hit target intact.
+          await expect.poll(() => header.evaluate((root, viewport) => {
+            if (!matchMedia('(width: ' + viewport + 'px)').matches) return ['viewport']
+
             const bounds = root.getBoundingClientRect()
             const controls = [...root.querySelectorAll('a,button')]
             return controls.filter(control => {
@@ -155,18 +160,17 @@ for (const language of ['ru', 'en']) {
                 const rect = other.getBoundingClientRect()
                 return rect.left < box.right && box.left < rect.right && rect.top < box.bottom && box.top < rect.bottom
               })) return true
-              if (box.left < 0 || box.right > innerWidth || box.top < bounds.top || box.bottom > bounds.bottom) return true
+              if (box.left < 0 || box.right > viewport || box.top < bounds.top || box.bottom > bounds.bottom) return true
               if (control.matches('[data-nav-trigger]')) {
                 const range = document.createRange()
                 range.selectNodeContents(control)
                 const text = range.getBoundingClientRect()
-                if (text.left < 0 || text.right > innerWidth) return true
+                if (text.left < 0 || text.right > viewport) return true
               }
               return [0.2, 0.5, 0.8].some(x => [0.2, 0.5, 0.8].some(y =>
                 !control.contains(document.elementFromPoint(box.left + x * box.width, box.top + y * box.height))))
             }).map(el => el.getAttribute('aria-label') || el.textContent)
-          })
-          expect(unreachable, [id, size, width].join('/')).toEqual([])
+          }, width), { message: [id, size, width].join('/') }).toEqual([])
         }
       }
       await page.setViewportSize({ width: id === 'buttons' ? 320 : 561, height: 844 })

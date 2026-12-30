@@ -1,11 +1,13 @@
 import { mountEmailInput, mountPhoneInput, mountCurrencyInput, createCurrencyFormat, phoneCountry, type PhoneCountry, type CurrencyBindingOptions, type EmailState, type PhoneInputState } from '@palmui/forms'
 import { glyph } from './nativeGlyphs'
+import { syncCurrencySteppers } from './nativeCurrencySteppers.mjs'
+import currencySteppersSource from './nativeCurrencySteppers.mjs?raw'
 import { mountEmailPicker } from './nativeEmailPicker.mjs'
 import emailPickerSource from './nativeEmailPicker.mjs?raw'
 import { mountPhonePicker } from './nativePhonePicker.mjs'
 import phonePickerSource from './nativePhonePicker.mjs?raw'
 import { flagNode } from './nativeFlagAssets.mjs'
-import flagSource from './nativeFlagAssets.mjs?raw'
+import { phoneFlagSource } from './phoneFlagSource'
 import { example, escape, json, attr } from './nativeExampleFactory'
 import type { PlaygroundValues, PropValue } from './types'
 
@@ -19,7 +21,8 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
   const appearance=(['subtle','filled','transparent','transparent-strong','borderless','borderless-raised'] as const).find(v=>v===str('appearance'))??'filled'
   const size=(['sm','md','lg'] as const).find(v=>v===str('size'))??'md'
   const label=str('label')||t('Поле'),error=str('error'),hint=str('hint')
-  const description=error||hint?' aria-describedby="native-field-description"':''
+  const describedBy = [id === 'currency' && 'native-field-currency', (error || hint) && 'native-field-description'].filter(Boolean).join(' ')
+  const description = describedBy ? ' aria-describedby="' + describedBy + '"' : ''
   const attrs=attr('disabled',flag('disabled'))+attr('readonly',flag('readonly'))+(error?' aria-invalid="true"':'')+description
   const required=attr('required',flag('required'))
   const placeholder=' placeholder="'+escape(str('placeholder'))+'"'
@@ -57,8 +60,8 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
       '<input'+editor+' class="palm-ui-input palm-ui-phone-input__number" type="tel"'+(str('placeholder')?placeholder:'')+attrs+required+' autocomplete="'+(opts.international?'tel':'tel-national')+'"></div>'+hidden('phone'))
     if(variant==='plain')return example('forms',['mountPhoneInput'],markup,setup('mountPhoneInput',opts,"input:el('input'), hidden:el('hidden')"),(_,el)=>mountPhoneInput({input:el<HTMLInputElement>('input'),hidden:el<HTMLInputElement>('hidden'),...opts,onChange}).destroy)
     const display:'flag'|'code'=values.countryDisplay==='code'?'code':'flag'
-    const pickerOptions={appearance,size,disabled:flag('disabled')||flag('readonly'),error:!!error,placeholder:t('Страна'),display}
-    const source=[phonePickerSource.replaceAll('export function ','function '),flagSource.replaceAll('export function ','function '),"const destroy = mountPhonePicker(el('country'), el('input'), el('hidden'), "+json(opts)+", "+json(pickerOptions)+", flagNode)","// destroy() when unmounting"].join('\n')
+    const pickerOptions={appearance,size,disabled:flag('disabled')||flag('readonly'),error:!!error,placeholder:t('Страна телефона'),display}
+    const source=[phonePickerSource.replaceAll('export function ','function '),display==='flag'?phoneFlagSource():'const flagNode = () => undefined',"const destroy = mountPhonePicker(el('country'), el('input'), el('hidden'), "+json(opts)+", "+json(pickerOptions)+", flagNode)","// destroy() when unmounting"].join('\n')
     return example('forms',['mountPhoneInput'],markup,source,(_,el)=>mountPhonePicker(el('country'),el<HTMLInputElement>('input'),el<HTMLInputElement>('hidden'),{...opts,onChange},pickerOptions,flagNode),['@palmui/select/styles.css'])
   }
   if(id==='currency'){
@@ -68,11 +71,26 @@ export function nativeFormsExample(id:string,values:PlaygroundValues,t:(message:
     }
     const format=createCurrencyFormat(opts),position=values.currencyPosition==='start'||values.currencyPosition==='end'?values.currencyPosition:format.position
     const layout=str('steppers','none'),steppers=layout!=='none'
-    const minus=button('decrement',t('Уменьшить'),'−'),plus=button('increment',t('Увеличить'),'+')
-    const controls='<span class="palm-ui-currency-input__symbol" aria-hidden="true">'+escape(format.symbol)+'</span><input'+editor+' class="palm-ui-input palm-ui-currency-input__text" type="text"'+placeholder+attrs+required+'>'
-    const markup=root('palm-ui-currency-input','<div class="palm-ui-input-group palm-ui-currency-input__control" data-currency-position="'+position+'">'+
-      (layout==='split'?minus+controls+plus:controls+(steppers?'<span class="palm-ui-native-stepper" data-layout="'+escape(layout)+'">'+minus+plus+'</span>':''))+'</div>'+hidden('amount'))
-    return example('forms',['mountCurrencyInput'],markup,setup('mountCurrencyInput',opts,"input:el('input'), hidden:el('hidden')"+(steppers?", increment:el('increment'), decrement:el('decrement')":"")),(_,el)=>mountCurrencyInput({input:el<HTMLInputElement>('input'),hidden:el<HTMLInputElement>('hidden'),...opts,onChange:value=>onUpdate('value',value),...(steppers?{increment:el<HTMLButtonElement>('increment'),decrement:el<HTMLButtonElement>('decrement')}:{})}).destroy)
+    const stacked=layout==='stacked',split=layout==='split'
+    const icons={minus:glyph('minus'),plus:glyph('plus'),down:glyph('chevron-down',14),up:glyph('chevron-up',14)}
+    const stepperClass=(edge:string)=>'palm-ui-stepper-button'+(split?' palm-ui-stepper-button--split palm-ui-stepper-button--'+edge:'')
+    const minus=button('decrement',t('Уменьшить значение'),icons.minus,stepperClass('start'))
+    const plus=button('increment',t('Увеличить значение'),icons.plus,stepperClass('end'))
+    const controls='<span class="palm-ui-currency-input__symbol" aria-hidden="true">'+escape(format.symbol)+'</span>'+
+      '<input'+editor+' class="palm-ui-input palm-ui-currency-input__text" type="text" dir="ltr"'+placeholder+attrs+required+'>'
+    const buttons=steppers?'<div class="palm-ui-input-steppers" data-demo="steppers">'+minus+plus+'</div>':''
+    const markup=root('palm-ui-currency-input','<div class="palm-ui-input-group palm-ui-currency-input__control" data-currency-position="'+position+'" data-steppers="'+escape(layout)+'">'+
+      (split?minus+controls+plus:controls+buttons)+'</div>'+hidden('amount')+
+      '<span class="palm-ui-currency-input__sr-only" id="native-field-currency">'+escape(t('Валюта')+': '+format.currency+'.')+'</span>')
+    const refs="input:el('input'), hidden:el('hidden')"+(steppers?", increment:el('increment'), decrement:el('decrement')":"")
+    const source=setup('mountCurrencyInput',opts,refs)+(stacked?'\n'+currencySteppersSource.replace('export function ','function ')+
+      "const stop = syncCurrencySteppers(el('steppers'), el('increment'), el('decrement'), "+json(icons)+")\n// stop() when unmounting":'')
+    return example('forms',['mountCurrencyInput'],markup,source,(_,el)=>{
+      const binding=mountCurrencyInput({input:el<HTMLInputElement>('input'),hidden:el<HTMLInputElement>('hidden'),...opts,onChange:value=>onUpdate('value',value),
+        ...(steppers?{increment:el<HTMLButtonElement>('increment'),decrement:el<HTMLButtonElement>('decrement')}:{})})
+      const stop=stacked?syncCurrencySteppers(el('steppers'),el('increment'),el('decrement'),icons):undefined
+      return ()=>{stop?.();binding.destroy()}
+    })
   }
 
   throw new Error('Unsupported compound field: '+id)
