@@ -15,6 +15,15 @@ function parse(field: PropControl, raw: unknown): PropValue {
   if (field.type === 'select' || field.type === 'tone') return field.options?.some(option => option.value === raw) ? String(raw) : field.initial
   return Array.isArray(raw) ? raw.filter(value => typeof value === 'string' || typeof value === 'number') : String(raw)
 }
+
+// The URL and inspector are textual, but the async example uses numeric IDs.
+function selectValue(value: PropValue, scenario: PropValue): PropValue {
+  if (typeof value !== 'string') return value
+  if (scenario === 'multiple') return value.split(',').map(item => item.trim()).filter(Boolean)
+  if (scenario === 'async' && /^\d+$/.test(value) && Number.isSafeInteger(Number(value))) return Number(value)
+  return value === '' ? null : value
+}
+
 /** Owns editable props and their URL representation; preview layout has its own owner. */
 export function usePlayground(source: MaybeRefOrGetter<PlaygroundDefinition>) {
   const { language } = useGalleryPreferences()
@@ -52,7 +61,7 @@ export function usePlayground(source: MaybeRefOrGetter<PlaygroundDefinition>) {
           : parse(field, query.get(field.key))
       }
       if ('limitLength' in values && query.has('maxlength') && !query.has('limitLength')) values.limitLength = true
-      if (values.scenario === 'multiple' && typeof values.value === 'string') values.value = values.value.split(',').map(value => value.trim()).filter(Boolean)
+      if (definition.value.id === 'select') values.value = selectValue(values.value, values.scenario)
     }
     if (definition.value.id === 'tone-picker' && !tonePickerOptions(values).some(option => option.value === values.value)) values.value = tonePickerOptions(values)[0]?.value ?? 'accent'
     normalizeEffects()
@@ -64,7 +73,7 @@ export function usePlayground(source: MaybeRefOrGetter<PlaygroundDefinition>) {
     if (!field) return
     let value = raw === undefined ? null : parse(field, raw)
     if (key === 'value' && definition.value.id === 'tag-input') value = tagInputItems(value)
-    if (key === 'value' && values.scenario === 'multiple' && typeof value === 'string') value = value.split(',').map(item => item.trim()).filter(Boolean)
+    if (key === 'value' && definition.value.id === 'select') value = selectValue(value, values.scenario)
     const previousDefaults = key === 'variant' && definition.value.id === 'video-card' ? defaults.value : undefined
     values[key] = value
     if (previousDefaults) {

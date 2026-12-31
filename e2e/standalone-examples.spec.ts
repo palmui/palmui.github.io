@@ -217,6 +217,28 @@ test('copied Vue and Vanilla examples build and work in independent consumers', 
   await exerciseConsumers(page, info, [...cases, catalogSearch('ru')], 'ru')
 })
 
+for (const language of ['ru', 'en'] as const) {
+  test('copied async Select examples show the initial label and retry a one-off error in ' + language, async ({ page }, info) => {
+    const member = language === 'en' ? 'Member' : 'Участник'
+    await exerciseConsumers(page, info, [{
+      id: 'select',
+      params: { scenario: 'async', value: '43', failNext: 'true' },
+      async verify(page) {
+        const combo = page.getByRole('combobox', { name: language === 'en' ? 'Choose a section' : 'Выберите раздел' })
+        await expect(combo).toContainText(member + ' 43')
+        await combo.click()
+        const retry = page.getByRole('button', { name: language === 'en' ? 'Retry' : 'Повторить загрузку' })
+        await expect(retry).toBeVisible()
+        await expect(page.getByText(language === 'en' ? 'Could not load options.' : 'Не удалось загрузить варианты.')).toBeVisible()
+        await retry.click()
+        await page.getByRole('option', { name: member + ' 3', exact: true }).click()
+        await expect(combo).toContainText(member + ' 3')
+        await expect(page.getByRole('button', { name: language === 'en' ? 'Clear selection' : 'Очистить выбор' })).toBeVisible()
+      },
+    }], language)
+  })
+}
+
 async function checkCountry(scope: Locator) {
   const selector = scope.getByRole('combobox').first()
   const flags: string[] = []

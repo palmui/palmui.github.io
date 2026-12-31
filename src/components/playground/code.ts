@@ -13,7 +13,7 @@ import { passwordInputLabels } from './passwordInputExample'
 import { emailExampleLabels, otpExampleLabels } from './formExampleLabels'
 import { exampleFilterLabels, exampleOperatorLabels, filterExampleFields, filterExampleRows, initialFilter } from './dataFiltersExample'
 import { localizedAccordionExample } from './disclosureExample'
-import { selectExample } from './selectExample'
+import { selectDemoLoaderSource, selectExample, selectExampleLabels, selectedParticipants } from './selectExample'
 import { countrySelectValue, suggestedTimeZones, timeZoneExampleDate } from './locationSelectExample'
 import { videoEmbedExample } from './videoEmbedExample'
 import { publicationDetails, videoCardLabels } from './videoCardExample'
@@ -791,15 +791,38 @@ const groups = computed(() => scopes
     }
     template = component(definition.component, keys, binding, content)
   } else if (definition.family === 'select') {
-    const multiple = str('scenario') === 'multiple', cascade = str('scenario') === 'cascade'
-    const binding = `${model()} ${multiple ? 'multiple' : ''} ${cascade ? 'cascade :cascade-options="cascadeOptions"' : ':options="options"'}${str('scenario') === 'groups' ? ' :groups="groups"' : ''}`
+    const scenario = str('scenario')
     const example = selectExample(t)
-    if (!cascade) declarations.push(`const options = ${js(example.options)}`)
-    if (str('scenario') === 'groups') declarations.push(`const groups = [{ label: ${js(example.groups[0].label)}, options: options.slice(0, 2) }, { label: ${js(example.groups[1].label)}, options: options.slice(2) }]`)
-    if (cascade) declarations.push(`const cascadeOptions = ${js(example.cascade)}`)
-    if (str('scenario') === 'async') {
-      imports.add('type AsyncOptionsFn')
-      declarations[declarations.length - 1] = `const page = (offset: number): AsyncOptionsFn<Record<string, unknown>> => async context => {\n  if (context?.signal.aborted) throw new DOMException('Aborted', 'AbortError')\n  return { data: Array.from({ length: 20 }, (_, i) => ({ label: ${js(t('Участник') + ' ')} + (offset + i + 1), value: offset + i + 1 })), next: offset < 120 ? page(offset + 20) : null }\n}\nconst options = page(0)`
+    let binding = model()
+    if (language === 'en') {
+      declarations.push(`const labels = ${js(selectExampleLabels(t))}`)
+      binding += ' v-bind="labels"'
+      if (scenario === 'multiple') {
+        declarations.push("const multipleText = (count: number) => count + ' selected'", "const removeAriaLabel = (label: string) => 'Remove ' + label")
+        binding += ' :multiple-text="multipleText" :remove-aria-label="removeAriaLabel"'
+      }
+    }
+    if (scenario === 'cascade') {
+      declarations.push(`const cascadeOptions = ${js(example.cascade)}`)
+      binding += ' cascade :cascade-options="cascadeOptions"'
+    } else {
+      binding += ' :options="options"'
+      if (scenario === 'async') {
+        imports.add('type AsyncOptionsFn')
+        declarations.push(selectDemoLoaderSource(t, values.failNext === true, true), 'const options = page(0)')
+        const selectedOptions = selectedParticipants(values.value, t)
+        if (selectedOptions) {
+          declarations.push(`const selectedOptions = ${js(selectedOptions)}`)
+          binding += ' :selected-options="selectedOptions"'
+        }
+      } else {
+        declarations.push(`const options = ${js(example.options)}`)
+        if (scenario === 'multiple') binding += ' multiple'
+        if (scenario === 'groups') {
+          declarations.push(`const groups = [{ label: ${js(example.groups[0].label)}, options: options.slice(0, 2) }, { label: ${js(example.groups[1].label)}, options: options.slice(2) }]`)
+          binding += ' :groups="groups"'
+        }
+      }
     }
     const slots = [activeKeys.has('optionIcon') && values.optionIcon ? '<template #option-prefix><IconLayersIntersect :size="16" aria-hidden="true" /></template>' : '', activeKeys.has('tagIcon') && values.tagIcon ? '<template #tag-prefix><IconLayersIntersect :size="14" aria-hidden="true" /></template>' : ''].filter(Boolean).join('\n')
     if (slots) extraImports = "import { IconLayersIntersect } from '@tabler/icons-vue'\n"

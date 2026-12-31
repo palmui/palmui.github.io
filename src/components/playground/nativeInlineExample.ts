@@ -1,7 +1,7 @@
 import { example, escape, json, attr, type NativeExample } from './nativeExampleFactory'
-import { mountSelect, type NativeSelectOptions, type NativeSelectOption, type AsyncOptionsFn } from '@palmui/select'
+import { mountSelect, type NativeSelectOptions } from '@palmui/select'
 import { mountDropdownMenu, mountPopover, mountTooltip, type MenuOptions, type Alignment, type Placement, type TooltipOptions } from '@palmui/popover'
-import { selectExample } from './selectExample'
+import { createSelectDemoLoader, selectDemoLoaderSource, selectExample, selectedParticipants } from './selectExample'
 import { dropdownExampleGroups } from './dropdownExample'
 import { mountTabs, mountPagination, mountTreeView, mountResponsiveNavMenu, type TreeSelectionMode } from '@palmui/navigation'
 import { mountCollapsible, mountAccordion } from '@palmui/disclosure'
@@ -43,37 +43,19 @@ export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:
       labels:{search:t('Поиск...'),empty:t('Нет опций'),back:t('Назад'),selectCurrent:t('Выбрать'),clear:t('Очистить выбор'),
         selectAll:t('Выбрать все'),deselectAll:t('Снять выбор'),loading:t('Загрузка...'),error:t('Не удалось загрузить варианты.'),
         retry:t('Повторить загрузку'),more:t('Загрузить ещё'),required:t('Выберите значение.')},
-      ...(scenario==='cascade'?{cascadeOptions:data.cascade,selectAnyLevel:true}:scenario==='async'?{}:{
+      ...(scenario==='cascade'?{cascadeOptions:data.cascade,selectAnyLevel:true}:scenario==='async'?{selectedOptions:selectedParticipants(values.value,t)}:{
         options:scenario==='groups'?data.groups.flatMap(group=>group.options.map(option=>({...option,group:group.label}))):data.options,
       }),
     }
-    // Query parameters are textual; remote demo IDs are numeric in both renderers.
-    if(scenario==='async'&&typeof options.modelValue==='string'&&/^\d+$/.test(options.modelValue))options.modelValue=Number(options.modelValue)
     const markup='<div data-demo="select" class="input-preview"></div>'
     let fail=flag('failNext')
-    const page=(offset:number):AsyncOptionsFn<NativeSelectOption>=>async context=>{
-      await new Promise<void>((resolve,reject)=>{
-        if(context?.signal.aborted){reject(new DOMException('Aborted','AbortError'));return}
-        const abort=()=>{clearTimeout(timer);reject(new DOMException('Aborted','AbortError'))}
-        const timer=setTimeout(()=>{context?.signal.removeEventListener('abort',abort);resolve()},250)
-        context?.signal.addEventListener('abort',abort,{once:true})
-      })
-      if(fail){fail=false;throw new Error(t('Пример ошибки загрузки'))}
-      return {data:Array.from({length:20},(_,index)=>({label:t('Участник')+' '+(offset+index+1),value:offset+index+1})),next:offset<120?page(offset+20):null}
-    }
-    const loaderSource=scenario==='async'?[
-      'let failNext = '+json(flag('failNext')),
-      'const page = offset => async ({signal} = {}) => {',
-      '  await new Promise((resolve, reject) => {',
-      "    if (signal?.aborted) { reject(new DOMException('Aborted', 'AbortError')); return }",
-      "    const abort = () => { clearTimeout(timer); reject(new DOMException('Aborted', 'AbortError')) }",
-      "    const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve() }, 250)",
-      "    signal?.addEventListener('abort', abort, { once: true })",
-      '  })',
-      "  if (failNext) { failNext = false; throw new Error("+json(t('Пример ошибки загрузки'))+") }",
-      '  return { data: Array.from({length:20}, (_,i) => ({label: '+json(t('Участник'))+" + ' ' + (offset+i+1), value:offset+i+1})), next:offset<120?page(offset+20):null }",
-      '}',
-    ].join('\n')+'\n':''
+    const load=scenario==='async'?createSelectDemoLoader(t,()=>{
+      if(!fail)return false
+      fail=false
+      onUpdate('failNext',false)
+      return true
+    }):undefined
+    const loaderSource=load?selectDemoLoaderSource(t,fail)+'\n':''
     const custom=flag('optionIcon')&&scenario!=='cascade'
     const renderOption: NativeSelectOptions['renderOption'] = custom ? (option,{document})=>{
       const content=document.createElement('span'),icon=document.createElement('span')
@@ -81,7 +63,7 @@ export function nativeInlineExample(id: string, values: PlaygroundValues, t: (s:
     }:undefined
     const renderSource=custom?", renderOption:(option,{document})=>{ const content=document.createElement('span'),icon=document.createElement('span'); icon.textContent='◇ '; icon.setAttribute('aria-hidden','true'); content.append(icon,document.createTextNode(option.label)); return content }":''
     const setup=loaderSource+"const binding = mountSelect(el('select'), { ..."+json(options)+(scenario==='async'?', load:page(0)':'')+renderSource+" })\n// binding.destroy() when unmounting"
-    return example('select',['mountSelect'],markup,setup,(_,el)=>mountSelect(el('select'),{...options,...(scenario==='async'?{load:page(0)}:{}),renderOption,onChange:value=>onUpdate('value',value)}).destroy)
+    return example('select',['mountSelect'],markup,setup,(_,el)=>mountSelect(el('select'),{...options,load,renderOption,onChange:value=>onUpdate('value',value)}).destroy)
   }
   if(id==='dropdown-menu'){
     const groups=dropdownExampleGroups.map(group=>({id:group.id,label:'label' in group?t(group.label):undefined,items:group.items.map(item=>({...item,label:t(item.label)}))}))
