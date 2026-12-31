@@ -9,7 +9,7 @@ const props = defineProps<{ id: string; values: PlaygroundValues }>()
 const emit = defineEmits<{ notify: [message: string] }>()
 const { t } = useGalleryPreferences()
 const container = useTemplateRef<HTMLDivElement>('host')
-const options = computed(() => nativeOverlayOptions(props.id, props.values))
+const options = computed(() => nativeOverlayOptions(props.id, props.values, t))
 let runtime: NativeModalHost | undefined
 let handle: ModalHandle<string, NativeModalOptions> | undefined
 let disposed = false
@@ -58,7 +58,7 @@ function show() {
   if (!runtime || disposed) return
   if (handle) { handle.focus(); return }
   const current = runtime.service.open<string>({
-    ...options.value, render, renderFooter, closeLabel: t('Закрыть диалог'),
+    ...options.value, render, renderFooter,
     beforeClose: () => props.values.preventClose !== true,
   })
   handle = current

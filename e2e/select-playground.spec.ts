@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test'
 
+test('English Vanilla Select localizes pagination and required-field validation', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('palmui.gallery-preferences', JSON.stringify({ language: 'en' })))
+  await page.goto('/?renderer=vanilla&scenario=async&required=true#select')
+  const preview = page.locator('.preview-example')
+  const control = preview.locator('select[required]')
+  await expect.soft(control).toHaveJSProperty('validationMessage', 'Choose a value.')
+  await preview.getByRole('combobox').click()
+  await expect(page.getByRole('button', { name: 'Load more', exact: true })).toBeVisible()
+  await page.getByRole('option', { name: 'Member 3', exact: true }).click()
+  await expect(control).toHaveJSProperty('validationMessage', '')
+})
+
 test('async Select restores a numeric selection from the URL in Vue', async ({ page }) => {
   await page.goto('/?scenario=async&value=2#select')
   const preview = page.locator('.preview-example')

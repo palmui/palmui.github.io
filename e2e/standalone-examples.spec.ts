@@ -239,6 +239,34 @@ for (const language of ['ru', 'en'] as const) {
   })
 }
 
+test('copied English overlays and responsive menus preserve accessible names', async ({ page }, info) => {
+  const overlays: ConsumerCase[] = ['overlays', 'drawer'].map(id => ({
+    id,
+    params: { trigger: 'Open example' },
+    async verify(page) {
+      await page.getByRole('button', { name: 'Open example' }).click()
+      const dialog = page.getByRole('dialog')
+      const close = dialog.getByRole('button', { name: id === 'drawer' ? 'Close panel' : 'Close dialog', exact: true })
+      await expect(close).toBeVisible()
+      await close.click()
+      await expect(dialog).toBeHidden()
+    },
+  }))
+  await exerciseConsumers(page, info, [...overlays, {
+    id: 'top-menu',
+    params: { mobileBreakpoint: '10000', modal: 'true' },
+    async verify(page) {
+      const toggle = page.getByRole('button', { name: 'Open menu' })
+      await expect(toggle).toBeVisible()
+      await toggle.click()
+      const dialog = page.getByRole('dialog', { name: 'Navigation menu' })
+      await expect(dialog).toBeVisible()
+      await dialog.getByRole('button', { name: 'Close menu' }).click()
+      await expect(toggle).toBeVisible()
+    },
+  }], 'en')
+})
+
 async function checkCountry(scope: Locator) {
   const selector = scope.getByRole('combobox').first()
   const flags: string[] = []

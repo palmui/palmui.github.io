@@ -4,7 +4,7 @@ import type { PlaygroundDefinition, PlaygroundValues, PreviewEnvironment, PropVa
 import type { GalleryLanguage } from '../../data/galleryPreferences'
 import { inputCounterMode, inputLengthLimit, visibleControls, tonePickerOptions } from './controls'
 import { dropdownExampleGroups, dropdownExampleIconNames } from './dropdownExample'
-import { navMenuExample } from './navMenuExample'
+import { navMenuExample, navMenuLabels } from './navMenuExample'
 import { choiceChipsExample } from './choiceChipsExample'
 import { categoryPickerLabels, categoryPickerOptions } from './categoryPickerExample'
 import { exampleDate, exampleDays, exampleSlots } from './bookingExample'
@@ -33,12 +33,12 @@ import { localizedTagInputLabels, tagInputItems } from './tagInputExample'
 import { timelineExample, timelineExampleLabels, treeDemoNodesSource, treeDemoLoaderSource, treeExampleLabels } from './structureExample'
 import { pollExampleLabels, pollOptions, pollQuestion } from './pollExample'
 import { localizedFileUploadLabels } from './fileUploadExample'
-import { nativeOverlayOptions } from './overlayExample'
+import { nativeOverlayOptions, overlayCloseLabel } from './overlayExample'
 const js = (value: unknown) => JSON.stringify(value, null, 2)?.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') ?? 'null'
 const html = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const kebab = (key: string) => key.replace(/[A-Z]/g, char => `-${char.toLowerCase()}`)
 function nativeOverlayCode(id: string, values: PlaygroundValues, t: (message: string) => string): string {
-  const options = nativeOverlayOptions(id, values)
+  const options = nativeOverlayOptions(id, values, t)
   return [
     "import '@palmui/tokens/palm.css'",
     "import '@palmui/styles/index.css'",
@@ -832,6 +832,7 @@ const groups = computed(() => scopes
     extraImports = "import '@palmui/tokens/palm.css'\nimport '@palmui/styles/index.css'\nimport '@palmui/modal/styles.css'\n"
     declarations.push(`const trigger = ${js(str('trigger'))}`)
     let binding = 'v-model="open"', click = 'open = true'
+    if (language === 'en') binding += ` close-label="${html(overlayCloseLabel(id, t))}"`
     if (str('api') === 'imperative') { vue.add('useTemplateRef'); imports.add('type ModalControls'); declarations.push("const overlay = useTemplateRef<ModalControls>('overlay')"); binding += ' ref="overlay"'; click = 'overlay?.open()' }
     const body = '<label class="palm-ui-field"><span class="palm-ui-field__label">' + html(t('Название')) + '</span><input class="palm-ui-input" /></label>'
     template = `<button type="button" class="palm-ui-button palm-ui-button--primary" @click="${click}">{{ trigger }}</button>\n` + component(definition.component, ['title', 'description', 'compact', 'persistent', 'closeOnEsc', 'closeOnBackdrop', 'lockScroll', 'focusTrap', 'returnFocus', 'keepMounted', ...(id === 'drawer' ? ['side', 'size'] : ['width'])], `${binding}${values.preventClose ? ' :before-close="() => false"' : ''}`, `\n  ${body}\n  <template #footer="{ close }"><button type="button" class="palm-ui-button palm-ui-button--secondary" @click="close()">${html(t('Готово'))}</button></template>\n`)
@@ -916,10 +917,11 @@ const groups = computed(() => scopes
     template = trigger + component('DropdownMenu', ['label', 'align', 'activation', 'disabled'], `${directive ? 'ref="menu" :trigger="false" ' : ''}:groups="groups" @select="selected = $event.label"`) + '\n<p aria-live="polite">{{ selected }}</p>'
   } else if (id === 'top-menu') {
     imports.add('NavMenu'); imports.add('type NavMenuItem'); vue.add('shallowRef')
+    if (language === 'en') declarations.push(`const menuLabels = ${js(navMenuLabels(t))}`)
     declarations.push(`const value = shallowRef<string | null>(${js(str('value'))})`, `const brand = ${js(str('brand'))}`)
     if (values.showActions) declarations.push(`const action = ${js(str('action'))}`)
     declarations.push(`const items: NavMenuItem[] = ${js(navMenuExample(str('layout'), str('listStyle'), {}, t))}`)
-    template = `<NavMenu v-model="value" :items="items" ${attrs(['label','indicator','underlineOrigin','viewport','size','align','mobileBreakpoint','delayDuration','skipDelayDuration','modal','defaultMobileOpen','currentPath'])}>\n  <template #brand><a href="#home">{{ brand }}</a></template>\n  ${values.showActions ? `<template #actions>${component('Button', [], 'size="sm"', '{{ action }}')}</template>` : ''}\n</NavMenu>`
+    template = `<NavMenu v-model="value" :items="items"${language === 'en' ? ' v-bind="menuLabels"' : ''} ${attrs(['label','indicator','underlineOrigin','viewport','size','align','mobileBreakpoint','delayDuration','skipDelayDuration','modal','defaultMobileOpen','currentPath'])}>\n  <template #brand><a href="#home">{{ brand }}</a></template>\n  ${values.showActions ? `<template #actions>${component('Button', [], 'size="sm"', '{{ action }}')}</template>` : ''}\n</NavMenu>`
   } else return '<!-- Стили и CSS-переменные подключаются из @palmui/tokens/palm.css и @palmui/styles/index.css -->'
   const migrated = new Set(['Dialog', 'Drawer', 'ModalProvider', 'createModalService', 'useModal', 'useModalContext', 'type ModalControls', 'type ModalCloseReason', 'type ModalGuardContext', 'type ModalResult'])
   const modalImports = [...imports].filter(name => migrated.has(name))

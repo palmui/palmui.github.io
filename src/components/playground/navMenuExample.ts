@@ -4,6 +4,10 @@ import type { NavMenuGroup, NavMenuItem } from '../ui'
 const layouts = ['list', 'grid', 'featured'] as const
 const listStyles = ['plain', 'icons', 'cards', 'bulleted', 'numbered'] as const
 
+export function navMenuLabels(t: (message: string) => string) {
+  return { openLabel: t('Открыть меню'), closeLabel: t('Закрыть меню'), mobileTitle: t('Меню навигации') }
+}
+
 export function navMenuExample(
   requestedLayout: string,
   requestedListStyle: string,
