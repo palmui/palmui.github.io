@@ -34,4 +34,4 @@ Bootstrap retrieves the published MIT-licensed `@shelamkoff/carousel@2.0.0` and 
 
 ## MentionJS, Audio and Notifys
 
-MentionJS and Notifys are installed from the published MIT-licensed npm releases `@shelamkoff/mentionjs@2.0.0` and `notifys@2.0.0`. Audio is built from the immutable [Audio 0.1.0-alpha.0 source revision](https://github.com/Shelamkoff/audio/commit/72b4887f51ba0997c51c1bfc1ff0784fbbbab1ac) while the package is unpublished. The original MIT license texts are retained under `public/licenses/` and are distributed with the built gallery. The audio demo uses original synthetic PCM test signals; no external audio assets are copied.
+MentionJS and Notifys are installed from the published MIT-licensed npm releases `@shelamkoff/mentionjs@2.0.0` and `notifys@2.0.0`. Audio is built from the immutable [Audio 0.1.0-alpha.0 source revision](https://github.com/Shelamkoff/audio/commit/51d2d5300eb29a5ee31fd067330c084ae112ea50) while the package is unpublished. The original MIT license texts are retained under `public/licenses/` and are distributed with the built gallery. The audio demo uses original synthetic PCM test signals; no external audio assets are copied.

@@ -13,6 +13,34 @@ async function expectPlaybackAdvances(player: Locator, from: number) {
   }).toBeGreaterThan(from + 0.1)
 }
 
+// Pulse study and Evening signal are the existing local PCM fixtures. The
+// tallest peak of either is 9,000 of 32,768; each view should normalize its own
+// track's peaks, without flattening quiet bins or changing the seek range.
+async function expectRelativeWaveform(player: Locator, bins: readonly (readonly [number, number])[]) {
+  const waveform = player.locator('.audio-player__waveform > svg')
+  await expect(waveform).toBeVisible()
+  await expect(waveform).toHaveAttribute('viewBox', '0 0 320 100')
+  const bars = await waveform.locator('rect').evaluateAll(rects => rects.map(rect => ({
+    height: Number(rect.getAttribute('height')), y: Number(rect.getAttribute('y')),
+    pixels: rect.getBoundingClientRect().height,
+  })))
+  const played = await player.locator('.audio-player__waveform-played rect').evaluateAll(rects => rects.map(rect => ({
+    height: Number(rect.getAttribute('height')), y: Number(rect.getAttribute('y')),
+  })))
+  expect(bars).toHaveLength(80)
+  expect(played).toEqual(bars.map(({ height, y }) => ({ height, y })))
+  const svgHeight = (await waveform.boundingBox())!.height
+  expect(svgHeight).toBeGreaterThanOrEqual(30)
+  expect(Math.max(...bars.map(bar => bar.height))).toBeCloseTo(94, 4)
+  expect(Math.max(...bars.map(bar => bar.pixels))).toBeCloseTo(svgHeight * .94, 1)
+  for (const [index, peak] of bins) {
+    const expected = Math.max(6, 94 * peak / 9000)
+    expect(bars[index]!.height).toBeCloseTo(expected, 4)
+    expect(bars[index]!.y).toBeCloseTo((100 - expected) / 2, 4)
+    expect(bars[index]!.pixels).toBeCloseTo(svgHeight * expected / 100, 1)
+  }
+}
+
 // Verify the browser and its native output independently of the Audio engine.
 // A failed control is evidence about the environment, not a reason to skip
 // the actual player tests.
@@ -116,28 +144,76 @@ for (const renderer of ['vue', 'vanilla']) {
 }
 
 for (const renderer of ['vue', 'vanilla']) {
+  test('Relative audio waveform keeps each track and native seek ownership: ' + renderer, async ({ page }) => {
+    await page.goto('/?renderer=' + renderer + '&layout=playlist&timeline=waveform#audio-player')
+    const player = page.locator('.preview-example .audio-player')
+    const seek = player.getByRole('slider', { name: 'Seek', exact: true })
+    const play = player.locator('.audio-player__button--primary')
+    const area = player.locator('.audio-player__seek-area')
+    const wave = player.locator('.audio-player__waveform > svg')
+    const first = player.locator('[data-track-id="demo-0"]')
+    const second = player.locator('[data-track-id="demo-1"]')
+    await expect(first).toHaveAttribute('aria-current', 'true')
+    await expect(seek).toBeEnabled()
+    await expect(seek).toHaveAttribute('max', '12')
+    await expectRelativeWaveform(player, [[14, 2601], [31, 9000]])
+    await seek.focus()
+    await seek.press('ArrowRight')
+    await expect.poll(() => playbackPosition(player)).toBeCloseTo(5, 1)
+    await seek.press('Home')
+    await expect.poll(() => playbackPosition(player)).toBeCloseTo(0, 1)
+    // Native pointer scrub maps the waveform's exact horizontal geometry.
+    await wave.scrollIntoViewIfNeeded()
+    const box = (await wave.boundingBox())!
+    await page.mouse.move(box.x + box.width * .2, box.y + box.height / 2)
+    await page.mouse.down()
+    await expect(area).toHaveAttribute('data-dragging', 'true')
+    await page.mouse.move(box.x + box.width * .65, box.y + box.height / 2, { steps: 4 })
+    await expect.poll(() => playbackPosition(player)).toBeCloseTo(12 * .65, 1)
+    await page.mouse.up()
+    await expect(area).not.toHaveAttribute('data-dragging', 'true')
+    await expect.poll(() => playbackPosition(player)).toBeCloseTo(12 * .65, 1)
+    await expect(play).toHaveAttribute('aria-label', 'Play')
+
+    // Track change replaces the geometry, not the player or the range owner.
+    await second.click()
+    await expect(second).toHaveAttribute('aria-current', 'true')
+    await expect(first).not.toHaveAttribute('aria-current', 'true')
+    await expect(seek).toBeEnabled()
+    await expect(seek).toHaveAttribute('max', '16')
+    await expectRelativeWaveform(player, [[31, 3583], [23, 9000]])
+    await expect(play).toHaveAttribute('aria-label', 'Pause')
+    await expectPlaybackAdvances(player, 0)
+    await wave.scrollIntoViewIfNeeded()
+    const nextBox = (await wave.boundingBox())!
+    await page.mouse.move(nextBox.x + nextBox.width * .25, nextBox.y + nextBox.height / 2)
+    await page.mouse.down()
+    await expect(area).toHaveAttribute('data-dragging', 'true')
+    await expect(play).toHaveAttribute('aria-label', 'Play')
+    await page.mouse.move(nextBox.x + nextBox.width * .6, nextBox.y + nextBox.height / 2, { steps: 4 })
+    await expect.poll(() => playbackPosition(player)).toBeCloseTo(16 * .6, 1)
+    await page.mouse.up()
+    await expect(area).not.toHaveAttribute('data-dragging', 'true')
+    await expect(play).toHaveAttribute('aria-label', 'Pause')
+    await expectPlaybackAdvances(player, 16 * .6)
+    await expect(second).toHaveAttribute('aria-current', 'true')
+    await play.click()
+    await expect(play).toHaveAttribute('aria-label', 'Play')
+    await seek.focus()
+    await seek.press('Home')
+    await expect.poll(() => playbackPosition(player)).toBeCloseTo(0, 1)
+    await seek.press('ArrowRight')
+    await expect.poll(() => playbackPosition(player)).toBeCloseTo(5, 1)
+    await expectRelativeWaveform(player, [[31, 3583], [23, 9000]])
+    await page.evaluate(() => { location.hash = 'buttons' })
+    await expect(player).toHaveCount(0)
+  })
+
   test('Audio presentation changes retain the active track and playback: ' + renderer, async ({ page }) => {
     await page.goto('/?renderer=' + renderer + '&layout=playlist&timeline=waveform#audio-player')
     const player = page.locator('.preview-example .audio-player')
     const play = player.locator('.audio-player__button--primary')
-    // The pinned engine renders absolute amplitudes. Pulse study has 80 bins
-    // of 2,400 PCM frames. Its quiet and loud bins must retain that scale.
-    const waveform = player.locator('.audio-player__waveform > svg')
-    await expect(waveform).toBeVisible()
-    await expect(waveform).toHaveAttribute('viewBox', '0 0 320 100')
-    const bars = await waveform.locator('rect').evaluateAll(rects => rects.map(rect => ({
-      height: Number(rect.getAttribute('height')), y: Number(rect.getAttribute('y')),
-      pixels: rect.getBoundingClientRect().height,
-    })))
-    expect(bars).toHaveLength(80)
-    const svgHeight = (await waveform.boundingBox())!.height
-    expect(Math.max(...bars.map(bar => bar.height))).toBeCloseTo(94 * 9000 / 32768, 4)
-    for (const [index, peak] of [[14, 2601], [31, 9000]] as const) {
-      const expected = 94 * peak / 32768
-      expect(bars[index]!.height).toBeCloseTo(expected, 4)
-      expect(bars[index]!.y).toBeCloseTo((100 - expected) / 2, 4)
-      expect(bars[index]!.pixels).toBeCloseTo(svgHeight * expected / 100, 1)
-    }
+    await expectRelativeWaveform(player, [[14, 2601], [31, 9000]])
     await expect(play).toBeEnabled()
     await expect(player.getByRole('slider', { name: 'Seek', exact: true })).toBeEnabled()
     await play.click()

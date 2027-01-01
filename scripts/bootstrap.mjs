@@ -36,7 +36,7 @@ const pins = {
 }
 const upstream = {
   'date-picker-engine': { repo: 'Shelamkoff/date-picker', revision: 'ac22ab213b95646ccad1cc0357c8c8f43d664d24', archive: 'shelamkoff-date-picker-0.2.0.tgz' },
-  'audio-engine': { repo: 'Shelamkoff/audio', revision: '72b4887f51ba0997c51c1bfc1ff0784fbbbab1ac', archive: 'shelamkoff-audio-0.1.0-alpha.0.tgz' },
+  'audio-engine': { repo: 'Shelamkoff/audio', revision: '51d2d5300eb29a5ee31fd067330c084ae112ea50', archive: 'shelamkoff-audio-0.1.0-alpha.0.tgz' },
 }
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } })
