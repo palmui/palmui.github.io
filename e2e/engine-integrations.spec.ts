@@ -13,6 +13,54 @@ async function expectPlaybackAdvances(player: Locator, from: number) {
   }).toBeGreaterThan(from + 0.1)
 }
 
+type WavePointerPhase = 'pointermove' | 'pointerup'
+type WavePointer = { clientX: number; left: number; width: number; min: number; max: number }
+type WavePointerArea = HTMLElement & {
+  __testWavePointers?: Partial<Record<WavePointerPhase, WavePointer>>
+}
+
+// Use the trusted coordinate delivered by the browser, not the fractional
+// coordinate requested from Playwright (Firefox may quantize it to a CSS pixel).
+async function observeWavePointers(area: Locator) {
+  await area.evaluate(element => {
+    const target = element as WavePointerArea
+    const points: Partial<Record<WavePointerPhase, WavePointer>> = {}
+    target.__testWavePointers = points
+    let pointerId: number | null = null
+    target.addEventListener('pointerdown', event => {
+      if (!event.isTrusted || !event.isPrimary) return
+      pointerId = event.pointerId
+      delete points.pointermove
+      delete points.pointerup
+    }, { capture: true })
+    for (const phase of ['pointermove', 'pointerup'] as const) {
+      target.addEventListener(phase, event => {
+        if (!event.isTrusted || !event.isPrimary || event.pointerId !== pointerId) return
+        const wave = target.querySelector<SVGElement>('.audio-player__waveform > svg')
+        const seek = target.querySelector<HTMLInputElement>('.audio-player__seek')
+        if (wave && seek) {
+          const { left, width } = wave.getBoundingClientRect()
+          points[phase] = { clientX: event.clientX, left, width, min: Number(seek.min), max: Number(seek.max) }
+        }
+        if (phase === 'pointerup') pointerId = null
+      }, { capture: true })
+    }
+  })
+}
+
+async function expectedWavePosition(area: Locator, phase: WavePointerPhase, requestedX: number, duration: number) {
+  const point = await area.evaluate((element, phase) => (element as WavePointerArea).__testWavePointers?.[phase], phase)
+  if (!point) throw new Error('No matching trusted pointer event: ' + phase)
+  expect(point.min).toBe(0)
+  expect(point.max).toBe(duration)
+  expect(point.width).toBeGreaterThan(0)
+  // Verify the input actually reached the requested physical position, allowing
+  // only the browser's CSS-pixel coordinate quantization, not a seek error.
+  expect(Math.abs(point.clientX - requestedX)).toBeLessThanOrEqual(1)
+  const fraction = Math.max(0, Math.min(1, (point.clientX - point.left) / point.width))
+  return point.min + (point.max - point.min) * fraction
+}
+
 // Pulse study and Evening signal are the existing local PCM fixtures. The
 // tallest peak of either is 9,000 of 32,768; each view should normalize its own
 // track's peaks, without flattening quiet bins or changing the seek range.
@@ -163,16 +211,20 @@ for (const renderer of ['vue', 'vanilla']) {
     await seek.press('Home')
     await expect.poll(() => playbackPosition(player)).toBeCloseTo(0, 1)
     // Native pointer scrub maps the waveform's exact horizontal geometry.
+    await observeWavePointers(area)
     await wave.scrollIntoViewIfNeeded()
     const box = (await wave.boundingBox())!
+    const firstX = box.x + box.width * .65
     await page.mouse.move(box.x + box.width * .2, box.y + box.height / 2)
     await page.mouse.down()
     await expect(area).toHaveAttribute('data-dragging', 'true')
-    await page.mouse.move(box.x + box.width * .65, box.y + box.height / 2, { steps: 4 })
-    await expect.poll(() => playbackPosition(player)).toBeCloseTo(12 * .65, 1)
+    await page.mouse.move(firstX, box.y + box.height / 2, { steps: 4 })
+    const firstPreview = await expectedWavePosition(area, 'pointermove', firstX, 12)
+    await expect.poll(() => playbackPosition(player)).toBeCloseTo(firstPreview, 3)
     await page.mouse.up()
+    const firstRelease = await expectedWavePosition(area, 'pointerup', firstX, 12)
     await expect(area).not.toHaveAttribute('data-dragging', 'true')
-    await expect.poll(() => playbackPosition(player)).toBeCloseTo(12 * .65, 1)
+    await expect.poll(() => playbackPosition(player)).toBeCloseTo(firstRelease, 1)
     await expect(play).toHaveAttribute('aria-label', 'Play')
 
     // Track change replaces the geometry, not the player or the range owner.
@@ -186,16 +238,19 @@ for (const renderer of ['vue', 'vanilla']) {
     await expectPlaybackAdvances(player, 0)
     await wave.scrollIntoViewIfNeeded()
     const nextBox = (await wave.boundingBox())!
+    const secondX = nextBox.x + nextBox.width * .6
     await page.mouse.move(nextBox.x + nextBox.width * .25, nextBox.y + nextBox.height / 2)
     await page.mouse.down()
     await expect(area).toHaveAttribute('data-dragging', 'true')
     await expect(play).toHaveAttribute('aria-label', 'Play')
-    await page.mouse.move(nextBox.x + nextBox.width * .6, nextBox.y + nextBox.height / 2, { steps: 4 })
-    await expect.poll(() => playbackPosition(player)).toBeCloseTo(16 * .6, 1)
+    await page.mouse.move(secondX, nextBox.y + nextBox.height / 2, { steps: 4 })
+    const secondPreview = await expectedWavePosition(area, 'pointermove', secondX, 16)
+    await expect.poll(() => playbackPosition(player)).toBeCloseTo(secondPreview, 3)
     await page.mouse.up()
+    const secondRelease = await expectedWavePosition(area, 'pointerup', secondX, 16)
     await expect(area).not.toHaveAttribute('data-dragging', 'true')
     await expect(play).toHaveAttribute('aria-label', 'Pause')
-    await expectPlaybackAdvances(player, 16 * .6)
+    await expectPlaybackAdvances(player, secondRelease)
     await expect(second).toHaveAttribute('aria-current', 'true')
     await play.click()
     await expect(play).toHaveAttribute('aria-label', 'Play')
