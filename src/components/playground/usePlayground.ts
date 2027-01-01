@@ -32,8 +32,9 @@ export function usePlayground(source: MaybeRefOrGetter<PlaygroundDefinition>) {
   const revision = shallowRef(0)
   let mounted = false, restoring = false
   let appliedSearch = ''
-  function localizedDefaults(variant?: PropValue, locale = language.value): PlaygroundValues {
+  function localizedDefaults(variant?: PropValue, scenario?: PropValue, locale = language.value): PlaygroundValues {
     const initial = defaultsFor(definition.value)
+    if (definition.value.id === 'select' && scenario === 'multiple') initial.value = []
     if (definition.value.id === 'video-card' && (variant === 'publication' || variant === 'poster')) {
       Object.assign(initial, videoCardPresets[variant])
     }
@@ -41,7 +42,7 @@ export function usePlayground(source: MaybeRefOrGetter<PlaygroundDefinition>) {
       key, typeof value === 'string' ? translateGalleryMessage(locale, value) : value,
     ]))
   }
-  const defaults = computed(() => localizedDefaults(values.variant))
+  const defaults = computed(() => localizedDefaults(values.variant, values.scenario))
   const changedCount = computed(() => visibleControls(definition.value, values).filter(field => JSON.stringify(values[field.key]) !== JSON.stringify(defaults.value[field.key])).length)
   function normalizeEffects() {
     if (definition.value.id === 'carousel' && values.transition === 'fade' && !carouselCanFade(values)) values.transition = 'slide'
@@ -52,7 +53,7 @@ export function usePlayground(source: MaybeRefOrGetter<PlaygroundDefinition>) {
     if (mounted) appliedSearch = window.location.search
     for (const key of Object.keys(values)) delete values[key]
     const query = mounted ? new URLSearchParams(appliedSearch) : undefined
-    Object.assign(values, localizedDefaults(query?.get('variant')))
+    Object.assign(values, localizedDefaults(query?.get('variant'), query?.get('scenario')))
     if (query) {
       for (const field of definition.value.controls) {
         if (!query.has(field.key)) continue
@@ -84,14 +85,14 @@ export function usePlayground(source: MaybeRefOrGetter<PlaygroundDefinition>) {
     normalizeEffects()
     if (key === 'variant' && definition.value.family === 'button' && value !== 'primary') values.tone = 'accent'
     if (key === 'palette' && definition.value.id === 'tone-picker' && !tonePickerOptions(values).some(option => option.value === values.value)) values.value = tonePickerOptions(values)[0]?.value ?? 'accent'
-    if (key === 'scenario') values.value = value === 'multiple' ? [] : null
+    if (key === 'scenario') values.value = defaults.value.value
     if (key === 'value' && definition.value.id === 'otp-input') values.status = 'idle'
   }
   function reset() { Object.assign(values, localizedDefaults()); revision.value++ }
   function restart() { revision.value++ }
   watch(definition, restore, { immediate: true, flush: 'sync' })
   watch(language, (_, previous) => {
-    const previousDefaults = localizedDefaults(values.variant, previous)
+    const previousDefaults = localizedDefaults(values.variant, values.scenario, previous)
     for (const { key } of definition.value.controls) {
       if (typeof previousDefaults[key] === 'string' && values[key] === previousDefaults[key]) values[key] = defaults.value[key]
     }
