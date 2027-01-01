@@ -125,6 +125,10 @@
 :is([data-palm-theme="porcelain"], [data-palm-theme="smoke"], [data-palm-theme="paper"]) .inspector-tabs-root { --palm-tabs-segmented-indicator: var(--palm-color-bg-selected); }
 [data-palm-theme="paper"] .inspector-tabs-root { --palm-tabs-active-foreground: var(--palm-color-accent-text); }
 .inspector-tabs-root > .palm-ui-tabs-scroll { flex-shrink: 0; }
+/* Keep the gallery inspector's original filled segmented selection. */
+@media not all and (forced-colors: active) {
+  .inspector-tabs-root > .palm-ui-tabs-scroll > .palm-ui-tabs[data-variant="segmented"] > .palm-ui-tabs__indicator { outline: none; }
+}
 .inspector-tabs-root > .palm-ui-tabs-scroll .palm-ui-tab { font-size: var(--palm-font-size-sm); padding-inline: var(--palm-space-2); }
 @media (max-width: 360px) {
   .inspector-tabs-root > .palm-ui-tabs-scroll .palm-ui-tab { gap: var(--palm-space-1); padding-inline: var(--palm-space-1); }
